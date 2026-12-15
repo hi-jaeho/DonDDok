@@ -30,6 +30,8 @@ npx --yes pnpm@9.15.9 dev
 
 브라우저에서 [localhost:3000](http://localhost:3000)을 열고 대시보드에서 **서버 연결 확인**을 누릅니다. `"status":"UP"`이 보이면 프론트에서 서버까지 연결된 상태입니다. 서버 주소를 바꿀 때는 `frontend/.env.example`을 `frontend/.env.local`로 복사하고 `BACKEND_URL`을 수정합니다.
 
+백엔드 로그인과 `GET /api/v1/users/me`가 구현되면 `frontend/.env.local`에 `AUTH_REQUIRED=true`를 설정해 로그인한 사용자만 메인 화면에 접근하도록 합니다.
+
 ## 기능별로 작업하기
 
 기능마다 담당자 한 명을 정하고, 담당자가 화면과 API를 연결해 동작까지 확인합니다. 최신 `develop`에서 기능 브랜치를 만든 뒤, 화면과 API를 함께 담은 PR을 `develop`으로 올립니다. 예를 들어 종목 검색은 `feat/stock-search` 브랜치에서 검색 화면과 검색 API를 함께 작업합니다.
@@ -44,9 +46,9 @@ npx --yes pnpm@9.15.9 dev
 | 데일리 리포트 (DR) | `/reports` | `reports/` |
 | AI 챗봇 (CB) | `/chat` | Java AI 워커의 `chat/` (구현 예정) |
 | 커뮤니티 (CM) | `/community` | `community/` |
-| 계정 설정 (US) | `/account` | `users/` |
+| 계정 설정 (US) | `/settings` | `users/` |
 
-화면은 `frontend/src/app/`에, Spring Boot API는 `backend/src/main/java/com/donddok/` 아래 표의 기능별 패키지에 작성합니다. Java AI 워커는 `backend/ai-worker/`에 둡니다. 각 기능의 패키지 안에 `controller/`, `service/`, `dto/`, `entity/`, `repository/`를 필요에 따라 추가합니다.
+화면 주소와 레이아웃은 `frontend/src/app/`에, 기능별 UI는 `frontend/src/features/`에 둡니다. 여러 기능이 쓰는 코드는 `frontend/src/shared/`에 둡니다. Spring Boot API는 `backend/src/main/java/com/donddok/` 아래 표의 기능별 패키지에 작성합니다. Java AI 워커는 `backend/ai-worker/`에 둡니다. 각 기능의 패키지 안에 `controller/`, `service/`, `dto/`, `entity/`, `repository/`를 필요에 따라 추가합니다.
 
 ### 공통 작업 맞추기
 
