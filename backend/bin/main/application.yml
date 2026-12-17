@@ -1,7 +1,36 @@
 spring:
   application:
     name: donddok
+  datasource:
+    url: ${DB_URL:jdbc:mysql://127.0.0.1:3306/donddok?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Seoul&characterEncoding=UTF-8}
+    username: ${DB_USERNAME:donddok}
+    password: ${DB_PASSWORD:1234}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQL8Dialect
 
 server:
   address: ${SERVER_ADDRESS:127.0.0.1}
   port: ${SERVER_PORT:8080}
+
+donddok:
+  report:
+    batch:
+      enabled: ${REPORT_BATCH_ENABLED:false}
+  news:
+    marketaux:
+      api-token: ${MARKETAUX_API_TOKEN:}
+  ai:
+    gemini:
+      api-key: ${GEMINI_API_KEY:}
+      model: ${GEMINI_MODEL:gemini-2.5-flash}
+  tts:
+    google:
+      api-key: ${GOOGLE_TTS_API_KEY:}
+      voice-name: ${GOOGLE_TTS_VOICE:ko-KR-Neural2-C}
+    output-dir: ${REPORT_AUDIO_DIR:../frontend/public/audio}
