@@ -1,5 +1,5 @@
 import { apiFetch } from "@/shared/api/client";
-import { setAccessToken } from "@/shared/lib/auth-token";
+import { clearAccessToken, setAccessToken } from "@/shared/lib/auth-token";
 
 export interface AuthUser {
   id: number;
@@ -50,4 +50,35 @@ export async function signupRequest(payload: SignupRequest): Promise<AuthUser> {
   }
 
   return data as AuthUser;
+}
+
+export async function checkEmailDuplicateRequest(email: string): Promise<boolean> {
+  const params = new URLSearchParams({ email: email.trim() });
+  const response = await apiFetch(`/api/auth/check-email?${params.toString()}`, {
+    method: "GET",
+  });
+
+  const data = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    throw new Error(data?.message ?? "이메일 중복 확인 중 오류가 발생했습니다.");
+  }
+
+  if (typeof data === "boolean") {
+    return data;
+  }
+
+  return Boolean(data?.duplicate ?? data?.isDuplicate ?? data?.exists ?? false);
+}
+
+export async function logoutRequest(): Promise<void> {
+  try {
+    await apiFetch("/api/auth/logout", {
+      method: "POST",
+    });
+  } catch {
+    // JWT 방식은 서버 응답이 실패해도 클라이언트 토큰을 삭제해 로그아웃 처리
+  } finally {
+    clearAccessToken();
+  }
 }
