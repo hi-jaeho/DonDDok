@@ -1,4 +1,6 @@
-package com.donddok.stocks.search;
+package com.donddok.stocks.search.controller;
+
+import com.donddok.stocks.search.repository.StockSearchRepository;
 
 import java.time.OffsetDateTime;
 import java.util.List;

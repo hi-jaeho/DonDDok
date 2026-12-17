@@ -1,4 +1,6 @@
-package com.donddok.stocks.search;
+package com.donddok.stocks.search.repository;
+
+import com.donddok.stocks.search.dto.response.StockSummary;
 
 import java.util.List;
 import java.util.Optional;

@@ -1,4 +1,4 @@
-package com.donddok.stocks.search;
+package com.donddok.stocks.search.dto.response;
 
 public record StockSummary(
     long stockId,
