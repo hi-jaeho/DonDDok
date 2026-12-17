@@ -1,0 +1,432 @@
+<!DOCTYPE html><html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>[스토리보드 LG-03 · US] 계정 설정 및 로그아웃 — Donddok</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#3157D5',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#2647B8',
+        'primary-tint': '#EEF2FF',
+        'background': '#F6F8FC',
+        'on-background': '#172033',
+        'surface': '#FFFFFF',
+        'on-surface': '#172033',
+        'surface-subtle': '#F8FAFD',
+        'text-primary': '#172033',
+        'text-secondary': '#667085',
+        'text-muted': '#98A2B3',
+        'border': '#E6EAF0',
+        'outline': '#E6EAF0',
+        'success': '#159A70',
+        'on-success': '#212121',
+        'success-tint': '#EAF7F1',
+        'success-text': '#0F7A58',
+        'danger': '#D94B55',
+        'on-danger': '#131313',
+        'danger-tint': '#FCEEEF',
+        'danger-text': '#C13540',
+        'warning': '#C58A25',
+        'on-warning': '#2E2E2E',
+        'warning-tint': '#FFF7E8',
+        'info': '#3977C9',
+        'on-info': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '9px',
+        'md': '14px',
+        'lg': '18px',
+        'full': '9999px',
+      },
+      spacing: {
+        '2xs': '4px',
+        'xs': '8px',
+        'sm': '12px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '40px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Noto Sans KR"', 'sans-serif'],
+        'title': ['"Noto Sans KR"', 'sans-serif'],
+        'body': ['"Noto Sans KR"', 'sans-serif'],
+        'label': ['"Noto Sans KR"', 'sans-serif'],
+        'kpi': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'kpi-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+KR:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-text-primary font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Annotated Screen Copy -->
+    <div class="flex border-b-2 border-primary">
+      <!-- Left Sidebar (240px) -->
+      <aside class="w-[240px] shrink-0 bg-surface border-r border-border flex flex-col justify-between p-md">
+        <div class="flex flex-col gap-lg">
+          <div class="flex items-center gap-sm px-xs py-2xs">
+            <div class="w-8 h-8 rounded-sm bg-primary text-on-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">analytics</span>
+            </div>
+            <div class="flex flex-col">
+              <span data-design-text-token="title-lg" class="font-title text-title-lg text-text-primary">Donddok</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">투자 의사결정 지원</span>
+            </div>
+          </div>
+
+          <nav aria-label="주 메뉴" class="flex flex-col gap-md">
+            <div class="flex flex-col gap-2xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary px-sm mb-2xs">주요 메뉴</span>
+              <a href="#" class="flex items-center gap-sm px-sm py-xs rounded text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">대시보드</span>
+              </a>
+              <a href="#" class="flex items-center gap-sm px-sm py-xs rounded text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">candlestick_chart</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">종목 탐색</span>
+              </a>
+              <a href="#" class="flex items-center gap-sm px-sm py-xs rounded text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">pie_chart</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">포트폴리오</span>
+              </a>
+              <a href="#" class="flex items-center gap-sm px-sm py-xs rounded text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">newspaper</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">데일리 리포트</span>
+              </a>
+              <a href="#" class="flex items-center gap-sm px-sm py-xs rounded text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">smart_toy</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">AI 챗봇</span>
+              </a>
+              <a href="#" class="flex items-center gap-sm px-sm py-xs rounded text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">forum</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">커뮤니티</span>
+              </a>
+            </div>
+
+            <div class="flex flex-col gap-2xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary px-sm mb-2xs">계정</span>
+              <a href="#" aria-current="page" class="flex items-center gap-sm px-sm py-xs rounded bg-primary-tint text-primary">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">manage_accounts</span>
+                <span data-design-text-token="label-md" class="font-title text-label-md">계정 설정</span>
+              </a>
+            </div>
+          </nav>
+        </div>
+
+        <!-- Annotation 1: Sidebar Quick Logout -->
+        <div class="relative ring-2 ring-danger rounded p-xs pt-md border-t border-border flex items-center justify-between gap-xs">
+          <span aria-hidden="true" class="absolute -left-3 -top-3 inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm shadow-md ring-2 ring-surface z-50 tabular-nums">1</span>
+          <div class="flex items-center gap-sm min-w-0">
+            <div class="w-9 h-9 rounded-full bg-primary-tint text-primary flex items-center justify-center shrink-0">
+              <span data-design-text-token="label-md" class="font-title text-label-md">김</span>
+            </div>
+            <div class="flex flex-col min-w-0">
+              <span data-design-text-token="label-md" class="font-title text-label-md text-text-primary truncate">김투자</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary truncate">kim@donddok.kr</span>
+            </div>
+          </div>
+          <button type="button" aria-label="로그아웃" class="p-xs rounded text-danger-text bg-danger-tint hover:bg-danger hover:text-on-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Main Column -->
+      <div class="flex-1 flex flex-col min-w-0">
+        <!-- Top Bar -->
+        <header class="h-16 bg-surface border-b border-border px-lg flex items-center justify-between gap-md shrink-0">
+          <div class="relative w-full max-w-md">
+            <span class="material-symbols-outlined text-[18px] text-text-secondary absolute left-sm top-1/2 -translate-y-1/2" aria-hidden="true">search</span>
+            <input type="search" aria-label="종목 검색" placeholder="기업명 또는 티커 검색 (예: 삼성전자, NVDA)" class="w-full h-10 pl-xl pr-md rounded bg-surface-subtle border border-border text-body-sm text-text-primary placeholder:text-text-muted focus:bg-surface focus:border-primary focus:ring-1 focus:ring-primary">
+          </div>
+          <div class="flex items-center gap-md shrink-0">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary tabular-nums">2026.12.06 15:30 기준 · 예시 데이터</span>
+          </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <main class="flex-1 p-lg xl:p-xl max-w-[1200px] w-full flex flex-col gap-lg">
+          <div class="flex flex-col gap-2xs">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-text-primary">계정 설정</h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-text-secondary">프로필 정보, 비밀번호 보안, 알림 및 리포트·오디오 재생 환경과 계정 관리를 수행합니다.</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-lg items-start">
+            <!-- Left Main Settings Column (8 cols) -->
+            <div class="lg:col-span-8 flex flex-col gap-lg">
+              <!-- Annotation 2: Profile & Basic Info (FS-US-001) -->
+              <section class="relative ring-2 ring-danger bg-surface border border-border rounded-md p-lg flex flex-col gap-md">
+                <span aria-hidden="true" class="absolute -left-3 -top-3 inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm shadow-md ring-2 ring-surface z-50 tabular-nums">2</span>
+                <div class="flex items-center justify-between gap-md pb-sm border-b border-border">
+                  <div class="flex items-center gap-md">
+                    <div class="w-12 h-12 rounded-full bg-primary-tint text-primary flex items-center justify-center shrink-0">
+                      <span data-design-text-token="headline-md" class="font-headline text-headline-md">김</span>
+                    </div>
+                    <div class="flex flex-col gap-2xs">
+                      <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-text-primary">기본 회원 정보</h2>
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">커뮤니티 활동 및 리포트에 표시되는 기본 회원 정보입니다.</span>
+                    </div>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm px-sm py-2xs rounded-full bg-surface-subtle border border-border text-text-secondary tabular-nums">가입일 2026.03.14</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+                  <div class="flex flex-col gap-2xs">
+                    <label for="profile-nickname" data-design-text-token="label-md" class="font-title text-label-md text-text-primary">닉네임</label>
+                    <input id="profile-nickname" type="text" value="김투자" readonly class="w-full h-11 px-md rounded bg-surface-subtle border border-border text-body-md text-text-secondary cursor-not-allowed">
+                  </div>
+                  <div class="flex flex-col gap-2xs">
+                    <label for="profile-email" data-design-text-token="label-md" class="font-title text-label-md text-text-primary">이메일</label>
+                    <input id="profile-email" type="email" value="kim@donddok.kr" readonly class="w-full h-11 px-md rounded bg-surface-subtle border border-border text-body-md text-text-secondary cursor-not-allowed">
+                  </div>
+                </div>
+              </section>
+
+              <!-- Annotation 3: Password Change & Validation (FS-US-02 ~ FS-US-06) -->
+              <form class="relative ring-2 ring-danger bg-surface border border-border rounded-md p-lg flex flex-col gap-md">
+                <span aria-hidden="true" class="absolute -left-3 -top-3 inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm shadow-md ring-2 ring-surface z-50 tabular-nums">3</span>
+                <div class="flex flex-col gap-2xs pb-sm border-b border-border">
+                  <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-text-primary">비밀번호 변경</h2>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">8자 이상 영문, 숫자, 특수문자를 조합해 주기적으로 변경하세요.</span>
+                </div>
+
+                <div class="flex flex-col gap-2xs">
+                  <label for="pw-current" data-design-text-token="label-md" class="font-title text-label-md text-text-primary">현재 비밀번호</label>
+                  <div class="relative">
+                    <input id="pw-current" type="password" placeholder="현재 비밀번호를 입력하세요" class="w-full h-11 pl-md pr-xl rounded bg-surface border border-border text-body-md text-text-primary placeholder:text-text-muted focus:border-primary focus:ring-1 focus:ring-primary">
+                    <button type="button" aria-label="현재 비밀번호 표시 전환" class="absolute right-sm top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary">
+                      <span class="material-symbols-outlined text-[20px]" aria-hidden="true">visibility</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+                  <div class="flex flex-col gap-2xs">
+                    <label for="pw-new" data-design-text-token="label-md" class="font-title text-label-md text-text-primary">새 비밀번호</label>
+                    <div class="relative">
+                      <input id="pw-new" type="password" placeholder="새 비밀번호 입력" class="w-full h-11 pl-md pr-xl rounded bg-surface border border-border text-body-md text-text-primary placeholder:text-text-muted focus:border-primary focus:ring-1 focus:ring-primary">
+                      <button type="button" aria-label="새 비밀번호 표시 전환" class="absolute right-sm top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary">
+                        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">visibility</span>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="flex flex-col gap-2xs">
+                    <label for="pw-confirm" data-design-text-token="label-md" class="font-title text-label-md text-text-primary">새 비밀번호 확인</label>
+                    <div class="relative">
+                      <input id="pw-confirm" type="password" placeholder="새 비밀번호 다시 입력" class="w-full h-11 pl-md pr-xl rounded bg-surface border border-border text-body-md text-text-primary placeholder:text-text-muted focus:border-primary focus:ring-1 focus:ring-primary">
+                      <button type="button" aria-label="새 비밀번호 확인 표시 전환" class="absolute right-sm top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary">
+                        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">visibility</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex justify-end pt-xs">
+                  <button type="submit" class="inline-flex items-center gap-xs h-10 px-lg rounded bg-surface-subtle border border-border text-text-primary hover:bg-primary-tint hover:text-primary transition-colors duration-state-change">
+                    <span data-design-text-token="label-lg" class="font-title text-label-lg">비밀번호 변경</span>
+                  </button>
+                </div>
+              </form>
+
+              <!-- Annotation 4: Notification Preferences (FS-US-07 ~ FS-US-08) -->
+              <section class="relative ring-2 ring-danger bg-surface border border-border rounded-md p-lg flex flex-col gap-md">
+                <span aria-hidden="true" class="absolute -left-3 -top-3 inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm shadow-md ring-2 ring-surface z-50 tabular-nums">4</span>
+                <div class="flex items-center justify-between gap-md pb-sm border-b border-border">
+                  <div class="flex flex-col gap-2xs">
+                    <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-text-primary">알림 설정</h2>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">데일리 리포트 및 주요 변동 알림을 가입된 이메일(kim@donddok.kr)로 발송합니다.</span>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm px-sm py-2xs rounded-full bg-success-tint text-success-text shrink-0">이메일 알림 활성화됨</span>
+                </div>
+
+                <div class="divide-y divide-border">
+                  <div class="py-sm flex items-center justify-between gap-md">
+                    <div class="flex flex-col gap-2xs">
+                      <span data-design-text-token="title-md" class="font-title text-title-md text-text-primary">전체 알림 활성화</span>
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">리포트 발행 및 보유 종목 주요 변동 알림을 모두 수신합니다.</span>
+                    </div>
+                    <span class="inline-flex items-center w-11 h-6 rounded-full bg-primary p-2xs shrink-0"><span class="w-4 h-4 rounded-full bg-surface translate-x-5"></span></span>
+                  </div>
+
+                  <div class="py-sm flex items-center justify-between gap-md">
+                    <div class="flex flex-col gap-2xs">
+                      <span data-design-text-token="title-md" class="font-title text-title-md text-text-primary">데일리 · 맞춤 리포트 발행 알림</span>
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">평일 오전 리포트 및 내 포트폴리오 맞춤 요약이 생성되면 알려드립니다.</span>
+                    </div>
+                    <span class="inline-flex items-center w-11 h-6 rounded-full bg-primary p-2xs shrink-0"><span class="w-4 h-4 rounded-full bg-surface translate-x-5"></span></span>
+                  </div>
+
+                  <div class="py-sm flex items-center justify-between gap-md">
+                    <div class="flex flex-col gap-2xs">
+                      <span data-design-text-token="title-md" class="font-title text-title-md text-text-primary">보유 종목 공시 · 급등락 알림</span>
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">보유 포트폴리오 종목의 신규 공시 분석 및 주요 시세 변동 시 알려드립니다.</span>
+                    </div>
+                    <span class="inline-flex items-center w-11 h-6 rounded-full bg-primary p-2xs shrink-0"><span class="w-4 h-4 rounded-full bg-surface translate-x-5"></span></span>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Annotation 5: Audio & Report Preferences (FS-US-09 ~ FS-US-10) -->
+              <section class="relative ring-2 ring-danger bg-surface border border-border rounded-md p-lg flex flex-col gap-md">
+                <span aria-hidden="true" class="absolute -left-3 -top-3 inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm shadow-md ring-2 ring-surface z-50 tabular-nums">5</span>
+                <div class="flex flex-col gap-2xs pb-sm border-b border-border">
+                  <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-text-primary">리포트 · 오디오 재생 설정</h2>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">데일리 리포트 및 오디오 브리핑 기본 동작을 설정합니다.</span>
+                </div>
+
+                <div class="divide-y divide-border">
+                  <label class="py-sm flex items-center justify-between gap-md cursor-pointer">
+                    <div class="flex flex-col gap-2xs">
+                      <span data-design-text-token="title-md" class="font-title text-title-md text-text-primary">시황 오디오 종료 후 맞춤 오디오 자동 재생</span>
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">시황 오디오 리포트 재생이 끝나면 내 포트폴리오 맞춤 오디오를 이어서 재생합니다.</span>
+                    </div>
+                    <input type="checkbox" checked class="w-5 h-5 rounded-sm border-border text-primary focus:ring-primary">
+                  </label>
+
+                  <div class="py-sm flex flex-wrap items-center justify-between gap-md">
+                    <div class="flex flex-col gap-2xs">
+                      <span data-design-text-token="title-md" class="font-title text-title-md text-text-primary">기본 오디오 재생 속도</span>
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">오디오 리포트 재생 시 기본으로 적용할 배속을 선택합니다.</span>
+                    </div>
+                    <div class="inline-flex items-center gap-2xs bg-surface-subtle p-2xs rounded border border-border">
+                      <button type="button" class="px-sm py-2xs rounded-sm text-text-secondary"><span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">1.0x</span></button>
+                      <button type="button" class="px-sm py-2xs rounded-sm bg-surface text-primary border border-border"><span data-design-text-token="label-sm" class="font-title text-label-sm tabular-nums">1.2x</span></button>
+                      <button type="button" class="px-sm py-2xs rounded-sm text-text-secondary"><span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">1.5x</span></button>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <!-- Right Column: Account Management (4 cols) -->
+            <aside class="lg:col-span-4 flex flex-col gap-md">
+              <!-- Annotation 6: Logout & Account Withdrawal (FS-LG-003, FS-US-11 ~ FS-US-14) -->
+              <article class="relative ring-2 ring-danger bg-surface border border-border rounded-md p-lg flex flex-col gap-md">
+                <span aria-hidden="true" class="absolute -left-3 -top-3 inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm shadow-md ring-2 ring-surface z-50 tabular-nums">6</span>
+                <div class="flex items-center gap-xs">
+                  <span class="material-symbols-outlined text-[20px] text-danger-text" aria-hidden="true">warning</span>
+                  <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-text-primary">계정 관리</h2>
+                </div>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">
+                  회원 탈퇴 시 등록된 포트폴리오와 맞춤 리포트 기록이 모두 삭제되며 복구할 수 없습니다.
+                </p>
+                <div class="flex flex-col gap-xs">
+                  <button type="button" class="w-full h-10 rounded bg-surface-subtle border border-border text-text-primary hover:bg-surface transition-colors duration-state-change">
+                    <span data-design-text-token="label-md" class="font-title text-label-md">현재 기기에서 로그아웃</span>
+                  </button>
+                  <button type="button" class="w-full h-10 rounded bg-danger-tint border border-border text-danger-text hover:bg-danger hover:text-on-primary transition-colors duration-state-change">
+                    <span data-design-text-token="label-md" class="font-title text-label-md">회원 탈퇴</span>
+                  </button>
+                </div>
+              </article>
+            </aside>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <!-- Storyboard Specification Panel -->
+    <section aria-label="스토리보드 번호별 설명" class="bg-surface p-xl flex flex-col gap-md">
+      <div class="flex flex-wrap items-center justify-between gap-sm pb-sm border-b border-border">
+        <div class="flex items-center gap-sm">
+          <span data-design-text-token="label-sm" class="font-title text-label-sm px-sm py-2xs rounded-full bg-primary-tint text-primary">STORYBOARD · LG-03 / US</span>
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-text-primary">계정 설정 및 로그아웃 — 화면 설명</h2>
+        </div>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">관련 기능 명세: FS-LG-003, FS-US-001 ~ FS-US-14</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-md">
+        <div class="p-md rounded bg-surface-subtle border border-border flex flex-col gap-2xs">
+          <div class="flex items-center justify-between gap-xs">
+            <div class="flex items-center gap-xs"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm tabular-nums shrink-0">1</span><span data-design-text-token="title-md" class="font-title text-title-md text-text-primary text-balance">사이드바 상시 로그아웃</span></div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-xs py-2xs rounded bg-primary-tint text-primary shrink-0">FS-LG-003</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary text-pretty">모든 로그인 화면의 좌측 사이드바 하단에 표시되는 로그아웃 아이콘 버튼을 눌러 언제든 인증을 종료하고 세션을 파기할 수 있습니다.</p>
+        </div>
+
+        <div class="p-md rounded bg-surface-subtle border border-border flex flex-col gap-2xs">
+          <div class="flex items-center justify-between gap-xs">
+            <div class="flex items-center gap-xs"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm tabular-nums shrink-0">2</span><span data-design-text-token="title-md" class="font-title text-title-md text-text-primary text-balance">기본 회원 정보 조회</span></div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-xs py-2xs rounded bg-primary-tint text-primary shrink-0">FS-US-001</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary text-pretty">사용자의 닉네임, 이메일(읽기 전용) 및 가입일 등의 기본 회원 정보를 조회합니다.</p>
+        </div>
+
+        <div class="p-md rounded bg-surface-subtle border border-border flex flex-col gap-2xs">
+          <div class="flex items-center justify-between gap-xs">
+            <div class="flex items-center gap-xs"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm tabular-nums shrink-0">3</span><span data-design-text-token="title-md" class="font-title text-title-md text-text-primary text-balance">비밀번호 검증 · 변경 · 표시 전환</span></div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-xs py-2xs rounded bg-primary-tint text-primary shrink-0">FS-US-002~006</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary text-pretty">현재 비밀번호 일치 검증, 새 비밀번호 길이·영문/숫자/특수문자 조합 유효성 검증, 확인 값 일치 검증 후 비밀번호를 변경하며 눈 아이콘으로 표시/숨김을 전환합니다.</p>
+        </div>
+
+        <div class="p-md rounded bg-surface-subtle border border-border flex flex-col gap-2xs">
+          <div class="flex items-center justify-between gap-xs">
+            <div class="flex items-center gap-xs"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm tabular-nums shrink-0">4</span><span data-design-text-token="title-md" class="font-title text-title-md text-text-primary text-balance">알림 설정 조회 및 자동 저장</span></div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-xs py-2xs rounded bg-primary-tint text-primary shrink-0">FS-US-007·008</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary text-pretty">이메일(kim@donddok.kr) 발송 기반의 알림 활성화 상태 배지를 조회하고, 데일리·맞춤 리포트 및 공시 알림 수신 토글 변경 시 설정을 자동 저장합니다.</p>
+        </div>
+
+        <div class="p-md rounded bg-surface-subtle border border-border flex flex-col gap-2xs">
+          <div class="flex items-center justify-between gap-xs">
+            <div class="flex items-center gap-xs"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm tabular-nums shrink-0">5</span><span data-design-text-token="title-md" class="font-title text-title-md text-text-primary text-balance">오디오 자동 재생 · 배속 설정</span></div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-xs py-2xs rounded bg-primary-tint text-primary shrink-0">FS-US-009·010</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary text-pretty">시황 오디오 종료 후 맞춤 오디오 자동 재생 여부와 기본 재생 속도(1.0x·1.2x·1.5x)를 설정하며 변경 시 자동 저장합니다.</p>
+        </div>
+
+        <div class="p-md rounded bg-surface-subtle border border-border flex flex-col gap-2xs">
+          <div class="flex items-center justify-between gap-xs">
+            <div class="flex items-center gap-xs"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm tabular-nums shrink-0">6</span><span data-design-text-token="title-md" class="font-title text-title-md text-text-primary text-balance">로그아웃 및 회원 탈퇴 · 세션 파기</span></div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-xs py-2xs rounded bg-primary-tint text-primary shrink-0">FS-US-011~014</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary text-pretty">로그아웃으로 세션을 종료하거나, 탈퇴 시 삭제 정보·복구 불가 안내를 확인한 뒤 계정을 삭제하고 회원·포트폴리오·리포트 데이터를 정책에 따라 처리 및 인증 세션을 파기합니다.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+</body></html>
