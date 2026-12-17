@@ -1,0 +1,380 @@
+<!DOCTYPE html><html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>포트폴리오 관리 — Donddok</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#3157D5',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#2647B8',
+        'primary-tint': '#EEF2FF',
+        'background': '#F6F8FC',
+        'on-background': '#172033',
+        'surface': '#FFFFFF',
+        'on-surface': '#172033',
+        'surface-subtle': '#F8FAFD',
+        'text-primary': '#172033',
+        'text-secondary': '#667085',
+        'text-muted': '#98A2B3',
+        'border': '#E6EAF0',
+        'outline': '#E6EAF0',
+        'success': '#159A70',
+        'on-success': '#212121',
+        'success-tint': '#EAF7F1',
+        'success-text': '#0F7A58',
+        'danger': '#D94B55',
+        'on-danger': '#131313',
+        'danger-tint': '#FCEEEF',
+        'danger-text': '#C13540',
+        'warning': '#C58A25',
+        'on-warning': '#2E2E2E',
+        'warning-tint': '#FFF7E8',
+        'info': '#3977C9',
+        'on-info': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '9px',
+        'md': '14px',
+        'lg': '18px',
+        'full': '9999px',
+      },
+      spacing: {
+        '2xs': '4px',
+        'xs': '8px',
+        'sm': '12px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '40px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Noto Sans KR"', 'sans-serif'],
+        'title': ['"Noto Sans KR"', 'sans-serif'],
+        'body': ['"Noto Sans KR"', 'sans-serif'],
+        'label': ['"Noto Sans KR"', 'sans-serif'],
+        'kpi': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'kpi-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+KR:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-text-primary font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Left Sidebar (240px) -->
+    <aside class="w-[240px] shrink-0 bg-surface border-r border-border min-h-[1024px] flex flex-col justify-between p-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-lg">
+        <div class="flex items-center gap-sm px-xs py-2xs">
+          <div class="w-8 h-8 rounded-sm bg-primary text-on-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">analytics</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-lg" class="font-title text-title-lg text-text-primary">Donddok</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">투자 의사결정 지원</span>
+          </div>
+        </div>
+
+        <nav aria-label="주 메뉴" class="flex flex-col gap-md">
+          <div class="flex flex-col gap-2xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary px-sm mb-2xs">주요 메뉴</span>
+            <a href="#" class="flex items-center gap-sm px-sm py-xs rounded text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">대시보드</span>
+            </a>
+            <a href="#" class="flex items-center gap-sm px-sm py-xs rounded text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">candlestick_chart</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">종목 탐색</span>
+            </a>
+            <a href="#" aria-current="page" class="flex items-center gap-sm px-sm py-xs rounded bg-primary-tint text-primary">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">pie_chart</span>
+              <span data-design-text-token="label-md" class="font-title text-label-md">포트폴리오</span>
+            </a>
+            <a href="#" class="flex items-center gap-sm px-sm py-xs rounded text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">newspaper</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">데일리 리포트</span>
+            </a>
+            <a href="#" class="flex items-center gap-sm px-sm py-xs rounded text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">smart_toy</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">AI 챗봇</span>
+            </a>
+            <a href="#" class="flex items-center gap-sm px-sm py-xs rounded text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">forum</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">커뮤니티</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-2xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary px-sm mb-2xs">계정</span>
+            <a href="#" class="flex items-center gap-sm px-sm py-xs rounded text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">manage_accounts</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">계정 설정</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+
+      <div class="pt-md border-t border-border flex items-center justify-between gap-xs">
+        <div class="flex items-center gap-sm min-w-0">
+          <div class="w-9 h-9 rounded-full bg-primary-tint text-primary flex items-center justify-center shrink-0">
+            <span data-design-text-token="label-md" class="font-title text-label-md">김</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="label-md" class="font-title text-label-md text-text-primary truncate">김투자</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary truncate">kim@donddok.kr</span>
+          </div>
+        </div>
+        <button type="button" aria-label="로그아웃" class="p-xs rounded text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Bar -->
+      <header class="h-16 bg-surface border-b border-border px-lg flex items-center justify-between gap-md shrink-0">
+        <div class="relative w-full max-w-md">
+          <span class="material-symbols-outlined text-[18px] text-text-secondary absolute left-sm top-1/2 -translate-y-1/2" aria-hidden="true">search</span>
+          <input type="search" aria-label="종목 검색" placeholder="기업명 또는 티커 검색 (예: 삼성전자, NVDA)" class="w-full h-10 pl-xl pr-md rounded bg-surface-subtle border border-border text-body-sm text-text-primary placeholder:text-text-muted focus:bg-surface focus:border-primary focus:ring-1 focus:ring-primary">
+        </div>
+        <div class="flex items-center gap-md shrink-0">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary tabular-nums">2026.12.06 15:30 기준 · 예시 데이터</span>
+        </div>
+      </header>
+
+      <!-- Main Workspace -->
+      <main class="flex-1 p-lg xl:p-xl max-w-[1200px] w-full flex flex-col gap-lg">
+        <div class="flex flex-wrap items-end justify-between gap-md">
+          <div class="flex flex-col gap-2xs">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-text-primary">내 포트폴리오</h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-text-secondary">보유 종목별 평가 금액, 수익률, 자산 비중 및 매수 내역을 관리합니다. (계정당 1개 포트폴리오 지원)</p>
+          </div>
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-xs h-10 px-md rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">보유 종목 추가</span>
+          </button>
+        </div>
+
+        <!-- Portfolio Summary KPIs (3 columns) -->
+        <section aria-label="포트폴리오 요약" class="grid grid-cols-1 md:grid-cols-3 gap-md items-stretch">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="h-full bg-surface border border-border rounded-md p-lg flex flex-col justify-between gap-xs">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">총 평가 금액</span>
+            <span data-design-text-token="kpi-lg" class="font-kpi text-kpi-lg text-text-primary tabular-nums">₩48,620,000</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary tabular-nums">총 매입 금액 ₩43,260,000</span>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="h-full bg-surface border border-border rounded-md p-lg flex flex-col justify-between gap-xs">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">총 평가 손익</span>
+            <span data-design-text-token="kpi-lg" class="font-kpi text-kpi-lg text-success-text tabular-nums">+₩5,360,000</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-success-text tabular-nums">+12.39% 누적 수익률</span>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="h-full bg-surface border border-border rounded-md p-lg flex flex-col justify-between gap-xs">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">일간 변동</span>
+            <span data-design-text-token="kpi-lg" class="font-kpi text-kpi-lg text-success-text tabular-nums">+₩684,000</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary tabular-nums">전일 대비 +1.43%</span>
+          </article>
+        </section>
+
+        <!-- Asset Allocation Visualization + Legend -->
+        <section class="bg-surface border border-border rounded-md p-lg flex flex-col gap-md">
+          <div class="flex items-center justify-between gap-sm">
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-text-primary">자산 비중 시각화</h2>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">평가 금액 기준 비중</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-lg items-center">
+            <!-- Donut Chart SVG -->
+            <div class="md:col-span-4 flex items-center justify-center">
+              <div class="relative w-44 h-44 flex items-center justify-center">
+                <svg viewBox="0 0 120 120" class="w-full h-full -rotate-90" role="img" aria-label="포트폴리오 자산 비중 도넛 차트">
+                  <circle cx="60" cy="60" r="46" fill="none" stroke="currentColor" stroke-width="16" class="text-surface-subtle"></circle>
+                  <!-- 삼성전자 34.2% (circumference ~ 289) -->
+                  <circle cx="60" cy="60" r="46" fill="none" stroke="currentColor" stroke-width="16" stroke-dasharray="98.8 289" stroke-dashoffset="0" class="text-primary"></circle>
+                  <!-- NVIDIA 28.5% -->
+                  <circle cx="60" cy="60" r="46" fill="none" stroke="currentColor" stroke-width="16" stroke-dasharray="82.4 289" stroke-dashoffset="-98.8" class="text-info"></circle>
+                  <!-- SK하이닉스 18.5% -->
+                  <circle cx="60" cy="60" r="46" fill="none" stroke="currentColor" stroke-width="16" stroke-dasharray="53.5 289" stroke-dashoffset="-181.2" class="text-success"></circle>
+                  <!-- 기타 18.8% -->
+                  <circle cx="60" cy="60" r="46" fill="none" stroke="currentColor" stroke-width="16" stroke-dasharray="54.3 289" stroke-dashoffset="-234.7" class="text-text-muted"></circle>
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">보유 종목</span>
+                  <span data-design-text-token="headline-md" class="font-kpi text-headline-md text-text-primary tabular-nums">6종목</span>
+                </div>
+              </div>
+            </div>
+            <!-- Legend Grid -->
+            <div class="md:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-md">
+              <div class="p-md rounded bg-surface-subtle border border-border flex items-center justify-between gap-sm">
+                <div class="flex items-center gap-sm">
+                  <span class="w-3 h-3 rounded-full bg-primary shrink-0"></span>
+                  <div class="flex flex-col">
+                    <span data-design-text-token="title-md" class="font-title text-title-md text-text-primary">삼성전자</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary tabular-nums">₩16,628,040</span>
+                  </div>
+                </div>
+                <span data-design-text-token="title-md" class="font-title text-title-md text-text-primary tabular-nums">34.2%</span>
+              </div>
+              <div class="p-md rounded bg-surface-subtle border border-border flex items-center justify-between gap-sm">
+                <div class="flex items-center gap-sm">
+                  <span class="w-3 h-3 rounded-full bg-info shrink-0"></span>
+                  <div class="flex flex-col">
+                    <span data-design-text-token="title-md" class="font-title text-title-md text-text-primary">NVIDIA</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary tabular-nums">₩13,856,700</span>
+                  </div>
+                </div>
+                <span data-design-text-token="title-md" class="font-title text-title-md text-text-primary tabular-nums">28.5%</span>
+              </div>
+              <div class="p-md rounded bg-surface-subtle border border-border flex items-center justify-between gap-sm">
+                <div class="flex items-center gap-sm">
+                  <span class="w-3 h-3 rounded-full bg-success shrink-0"></span>
+                  <div class="flex flex-col">
+                    <span data-design-text-token="title-md" class="font-title text-title-md text-text-primary">SK하이닉스</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary tabular-nums">₩8,994,700</span>
+                  </div>
+                </div>
+                <span data-design-text-token="title-md" class="font-title text-title-md text-text-primary tabular-nums">18.5%</span>
+              </div>
+              <div class="p-md rounded bg-surface-subtle border border-border flex items-center justify-between gap-sm">
+                <div class="flex items-center gap-sm">
+                  <span class="w-3 h-3 rounded-full bg-text-muted shrink-0"></span>
+                  <div class="flex flex-col">
+                    <span data-design-text-token="title-md" class="font-title text-title-md text-text-primary">NAVER 외 2종목</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary tabular-nums">₩9,140,560</span>
+                  </div>
+                </div>
+                <span data-design-text-token="title-md" class="font-title text-title-md text-text-primary tabular-nums">18.8%</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Holdings & Investment History Tabs -->
+        <section class="flex flex-col gap-sm">
+          <div class="flex items-center justify-between gap-md border-b border-border">
+            
+          </div>
+
+          <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="bg-surface border border-border rounded-md overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-surface-subtle border-b border-border">
+                  <tr>
+                    <th scope="col" class="py-sm px-md"><span data-design-text-token="label-md" class="font-label text-label-md text-text-secondary">종목명</span></th>
+                    <th scope="col" class="py-sm px-md text-right"><span data-design-text-token="label-md" class="font-label text-label-md text-text-secondary">보유 수량</span></th>
+                    <th scope="col" class="py-sm px-md text-right"><span data-design-text-token="label-md" class="font-label text-label-md text-text-secondary">평균 매수가</span></th>
+                    <th scope="col" class="py-sm px-md text-right"><span data-design-text-token="label-md" class="font-label text-label-md text-text-secondary">현재가</span></th>
+                    <th scope="col" class="py-sm px-md text-right"><span data-design-text-token="label-md" class="font-label text-label-md text-text-secondary">평가 손익(수익률)</span></th>
+                    <th scope="col" class="py-sm px-md text-right"><span data-design-text-token="label-md" class="font-label text-label-md text-text-secondary">비중</span></th>
+                    <th scope="col" class="py-sm px-md text-right"><span data-design-text-token="label-md" class="font-label text-label-md text-text-secondary">관리</span></th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-border">
+                  <tr class="hover:bg-surface-subtle transition-colors duration-state-change">
+                    <td class="py-md px-md">
+                      <div class="flex flex-col">
+                        <span data-design-text-token="title-md" class="font-title text-title-md text-text-primary">삼성전자</span>
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">005930 · 2026.08.14 매수</span>
+                      </div>
+                    </td>
+                    <td class="py-md px-md text-right"><span data-design-text-token="body-md" class="font-body text-body-md text-text-primary tabular-nums">222주</span></td>
+                    <td class="py-md px-md text-right"><span data-design-text-token="body-md" class="font-body text-body-md text-text-secondary tabular-nums">₩68,500</span></td>
+                    <td class="py-md px-md text-right"><span data-design-text-token="body-md" class="font-body text-body-md text-text-primary tabular-nums">₩74,800</span></td>
+                    <td class="py-md px-md text-right"><span data-design-text-token="label-md" class="font-label text-label-md text-success-text tabular-nums">+₩1,398,600 (+9.20%)</span></td>
+                    <td class="py-md px-md text-right"><span data-design-text-token="body-md" class="font-body text-body-md text-text-primary tabular-nums">34.2%</span></td>
+                    <td class="py-md px-md text-right">
+                      <div class="inline-flex items-center gap-xs">
+                        <button type="button" aria-label="삼성전자 수정" class="p-2xs rounded text-text-secondary hover:bg-surface-subtle hover:text-primary"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span></button>
+                        <button type="button" aria-label="삼성전자 삭제" class="p-2xs rounded text-text-secondary hover:bg-danger-tint hover:text-danger-text"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span></button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr class="hover:bg-surface-subtle transition-colors duration-state-change">
+                    <td class="py-md px-md">
+                      <div class="flex flex-col">
+                        <span data-design-text-token="title-md" class="font-title text-title-md text-text-primary">NVIDIA</span>
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">NVDA · 2026.05.22 매수</span>
+                      </div>
+                    </td>
+                    <td class="py-md px-md text-right"><span data-design-text-token="body-md" class="font-body text-body-md text-text-primary tabular-nums">70주</span></td>
+                    <td class="py-md px-md text-right"><span data-design-text-token="body-md" class="font-body text-body-md text-text-secondary tabular-nums">$118.20</span></td>
+                    <td class="py-md px-md text-right"><span data-design-text-token="body-md" class="font-body text-body-md text-text-primary tabular-nums">$142.40</span></td>
+                    <td class="py-md px-md text-right"><span data-design-text-token="label-md" class="font-label text-label-md text-success-text tabular-nums">+$1,694.00 (+20.47%)</span></td>
+                    <td class="py-md px-md text-right"><span data-design-text-token="body-md" class="font-body text-body-md text-text-primary tabular-nums">28.5%</span></td>
+                    <td class="py-md px-md text-right">
+                      <div class="inline-flex items-center gap-xs">
+                        <button type="button" aria-label="NVIDIA 수정" class="p-2xs rounded text-text-secondary hover:bg-surface-subtle hover:text-primary"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span></button>
+                        <button type="button" aria-label="NVIDIA 삭제" class="p-2xs rounded text-text-secondary hover:bg-danger-tint hover:text-danger-text"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span></button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr class="hover:bg-surface-subtle transition-colors duration-state-change">
+                    <td class="py-md px-md">
+                      <div class="flex flex-col">
+                        <span data-design-text-token="title-md" class="font-title text-title-md text-text-primary">SK하이닉스</span>
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">000660 · 2026.09.03 매수</span>
+                      </div>
+                    </td>
+                    <td class="py-md px-md text-right"><span data-design-text-token="body-md" class="font-body text-body-md text-text-primary tabular-nums">45주</span></td>
+                    <td class="py-md px-md text-right"><span data-design-text-token="body-md" class="font-body text-body-md text-text-secondary tabular-nums">₩179,000</span></td>
+                    <td class="py-md px-md text-right"><span data-design-text-token="body-md" class="font-body text-body-md text-text-primary tabular-nums">₩198,500</span></td>
+                    <td class="py-md px-md text-right"><span data-design-text-token="label-md" class="font-label text-label-md text-success-text tabular-nums">+₩877,500 (+10.89%)</span></td>
+                    <td class="py-md px-md text-right"><span data-design-text-token="body-md" class="font-body text-body-md text-text-primary tabular-nums">18.5%</span></td>
+                    <td class="py-md px-md text-right">
+                      <div class="inline-flex items-center gap-xs">
+                        <button type="button" aria-label="SK하이닉스 수정" class="p-2xs rounded text-text-secondary hover:bg-surface-subtle hover:text-primary"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span></button>
+                        <button type="button" aria-label="SK하이닉스 삭제" class="p-2xs rounded text-text-secondary hover:bg-danger-tint hover:text-danger-text"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span></button>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

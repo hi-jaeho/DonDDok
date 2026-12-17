@@ -1,0 +1,252 @@
+<!DOCTYPE html><html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>보유 종목 수정 및 삭제 — Donddok</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#3157D5',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#2647B8',
+        'primary-tint': '#EEF2FF',
+        'background': '#F6F8FC',
+        'on-background': '#172033',
+        'surface': '#FFFFFF',
+        'on-surface': '#172033',
+        'surface-subtle': '#F8FAFD',
+        'text-primary': '#172033',
+        'text-secondary': '#667085',
+        'text-muted': '#98A2B3',
+        'border': '#E6EAF0',
+        'outline': '#E6EAF0',
+        'success': '#159A70',
+        'on-success': '#212121',
+        'success-tint': '#EAF7F1',
+        'success-text': '#0F7A58',
+        'danger': '#D94B55',
+        'on-danger': '#131313',
+        'danger-tint': '#FCEEEF',
+        'danger-text': '#C13540',
+        'warning': '#C58A25',
+        'on-warning': '#2E2E2E',
+        'warning-tint': '#FFF7E8',
+        'info': '#3977C9',
+        'on-info': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '9px',
+        'md': '14px',
+        'lg': '18px',
+        'full': '9999px',
+      },
+      spacing: {
+        '2xs': '4px',
+        'xs': '8px',
+        'sm': '12px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '40px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Noto Sans KR"', 'sans-serif'],
+        'title': ['"Noto Sans KR"', 'sans-serif'],
+        'body': ['"Noto Sans KR"', 'sans-serif'],
+        'label': ['"Noto Sans KR"', 'sans-serif'],
+        'kpi': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'kpi-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+KR:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-text-primary font-body antialiased">
+  <main class="min-h-[1024px] flex flex-col items-center justify-center p-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="w-full max-w-lg flex flex-col gap-md">
+      <!-- Back Link -->
+      <a href="#" class="inline-flex items-center gap-2xs text-text-secondary hover:text-primary transition-colors duration-state-change w-fit">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+        <span data-design-text-token="label-md" class="font-label text-label-md">내 포트폴리오로 돌아가기</span>
+      </a>
+
+      <!-- Centered Modal / Dialog Card -->
+      <section class="bg-surface border border-border rounded-lg w-full p-xl flex flex-col gap-lg" role="dialog" aria-modal="true" aria-labelledby="edit-holding-title">
+        <!-- Modal Header -->
+        <header class="flex items-start justify-between gap-md">
+          <div class="flex flex-col gap-2xs">
+            <h1 id="edit-holding-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-text-primary">보유 종목 수정</h1>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">보유 수량과 평균 매입 단가를 수정하거나 포트폴리오에서 삭제할 수 있습니다.</p>
+          </div>
+          <button type="button" aria-label="닫기" class="p-xs rounded text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+          </button>
+        </header>
+
+        <!-- Target Holding Info -->
+        <div class="p-md rounded bg-surface-subtle border border-border flex items-center justify-between gap-md">
+          <div class="flex flex-col gap-2xs">
+            <div class="flex items-center gap-xs">
+              <span data-design-text-token="title-lg" class="font-title text-title-lg text-text-primary">삼성전자</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm px-xs py-2xs rounded-full bg-surface border border-border text-text-secondary tabular-nums">005930 · KOSPI</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary tabular-nums">내 포트폴리오 · 비중 34.2%</span>
+          </div>
+          <div class="flex flex-col items-end">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-text-primary tabular-nums">₩74,800</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-success-text tabular-nums">+2.15%</span>
+          </div>
+        </div>
+
+        <!-- Edit Form -->
+        <form class="flex flex-col gap-md">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+            <div class="flex flex-col gap-2xs">
+              <label for="edit-qty" data-design-text-token="label-md" class="font-title text-label-md text-text-primary">보유 수량 (주)</label>
+              <input id="edit-qty" type="number" value="222" min="1" class="w-full h-11 px-md rounded bg-surface border border-border text-body-md text-text-primary tabular-nums focus:border-primary focus:ring-1 focus:ring-primary">
+            </div>
+            <div class="flex flex-col gap-2xs">
+              <div class="flex items-center justify-between">
+                <label for="edit-price" data-design-text-token="label-md" class="font-title text-label-md text-text-primary">평균 매입 단가 (원)</label>
+                
+              </div>
+              <input id="edit-price" type="number" value="68500" min="1" class="w-full h-11 px-md rounded bg-surface border border-border text-body-md text-text-primary tabular-nums focus:border-primary focus:ring-1 focus:ring-primary">
+            </div>
+          </div>
+
+          <!-- Live Calculation Preview -->
+          <div class="bg-primary-tint border border-border rounded p-md flex flex-col gap-xs">
+            <div class="flex items-center justify-between gap-md">
+              <span data-design-text-token="label-md" class="font-title text-label-md text-text-primary">수정 후 총 매입 금액</span>
+              <span id="updated-cost" data-design-text-token="title-md" class="font-title text-title-md text-text-primary tabular-nums">₩15,207,000</span>
+            </div>
+            <div class="flex items-center justify-between gap-md pt-xs border-t border-border">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-primary">예상 평가 손익 (수익률)</span>
+              <span id="updated-pnl" data-design-text-token="title-md" class="font-title text-title-md text-success-text tabular-nums">+₩1,398,600 (+9.20%)</span>
+            </div>
+          </div>
+
+          <!-- Primary Actions -->
+          <div class="pt-xs flex items-center justify-end gap-sm">
+            <button type="button" class="h-11 px-md rounded bg-surface-subtle border border-border text-text-secondary hover:text-text-primary transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">취소</span>
+            </button>
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="inline-flex items-center gap-xs h-11 px-lg rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">변경 사항 저장</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Isolated Destructive Delete Section -->
+        <div class="pt-md border-t border-border flex flex-col gap-sm">
+          <div class="flex items-center justify-between gap-md">
+            <div class="flex flex-col gap-2xs">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-danger-text">보유 종목 삭제</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">포트폴리오에서 삼성전자 보유 내역을 삭제합니다.</span>
+            </div>
+            <button type="button" id="btn-delete-trigger" class="inline-flex items-center gap-2xs h-10 px-md rounded bg-danger-tint text-danger-text hover:bg-danger hover:text-on-primary transition-colors duration-state-change shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+              <span data-design-text-token="label-md" class="font-title text-label-md">종목 삭제</span>
+            </button>
+          </div>
+
+          <!-- Inline Delete Confirmation (Hidden by default) -->
+          <div id="delete-confirm-box" class="hidden p-md rounded bg-danger-tint border border-danger flex items-center justify-between gap-md">
+            <span data-design-text-token="body-sm" class="font-title text-body-sm text-danger-text">정말 삼성전자를 포트폴리오에서 삭제하시겠습니까?</span>
+            <div class="flex items-center gap-xs shrink-0">
+              <button type="button" id="btn-delete-cancel" class="h-9 px-sm rounded bg-surface border border-border text-text-primary">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">유지</span>
+              </button>
+              <button type="button" id="btn-delete-confirm" class="h-9 px-sm rounded bg-danger text-on-primary">
+                <span data-design-text-token="label-sm" class="font-title text-label-sm">삭제 확인</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      var marketPrice = 74800;
+      var qtyInput = document.getElementById('edit-qty');
+      var priceInput = document.getElementById('edit-price');
+      var costEl = document.getElementById('updated-cost');
+      var pnlEl = document.getElementById('updated-pnl');
+      var btnCurrent = document.getElementById('apply-current-price');
+      var btnDeleteTrigger = document.getElementById('btn-delete-trigger');
+      var deleteConfirmBox = document.getElementById('delete-confirm-box');
+      var btnDeleteCancel = document.getElementById('btn-delete-cancel');
+
+      function updateCalc() {
+        var q = Math.max(0, parseInt(qtyInput.value || '0', 10));
+        var p = Math.max(0, parseInt(priceInput.value || '0', 10));
+        var cost = q * p;
+        var evalVal = q * marketPrice;
+        var diff = evalVal - cost;
+        var pct = cost > 0 ? (diff / cost) * 100 : 0;
+
+        costEl.textContent = '₩' + cost.toLocaleString();
+        var sign = diff >= 0 ? '+' : '-';
+        pnlEl.textContent = sign + '₩' + Math.abs(diff).toLocaleString() + ' (' + sign + Math.abs(pct).toFixed(2) + '%)';
+        pnlEl.className = 'font-title text-title-md tabular-nums ' + (diff >= 0 ? 'text-success-text' : 'text-danger-text');
+      }
+
+      qtyInput.addEventListener('input', updateCalc);
+      priceInput.addEventListener('input', updateCalc);
+      btnCurrent.addEventListener('click', function () {
+        priceInput.value = marketPrice;
+        updateCalc();
+      });
+
+      btnDeleteTrigger.addEventListener('click', function () {
+        deleteConfirmBox.classList.remove('hidden');
+      });
+      btnDeleteCancel.addEventListener('click', function () {
+        deleteConfirmBox.classList.add('hidden');
+      });
+    })();
+  </script>
+
+
+</body></html>

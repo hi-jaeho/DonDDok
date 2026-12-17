@@ -1,0 +1,270 @@
+<!DOCTYPE html><html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>내 포트폴리오 맞춤 요약 상세 — Donddok</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#3157D5',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#2647B8',
+        'primary-tint': '#EEF2FF',
+        'background': '#F6F8FC',
+        'on-background': '#172033',
+        'surface': '#FFFFFF',
+        'on-surface': '#172033',
+        'surface-subtle': '#F8FAFD',
+        'text-primary': '#172033',
+        'text-secondary': '#667085',
+        'text-muted': '#98A2B3',
+        'border': '#E6EAF0',
+        'outline': '#E6EAF0',
+        'success': '#159A70',
+        'on-success': '#212121',
+        'success-tint': '#EAF7F1',
+        'success-text': '#0F7A58',
+        'danger': '#D94B55',
+        'on-danger': '#131313',
+        'danger-tint': '#FCEEEF',
+        'danger-text': '#C13540',
+        'warning': '#C58A25',
+        'on-warning': '#2E2E2E',
+        'warning-tint': '#FFF7E8',
+        'info': '#3977C9',
+        'on-info': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '9px',
+        'md': '14px',
+        'lg': '18px',
+        'full': '9999px',
+      },
+      spacing: {
+        '2xs': '4px',
+        'xs': '8px',
+        'sm': '12px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '40px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Noto Sans KR"', 'sans-serif'],
+        'title': ['"Noto Sans KR"', 'sans-serif'],
+        'body': ['"Noto Sans KR"', 'sans-serif'],
+        'label': ['"Noto Sans KR"', 'sans-serif'],
+        'kpi': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'kpi-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+KR:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-text-primary font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Left Sidebar (240px) -->
+    <aside class="w-[240px] shrink-0 bg-surface border-r border-border min-h-[1024px] flex flex-col justify-between p-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-lg">
+        <div class="flex items-center gap-sm px-xs py-2xs">
+          <div class="w-8 h-8 rounded-sm bg-primary text-on-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">analytics</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-lg" class="font-title text-title-lg text-text-primary">Donddok</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">투자 의사결정 지원</span>
+          </div>
+        </div>
+
+        <nav aria-label="주 메뉴" class="flex flex-col gap-md">
+          <div class="flex flex-col gap-2xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary px-sm mb-2xs">주요 메뉴</span>
+            <a href="#" class="flex items-center gap-sm px-sm py-xs rounded text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">대시보드</span>
+            </a>
+            <a href="#" class="flex items-center gap-sm px-sm py-xs rounded text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">candlestick_chart</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">종목 탐색</span>
+            </a>
+            <a href="#" class="flex items-center gap-sm px-sm py-xs rounded text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">pie_chart</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">포트폴리오</span>
+            </a>
+            <a href="#" aria-current="page" class="flex items-center gap-sm px-sm py-xs rounded bg-primary-tint text-primary">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">newspaper</span>
+              <span data-design-text-token="label-md" class="font-title text-label-md">데일리 리포트</span>
+            </a>
+            <a href="#" class="flex items-center gap-sm px-sm py-xs rounded text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">smart_toy</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">AI 챗봇</span>
+            </a>
+            <a href="#" class="flex items-center gap-sm px-sm py-xs rounded text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">forum</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">커뮤니티</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-2xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary px-sm mb-2xs">계정</span>
+            <a href="#" class="flex items-center gap-sm px-sm py-xs rounded text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">manage_accounts</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">계정 설정</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+
+      <div class="pt-md border-t border-border flex items-center justify-between gap-xs">
+        <div class="flex items-center gap-sm min-w-0">
+          <div class="w-9 h-9 rounded-full bg-primary-tint text-primary flex items-center justify-center shrink-0">
+            <span data-design-text-token="label-md" class="font-title text-label-md">김</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="label-md" class="font-title text-label-md text-text-primary truncate">김투자</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary truncate">kim@donddok.kr</span>
+          </div>
+        </div>
+        <button type="button" aria-label="로그아웃" class="p-xs rounded text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Bar -->
+      <header class="h-16 bg-surface border-b border-border px-lg flex items-center justify-between gap-md shrink-0">
+        <div class="relative w-full max-w-md">
+          <span class="material-symbols-outlined text-[18px] text-text-secondary absolute left-sm top-1/2 -translate-y-1/2" aria-hidden="true">search</span>
+          <input type="search" aria-label="종목 검색" placeholder="기업명 또는 티커 검색 (예: 삼성전자, NVDA)" class="w-full h-10 pl-xl pr-md rounded bg-surface-subtle border border-border text-body-sm text-text-primary placeholder:text-text-muted focus:bg-surface focus:border-primary focus:ring-1 focus:ring-primary">
+        </div>
+        <div class="flex items-center gap-md shrink-0">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary tabular-nums">2026.12.04 15:30 기준 · 예시 데이터</span>
+        </div>
+      </header>
+
+      <!-- Main Workspace -->
+      <main class="flex-1 p-lg xl:p-xl max-w-[1200px] w-full flex flex-col gap-lg">
+        <!-- Back Link & Date -->
+        <div class="flex flex-wrap items-center justify-between gap-md">
+          <a href="#" class="inline-flex items-center gap-2xs text-text-secondary hover:text-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">데일리 &amp; 오디오 리포트로 돌아가기</span>
+          </a>
+          <div class="flex items-center gap-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-sm py-2xs rounded-full bg-surface border border-border text-text-secondary tabular-nums">2026.12.04 (금) 발행 · 평일 리포트</span>
+          </div>
+        </div>
+
+        <!-- Report Type Tabs (Portfolio Personalized Tab Active) -->
+        <div class="flex items-center gap-lg border-b border-border" role="tablist" aria-label="리포트 상세 유형">
+          <button type="button" role="tab" aria-selected="false" class="py-sm border-b-2 border-transparent text-text-secondary hover:text-text-primary">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">시장 동향 분석 리포트 (전체 공통)</span>
+          </button>
+          <button type="button" role="tab" aria-selected="true" class="py-sm border-b-2 border-primary text-primary">
+            <span data-design-text-token="title-md" class="font-title text-title-md">내 포트폴리오 맞춤 요약 (개인화)</span>
+          </button>
+        </div>
+
+        <!-- Compact Audio Sync Bar (Locked until Portfolio Registered) -->
+        <section aria-label="개인화 맞춤 오디오 플레이어" class="bg-surface border border-border rounded-md p-md flex flex-wrap items-center justify-between gap-md">
+          <div class="flex items-center gap-sm">
+            <div class="w-10 h-10 rounded-full bg-surface-subtle border border-border text-text-secondary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">lock</span>
+            </div>
+            <div class="flex flex-col">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-text-secondary">2. 내 포트폴리오 맞춤 오디오 (개인화)</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">포트폴리오 등록 후 이용할 수 있습니다</span>
+            </div>
+          </div>
+
+          <span data-design-text-token="label-sm" class="font-label text-label-sm px-sm py-2xs rounded-full bg-surface-subtle border border-border text-text-secondary">보유 0종목</span>
+        </section>
+
+        <!-- Empty Portfolio State Card -->
+        <section class="bg-surface border border-border rounded-md p-2xl flex flex-col items-center justify-center text-center gap-lg">
+          <div class="w-16 h-16 rounded-full bg-primary-tint text-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[32px]" aria-hidden="true">pie_chart</span>
+          </div>
+
+          <div class="flex flex-col gap-xs max-w-lg">
+            <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-text-primary">등록된 포트폴리오가 아직 없습니다</h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-text-secondary text-pretty">
+              보유 중인 종목과 수량을 등록하면 매일 아침 내 자산에 맞춘 일간 손익 요약, 종목별 AI 이슈, 개인화 오디오 리포트를 받아볼 수 있습니다.
+            </p>
+          </div>
+
+          <!-- What Unlocks Preview -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-md w-full max-w-2xl text-left">
+            <div class="p-md rounded bg-surface-subtle border border-border flex flex-col gap-2xs">
+              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">trending_up</span>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-text-primary">일간 손익 &amp; 기여도</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">보유 종목별 당일 수익 기여도와 핵심 업종 분석 제공</span>
+            </div>
+            <div class="p-md rounded bg-surface-subtle border border-border flex flex-col gap-2xs">
+              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">fact_check</span>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-text-primary">AI 맞춤 진단</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">긍정 요인·유의 사항과 오늘의 체크포인트 정리</span>
+            </div>
+            <div class="p-md rounded bg-surface-subtle border border-border flex flex-col gap-2xs">
+              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">headphones</span>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-text-primary">맞춤 오디오 브리핑</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">시황 오디오 종료 후 내 포트폴리오 브리핑 자동 이어듣기</span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-sm">
+            <a href="#" class="inline-flex items-center justify-center gap-xs h-11 px-lg rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+              <span data-design-text-token="label-lg" class="font-title text-label-lg">새 포트폴리오 등록하기</span>
+            </a>
+            <a href="#" class="inline-flex items-center justify-center gap-xs h-11 px-lg rounded bg-surface text-text-primary border border-border hover:bg-surface-subtle transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">시장 동향 리포트 보기</span>
+            </a>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

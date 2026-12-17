@@ -1,0 +1,317 @@
+<!DOCTYPE html><html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>[스토리보드 DR-01-CAL] 날짜 선택 달력 — Donddok</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#3157D5',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#2647B8',
+        'primary-tint': '#EEF2FF',
+        'background': '#F6F8FC',
+        'on-background': '#172033',
+        'surface': '#FFFFFF',
+        'on-surface': '#172033',
+        'surface-subtle': '#F8FAFD',
+        'text-primary': '#172033',
+        'text-secondary': '#667085',
+        'text-muted': '#98A2B3',
+        'border': '#E6EAF0',
+        'outline': '#E6EAF0',
+        'success': '#159A70',
+        'on-success': '#212121',
+        'success-tint': '#EAF7F1',
+        'success-text': '#0F7A58',
+        'danger': '#D94B55',
+        'on-danger': '#131313',
+        'danger-tint': '#FCEEEF',
+        'danger-text': '#C13540',
+        'warning': '#C58A25',
+        'on-warning': '#2E2E2E',
+        'warning-tint': '#FFF7E8',
+        'info': '#3977C9',
+        'on-info': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '9px',
+        'md': '14px',
+        'lg': '18px',
+        'full': '9999px',
+      },
+      spacing: {
+        '2xs': '4px',
+        'xs': '8px',
+        'sm': '12px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '40px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Noto Sans KR"', 'sans-serif'],
+        'title': ['"Noto Sans KR"', 'sans-serif'],
+        'body': ['"Noto Sans KR"', 'sans-serif'],
+        'label': ['"Noto Sans KR"', 'sans-serif'],
+        'kpi': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'kpi-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+KR:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-text-primary font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Annotated Screen Copy -->
+    <div class="flex border-b-2 border-primary">
+      <!-- Left Sidebar (240px) -->
+      <aside class="w-[240px] shrink-0 bg-surface border-r border-border flex flex-col justify-between p-md">
+        <div class="flex flex-col gap-lg">
+          <div class="flex items-center gap-sm px-xs py-2xs">
+            <div class="w-8 h-8 rounded-sm bg-primary text-on-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">analytics</span>
+            </div>
+            <div class="flex flex-col">
+              <span data-design-text-token="title-lg" class="font-title text-title-lg text-text-primary">Donddok</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">투자 의사결정 지원</span>
+            </div>
+          </div>
+
+          <nav aria-label="주 메뉴" class="flex flex-col gap-md">
+            <div class="flex flex-col gap-2xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary px-sm mb-2xs">주요 메뉴</span>
+              <a href="#" class="flex items-center gap-sm px-sm py-xs rounded text-text-secondary"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span><span data-design-text-token="label-md" class="font-label text-label-md">대시보드</span></a>
+              <a href="#" class="flex items-center gap-sm px-sm py-xs rounded text-text-secondary"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">candlestick_chart</span><span data-design-text-token="label-md" class="font-label text-label-md">종목 탐색</span></a>
+              <a href="#" class="flex items-center gap-sm px-sm py-xs rounded text-text-secondary"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">pie_chart</span><span data-design-text-token="label-md" class="font-label text-label-md">포트폴리오</span></a>
+              <a href="#" aria-current="page" class="flex items-center gap-sm px-sm py-xs rounded bg-primary-tint text-primary"><span class="material-symbols-outlined text-[20px]" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">newspaper</span><span data-design-text-token="label-md" class="font-title text-label-md">데일리 리포트</span></a>
+              <a href="#" class="flex items-center gap-sm px-sm py-xs rounded text-text-secondary"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">smart_toy</span><span data-design-text-token="label-md" class="font-label text-label-md">AI 챗봇</span></a>
+              <a href="#" class="flex items-center gap-sm px-sm py-xs rounded text-text-secondary"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">forum</span><span data-design-text-token="label-md" class="font-label text-label-md">커뮤니티</span></a>
+            </div>
+          </nav>
+        </div>
+
+        <div class="pt-md border-t border-border flex items-center justify-between gap-xs">
+          <div class="flex items-center gap-sm min-w-0">
+            <div class="w-9 h-9 rounded-full bg-primary-tint text-primary flex items-center justify-center shrink-0"><span data-design-text-token="label-md" class="font-title text-label-md">김</span></div>
+            <div class="flex flex-col min-w-0">
+              <span data-design-text-token="label-md" class="font-title text-label-md text-text-primary truncate">김투자</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary truncate">kim@donddok.kr</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-[18px] text-text-secondary" aria-hidden="true">logout</span>
+        </div>
+      </aside>
+
+      <!-- Main Column -->
+      <div class="flex-1 flex flex-col min-w-0">
+        <header class="h-16 bg-surface border-b border-border px-lg flex items-center justify-between gap-md shrink-0">
+          <div class="relative w-full max-w-md">
+            <span class="material-symbols-outlined text-[18px] text-text-secondary absolute left-sm top-1/2 -translate-y-1/2" aria-hidden="true">search</span>
+            <input type="search" aria-label="종목 검색" placeholder="기업명 또는 티커 검색 (예: 삼성전자, NVDA)" class="w-full h-10 pl-xl pr-md rounded bg-surface-subtle border border-border text-body-sm text-text-primary placeholder:text-text-secondary">
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary tabular-nums">2026.12.06 15:30 기준 · 예시 데이터</span>
+        </header>
+
+        <!-- Main Workspace -->
+        <main class="flex-1 p-lg xl:p-xl max-w-[1200px] w-full flex flex-col gap-lg">
+          <div class="flex flex-wrap items-end justify-between gap-md">
+            <div class="flex flex-col gap-2xs">
+              <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-text-primary">데일리 &amp; 오디오 리포트</h1>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-text-secondary">매일 아침 생성되는 AI 시장 동향 요약과 내 포트폴리오 맞춤 분석을 텍스트와 음성으로 확인하세요.</p>
+            </div>
+
+            <div class="relative">
+              <!-- Annotation 1: Trigger -->
+              <div class="relative flex items-center gap-xs bg-surface border border-primary rounded p-2xs ring-2 ring-danger">
+                <span aria-hidden="true" class="absolute -left-3 -top-3 inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm shadow-md ring-2 ring-surface z-40 tabular-nums">1</span>
+                <button type="button" aria-label="이전 날짜" class="p-xs rounded-sm text-text-secondary"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_left</span></button>
+                <div class="flex items-center gap-xs px-sm py-2xs rounded-sm bg-primary-tint text-primary">
+                  <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">calendar_today</span>
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-text-primary tabular-nums">2026.12.06 (일)</span>
+                </div>
+                <button type="button" aria-label="다음 날짜" disabled class="p-xs rounded-sm text-text-secondary cursor-not-allowed"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span></button>
+              </div>
+
+              <!-- Calendar Popover -->
+              <div role="dialog" aria-label="리포트 날짜 선택 달력" class="absolute right-0 top-full mt-xs z-30 w-[296px] bg-surface border border-border rounded-md shadow-lg p-md flex flex-col gap-sm">
+                <!-- Annotation 2: Month Nav -->
+                <div class="relative flex items-center justify-between px-2xs py-2xs rounded ring-2 ring-danger">
+                  <span aria-hidden="true" class="absolute -left-3 -top-3 inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm shadow-md ring-2 ring-surface z-40 tabular-nums">2</span>
+                  <span data-design-text-token="title-lg" class="font-title text-title-lg text-text-primary tabular-nums">2026년 12월</span>
+                  <div class="flex items-center gap-2xs">
+                    <span class="w-8 h-8 rounded-full flex items-center justify-center text-text-secondary bg-surface-subtle"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_left</span></span>
+                    <span class="w-8 h-8 rounded-full flex items-center justify-center text-text-secondary bg-surface-subtle"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span></span>
+                  </div>
+                </div>
+
+                <!-- Annotation 3: Date Grid -->
+                <div class="relative flex flex-col gap-2xs p-2xs rounded ring-2 ring-danger">
+                  <span aria-hidden="true" class="absolute -left-3 -top-3 inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm shadow-md ring-2 ring-surface z-40 tabular-nums">3</span>
+                  <div class="grid grid-cols-7 text-center">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary py-2xs">일</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary py-2xs">월</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary py-2xs">화</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary py-2xs">수</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary py-2xs">목</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary py-2xs">금</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary py-2xs">토</span>
+                  </div>
+                  <div class="grid grid-cols-7 gap-y-2xs text-center tabular-nums">
+                    <span class="h-8 w-8 mx-auto rounded-full flex items-center justify-center text-body-sm text-text-secondary">29</span>
+                    <span class="h-8 w-8 mx-auto rounded-full flex items-center justify-center text-body-sm text-text-secondary">30</span>
+                    <span class="h-8 w-8 mx-auto rounded-full flex items-center justify-center text-body-sm text-text-primary">1</span>
+                    <span class="h-8 w-8 mx-auto rounded-full flex items-center justify-center text-body-sm text-text-primary">2</span>
+                    <span class="h-8 w-8 mx-auto rounded-full flex items-center justify-center text-body-sm text-text-primary">3</span>
+                    <span class="h-8 w-8 mx-auto rounded-full flex items-center justify-center text-body-sm text-text-primary">4</span>
+                    <span class="h-8 w-8 mx-auto rounded-full flex items-center justify-center text-body-sm text-text-primary">5</span>
+
+                    <span class="h-8 w-8 mx-auto rounded-full flex items-center justify-center text-body-sm font-title bg-primary text-on-primary">6</span>
+                    <span class="h-8 w-8 mx-auto rounded-full flex items-center justify-center text-body-sm text-text-primary">7</span>
+                    <span class="h-8 w-8 mx-auto rounded-full flex items-center justify-center text-body-sm text-text-primary">8</span>
+                    <span class="h-8 w-8 mx-auto rounded-full flex items-center justify-center text-body-sm text-text-primary">9</span>
+                    <span class="h-8 w-8 mx-auto rounded-full flex items-center justify-center text-body-sm text-text-primary">10</span>
+                    <span class="h-8 w-8 mx-auto rounded-full flex items-center justify-center text-body-sm text-text-primary">11</span>
+                    <span class="h-8 w-8 mx-auto rounded-full flex items-center justify-center text-body-sm text-text-primary">12</span>
+
+                    <span class="h-8 w-8 mx-auto rounded-full flex items-center justify-center text-body-sm text-text-primary">13</span>
+                    <span class="h-8 w-8 mx-auto rounded-full flex items-center justify-center text-body-sm text-text-primary">14</span>
+                    <span class="h-8 w-8 mx-auto rounded-full flex items-center justify-center text-body-sm text-text-primary">15</span>
+                    <span class="h-8 w-8 mx-auto rounded-full flex items-center justify-center text-body-sm text-text-primary">16</span>
+                    <span class="h-8 w-8 mx-auto rounded-full flex items-center justify-center text-body-sm text-text-primary">17</span>
+                    <span class="h-8 w-8 mx-auto rounded-full flex items-center justify-center text-body-sm text-text-primary">18</span>
+                    <span class="h-8 w-8 mx-auto rounded-full flex items-center justify-center text-body-sm text-text-primary">19</span>
+
+                    <span class="h-8 w-8 mx-auto rounded-full flex items-center justify-center text-body-sm text-text-primary">20</span>
+                    <span class="h-8 w-8 mx-auto rounded-full flex items-center justify-center text-body-sm text-text-primary">21</span>
+                    <span class="h-8 w-8 mx-auto rounded-full flex items-center justify-center text-body-sm text-text-primary">22</span>
+                    <span class="h-8 w-8 mx-auto rounded-full flex items-center justify-center text-body-sm text-text-primary">23</span>
+                    <span class="h-8 w-8 mx-auto rounded-full flex items-center justify-center text-body-sm text-text-primary">24</span>
+                    <span class="h-8 w-8 mx-auto rounded-full flex items-center justify-center text-body-sm text-text-primary">25</span>
+                    <span class="h-8 w-8 mx-auto rounded-full flex items-center justify-center text-body-sm text-text-primary">26</span>
+
+                    <span class="h-8 w-8 mx-auto rounded-full flex items-center justify-center text-body-sm text-text-primary">27</span>
+                    <span class="h-8 w-8 mx-auto rounded-full flex items-center justify-center text-body-sm text-text-primary">28</span>
+                    <span class="h-8 w-8 mx-auto rounded-full flex items-center justify-center text-body-sm text-text-primary">29</span>
+                    <span class="h-8 w-8 mx-auto rounded-full flex items-center justify-center text-body-sm text-text-primary">30</span>
+                    <span class="h-8 w-8 mx-auto rounded-full flex items-center justify-center text-body-sm text-text-primary">31</span>
+                    <span class="h-8 w-8 mx-auto rounded-full flex items-center justify-center text-body-sm text-text-secondary">1</span>
+                    <span class="h-8 w-8 mx-auto rounded-full flex items-center justify-center text-body-sm text-text-secondary">2</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Background Preview of Player & Cards -->
+          <section class="bg-surface border border-border rounded-md p-lg flex flex-col gap-md">
+            <div class="flex items-center gap-md">
+              <div class="w-12 h-12 rounded-full bg-primary text-on-primary flex items-center justify-center"><span class="material-symbols-outlined text-[26px]" aria-hidden="true">pause</span></div>
+              <div class="flex flex-col gap-2xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary">재생 중 · 1/2 시황 오디오 (전체 공통)</span>
+                <span data-design-text-token="title-lg" class="font-title text-title-lg text-text-primary">2026년 12월 6일 시황 오디오 브리핑</span>
+              </div>
+            </div>
+            <div class="h-2 bg-surface-subtle rounded-full border border-border overflow-hidden"><div class="w-1/2 h-full bg-primary"></div></div>
+          </section>
+
+          <section class="grid grid-cols-1 lg:grid-cols-12 gap-lg">
+            <article class="lg:col-span-7 bg-surface border border-border rounded-md p-lg h-48 flex flex-col justify-between">
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md text-text-primary">시장 동향 분석 리포트</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">선택한 날짜의 시장 동향 리포트가 표시됩니다.</span>
+            </article>
+            <article class="lg:col-span-5 bg-surface border border-border rounded-md p-lg h-48 flex flex-col justify-between">
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md text-text-primary">내 포트폴리오 맞춤 요약</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">선택한 날짜의 개인화 리포트가 표시됩니다.</span>
+            </article>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- Storyboard Specification Panel -->
+    <section aria-label="스토리보드 번호별 설명" class="bg-surface p-xl flex flex-col gap-md">
+      <div class="flex flex-wrap items-center justify-between gap-sm pb-sm border-b border-border">
+        <div class="flex items-center gap-sm">
+          <span data-design-text-token="label-sm" class="font-title text-label-sm px-sm py-2xs rounded-full bg-primary text-on-primary">STORYBOARD · DR-01-CAL</span>
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-text-primary">날짜 선택 달력 팝오버 — 화면 설명</h2>
+        </div>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">관련 기능 명세: FS-DR-002, FS-DR-024(날짜별 조회), FS-DR-025</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-md">
+        <div class="p-md rounded bg-surface-subtle border border-border flex flex-col gap-2xs">
+          <div class="flex items-center justify-between gap-xs">
+            <div class="flex items-center gap-xs">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm tabular-nums shrink-0">1</span>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-text-primary">날짜 트리거 활성화</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-xs py-2xs rounded bg-primary-tint text-primary">FS-DR-002 · 024</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary text-pretty">상단 날짜 영역(`2026.12.06 (일)`)을 클릭하면 활성 테두리 상태로 전환되며 우측 하단에 월간 달력 팝오버가 열립니다.</p>
+        </div>
+
+        <div class="p-md rounded bg-surface-subtle border border-border flex flex-col gap-2xs">
+          <div class="flex items-center justify-between gap-xs">
+            <div class="flex items-center gap-xs">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm tabular-nums shrink-0">2</span>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-text-primary">연/월 헤더 및 월 이동</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-xs py-2xs rounded bg-primary-tint text-primary">FS-DR-024 · 025</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary text-pretty">현재 조회 중인 달력의 연·월을 표시하며 좌/우 화살표 버튼으로 이전 달 또는 다음 달로 이동할 수 있습니다.</p>
+        </div>
+
+        <div class="p-md rounded bg-surface-subtle border border-border flex flex-col gap-2xs">
+          <div class="flex items-center justify-between gap-xs">
+            <div class="flex items-center gap-xs">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm tabular-nums shrink-0">3</span>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-text-primary">날짜 선택 및 화면 갱신</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-xs py-2xs rounded bg-primary-tint text-primary">FS-DR-024 · 025</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary text-pretty">현재 선택일은 원형 프라이머리 배지로 강조됩니다. 과거 날짜 선택 시 팝오버가 닫히며 해당 일자의 시황·포트폴리오 리포트와 오디오로 갱신됩니다.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+</body></html>
