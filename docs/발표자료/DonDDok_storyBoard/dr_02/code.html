@@ -1,0 +1,318 @@
+<!DOCTYPE html><html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>[스토리보드 DR-02] 시장 동향 분석 상세 — Donddok</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#3157D5',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#2647B8',
+        'primary-tint': '#EEF2FF',
+        'background': '#F6F8FC',
+        'on-background': '#172033',
+        'surface': '#FFFFFF',
+        'on-surface': '#172033',
+        'surface-subtle': '#F8FAFD',
+        'text-primary': '#172033',
+        'text-secondary': '#667085',
+        'text-muted': '#98A2B3',
+        'border': '#E6EAF0',
+        'outline': '#E6EAF0',
+        'success': '#159A70',
+        'on-success': '#212121',
+        'success-tint': '#EAF7F1',
+        'success-text': '#0F7A58',
+        'danger': '#D94B55',
+        'on-danger': '#131313',
+        'danger-tint': '#FCEEEF',
+        'danger-text': '#C13540',
+        'warning': '#C58A25',
+        'on-warning': '#2E2E2E',
+        'warning-tint': '#FFF7E8',
+        'info': '#3977C9',
+        'on-info': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '9px',
+        'md': '14px',
+        'lg': '18px',
+        'full': '9999px',
+      },
+      spacing: {
+        '2xs': '4px',
+        'xs': '8px',
+        'sm': '12px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '40px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Noto Sans KR"', 'sans-serif'],
+        'title': ['"Noto Sans KR"', 'sans-serif'],
+        'body': ['"Noto Sans KR"', 'sans-serif'],
+        'label': ['"Noto Sans KR"', 'sans-serif'],
+        'kpi': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'kpi-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+KR:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-text-primary font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Annotated Screen Copy -->
+    <div class="flex border-b-2 border-primary">
+      <!-- Left Sidebar (240px) -->
+      <aside class="w-[240px] shrink-0 bg-surface border-r border-border flex flex-col justify-between p-md">
+        <div class="flex flex-col gap-lg">
+          <div class="flex items-center gap-sm px-xs py-2xs">
+            <div class="w-8 h-8 rounded-sm bg-primary text-on-primary flex items-center justify-center"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">analytics</span></div>
+            <div class="flex flex-col">
+              <span data-design-text-token="title-lg" class="font-title text-title-lg text-text-primary">Donddok</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">투자 의사결정 지원</span>
+            </div>
+          </div>
+          <nav aria-label="주 메뉴" class="flex flex-col gap-md">
+            <div class="flex flex-col gap-2xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary px-sm mb-2xs">주요 메뉴</span>
+              <a href="#" class="flex items-center gap-sm px-sm py-xs rounded text-text-secondary"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span><span data-design-text-token="label-md" class="font-label text-label-md">대시보드</span></a>
+              <a href="#" class="flex items-center gap-sm px-sm py-xs rounded text-text-secondary"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">candlestick_chart</span><span data-design-text-token="label-md" class="font-label text-label-md">종목 탐색</span></a>
+              <a href="#" class="flex items-center gap-sm px-sm py-xs rounded text-text-secondary"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">pie_chart</span><span data-design-text-token="label-md" class="font-label text-label-md">포트폴리오</span></a>
+              <a href="#" aria-current="page" class="flex items-center gap-sm px-sm py-xs rounded bg-primary-tint text-primary"><span class="material-symbols-outlined text-[20px]" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">newspaper</span><span data-design-text-token="label-md" class="font-title text-label-md">데일리 리포트</span></a>
+              <a href="#" class="flex items-center gap-sm px-sm py-xs rounded text-text-secondary"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">smart_toy</span><span data-design-text-token="label-md" class="font-label text-label-md">AI 챗봇</span></a>
+              <a href="#" class="flex items-center gap-sm px-sm py-xs rounded text-text-secondary"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">forum</span><span data-design-text-token="label-md" class="font-label text-label-md">커뮤니티</span></a>
+            </div>
+          </nav>
+        </div>
+        <div class="pt-md border-t border-border flex items-center justify-between gap-xs">
+          <div class="flex items-center gap-sm min-w-0">
+            <div class="w-9 h-9 rounded-full bg-primary-tint text-primary flex items-center justify-center shrink-0"><span data-design-text-token="label-md" class="font-title text-label-md">김</span></div>
+            <div class="flex flex-col min-w-0">
+              <span data-design-text-token="label-md" class="font-title text-label-md text-text-primary truncate">김투자</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary truncate">kim@donddok.kr</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-[18px] text-text-secondary" aria-hidden="true">logout</span>
+        </div>
+      </aside>
+
+      <!-- Main Column -->
+      <div class="flex-1 flex flex-col min-w-0">
+        <header class="h-16 bg-surface border-b border-border px-lg flex items-center justify-between gap-md shrink-0">
+          <div class="relative w-full max-w-md">
+            <span class="material-symbols-outlined text-[18px] text-text-secondary absolute left-sm top-1/2 -translate-y-1/2" aria-hidden="true">search</span>
+            <input type="search" aria-label="종목 검색" placeholder="기업명 또는 티커 검색 (예: 삼성전자, NVDA)" class="w-full h-10 pl-xl pr-md rounded bg-surface-subtle border border-border text-body-sm text-text-primary placeholder:text-text-secondary">
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary tabular-nums">2026.12.06 15:30 기준 · 예시 데이터</span>
+        </header>
+
+        <main class="flex-1 p-lg xl:p-xl max-w-[1200px] w-full flex flex-col gap-lg">
+          <!-- Annotation 1: Back Link & Date -->
+          <div class="relative flex flex-wrap items-center justify-between gap-md p-xs rounded ring-2 ring-danger">
+            <span aria-hidden="true" class="absolute -left-3 -top-3 inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm shadow-md ring-2 ring-surface z-30 tabular-nums">1</span>
+            <span class="inline-flex items-center gap-2xs text-text-secondary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">데일리 &amp; 오디오 리포트로 돌아가기</span>
+            </span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-sm py-2xs rounded-full bg-surface border border-border text-text-secondary tabular-nums">2026.12.06 (일) 발행</span>
+          </div>
+
+          <!-- Annotation 2: Report Type Tabs -->
+          <div class="relative flex items-center gap-lg border-b border-border px-xs rounded ring-2 ring-danger">
+            <span aria-hidden="true" class="absolute -left-3 -top-3 inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm shadow-md ring-2 ring-surface z-30 tabular-nums">2</span>
+            <div class="py-sm border-b-2 border-primary text-primary">
+              <span data-design-text-token="title-md" class="font-title text-title-md">시장 동향 분석 리포트 (전체 공통)</span>
+            </div>
+            <div class="py-sm border-b-2 border-transparent text-text-secondary">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">내 포트폴리오 맞춤 요약 (개인화)</span>
+            </div>
+          </div>
+
+          <!-- Annotation 3: Compact Audio Sync Bar -->
+          <section aria-label="연동 오디오 플레이어" class="relative bg-surface border border-border rounded-md p-md flex flex-wrap items-center justify-between gap-md ring-2 ring-danger">
+            <span aria-hidden="true" class="absolute -left-3 -top-3 inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm shadow-md ring-2 ring-surface z-30 tabular-nums">3</span>
+            <div class="flex items-center gap-sm">
+              <div class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[22px]" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">pause</span></div>
+              <div class="flex flex-col">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-text-primary">1. 시황 오디오 리포트 (전체 공통)</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary tabular-nums">01:18 / 02:45 · 1.2x 재생 중</span>
+              </div>
+            </div>
+            <div class="flex-1 min-w-48 max-w-md flex items-center gap-sm">
+              <div class="flex-1 h-2 bg-surface-subtle rounded-full overflow-hidden border border-border"><div class="w-1/2 h-full bg-primary rounded-full"></div></div>
+            </div>
+            <span data-design-text-token="label-sm" class="font-title text-label-sm px-sm py-2xs rounded-full bg-primary-tint text-text-primary">종료 후 맞춤 오디오 자동 재생</span>
+          </section>
+
+          <!-- Annotation 4: Headline, Sentiment & 3-Line Summary -->
+          <article class="relative bg-surface border border-border rounded-md p-lg flex flex-col gap-md ring-2 ring-danger">
+            <span aria-hidden="true" class="absolute -left-3 -top-3 inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm shadow-md ring-2 ring-surface z-30 tabular-nums">4</span>
+            <header class="flex flex-wrap items-center justify-between gap-sm pb-sm border-b border-border">
+              <div class="flex flex-col gap-2xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary">AI 시장 브리핑 · 전체 사용자 공통</span>
+                <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-text-primary">반도체 대형주 외국인 순매수 유입, 코스피 2,680선 안착</h1>
+              </div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm px-sm py-2xs rounded-full bg-success-tint text-success-text">시장 심리 · 완만한 강세</span>
+            </header>
+
+            <div class="bg-surface-subtle border border-border rounded p-md flex flex-col gap-xs">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-text-primary">핵심 3줄 요약</span>
+              <ul class="flex flex-col gap-xs text-body-md text-text-primary">
+                <li class="flex items-start gap-xs"><span class="font-title text-primary">1.</span><span>미국 기술주 반등과 원/달러 환율 안정에 힘입어 외국인·기관 동반 순매수가 유입되었습니다.</span></li>
+                <li class="flex items-start gap-xs"><span class="font-title text-primary">2.</span><span>HBM 공급 확대 기대감이 반영된 반도체 대형주와 저PBR 금융·자동차 업종이 지수 상승을 주도했습니다.</span></li>
+                <li class="flex items-start gap-xs"><span class="font-title text-primary">3.</span><span>이번 주 미국 소비자물가지수(CPI) 발표를 앞두고 업종별 순환매 장세가 이어질 가능성이 높습니다.</span></li>
+              </ul>
+            </div>
+          </article>
+
+          <!-- Annotation 5: Major Indices -->
+          <section class="relative grid grid-cols-2 lg:grid-cols-4 gap-md p-xs rounded ring-2 ring-danger">
+            <span aria-hidden="true" class="absolute -left-3 -top-3 inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm shadow-md ring-2 ring-surface z-30 tabular-nums">5</span>
+            <article class="bg-surface border border-border rounded-md p-md flex flex-col gap-2xs"><span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">KOSPI</span><span data-design-text-token="title-lg" class="font-title text-title-lg text-text-primary tabular-nums">2,684.20</span><span data-design-text-token="label-sm" class="font-title text-label-sm text-success-text tabular-nums">+1.18% (+31.40)</span></article>
+            <article class="bg-surface border border-border rounded-md p-md flex flex-col gap-2xs"><span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">KOSDAQ</span><span data-design-text-token="title-lg" class="font-title text-title-lg text-text-primary tabular-nums">862.45</span><span data-design-text-token="label-sm" class="font-title text-label-sm text-success-text tabular-nums">+0.74% (+6.32)</span></article>
+            <article class="bg-surface border border-border rounded-md p-md flex flex-col gap-2xs"><span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">S&amp;P 500</span><span data-design-text-token="title-lg" class="font-title text-title-lg text-text-primary tabular-nums">6,090.27</span><span data-design-text-token="label-sm" class="font-title text-label-sm text-success-text tabular-nums">+0.25% (+15.16)</span></article>
+            <article class="bg-surface border border-border rounded-md p-md flex flex-col gap-2xs"><span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">NASDAQ</span><span data-design-text-token="title-lg" class="font-title text-title-lg text-text-primary tabular-nums">19,859.77</span><span data-design-text-token="label-sm" class="font-title text-label-sm text-success-text tabular-nums">+0.81% (+159.54)</span></article>
+          </section>
+
+          <!-- Annotations 6 & 7: Sector Flows & News -->
+          <section class="grid grid-cols-1 lg:grid-cols-12 gap-lg">
+            <article class="relative lg:col-span-7 bg-surface border border-border rounded-md p-lg flex flex-col gap-md ring-2 ring-danger">
+              <span aria-hidden="true" class="absolute -left-3 -top-3 inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm shadow-md ring-2 ring-surface z-30 tabular-nums">6</span>
+              <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-text-primary">주요 업종별 동향</h2>
+              <div class="divide-y divide-border">
+                <div class="py-sm flex flex-col gap-2xs">
+                  <div class="flex items-center justify-between"><span data-design-text-token="title-md" class="font-title text-title-md text-text-primary">반도체 · AI 인프라</span><span data-design-text-token="label-sm" class="font-title text-label-sm text-success-text tabular-nums">+2.45%</span></div>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">북미 빅테크 설비투자 확대 전망과 HBM3E 출하 증가 기대감으로 외국인 매수세가 집중되었습니다.</p>
+                </div>
+                <div class="py-sm flex flex-col gap-2xs">
+                  <div class="flex items-center justify-between"><span data-design-text-token="title-md" class="font-title text-title-md text-text-primary">2차전지 · 소재</span><span data-design-text-token="label-sm" class="font-title text-label-sm text-danger-text tabular-nums">-0.94%</span></div>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">유럽 전기차 판매 둔화 우려가 남아 있어 단기 차익 실현 매물이 출회되었습니다.</p>
+                </div>
+              </div>
+            </article>
+
+            <article class="relative lg:col-span-5 bg-surface border border-border rounded-md p-lg flex flex-col gap-md ring-2 ring-danger">
+              <span aria-hidden="true" class="absolute -left-3 -top-3 inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm shadow-md ring-2 ring-surface z-30 tabular-nums">7</span>
+              <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-text-primary">참고 주요 뉴스</h2>
+              <div class="divide-y divide-border">
+                <div class="py-sm flex flex-col gap-2xs"><span data-design-text-token="title-md" class="font-title text-title-md text-text-primary">외국인, 코스피 반도체 대형주 이틀 연속 순매수</span><span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">한국경제 · 2026.12.06 15:40</span></div>
+                <div class="py-sm flex flex-col gap-2xs"><span data-design-text-token="title-md" class="font-title text-title-md text-text-primary">미 나스닥 사상 최고치 경신, AI 서버 수요 견조</span><span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">매일경제 · 2026.12.06 08:15</span></div>
+              </div>
+            </article>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- Storyboard Specification Panel -->
+    <section aria-label="스토리보드 번호별 설명" class="bg-surface p-xl flex flex-col gap-md">
+      <div class="flex flex-wrap items-center justify-between gap-sm pb-sm border-b border-border">
+        <div class="flex items-center gap-sm">
+          <span data-design-text-token="label-sm" class="font-title text-label-sm px-sm py-2xs rounded-full bg-primary text-on-primary">STORYBOARD · DR-02</span>
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-text-primary">시장 동향 분석 리포트 상세 — 화면 설명</h2>
+        </div>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">관련 기능 명세: FS-DR-002 ~ 012, FS-DR-026, FS-DR-028 ~ 033</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-md">
+        <div class="p-md rounded bg-surface-subtle border border-border flex flex-col gap-2xs">
+          <div class="flex items-center justify-between gap-xs">
+            <div class="flex items-center gap-xs"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm tabular-nums shrink-0">1</span><span data-design-text-token="title-md" class="font-title text-title-md text-text-primary">목록 복귀 및 발행일 배지</span></div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-xs py-2xs rounded bg-primary-tint text-primary">FS-DR-002 · 005</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary text-pretty">좌측 링크 클릭 시 메인 허브(DR-01)로 돌아가며, 우측 배지에 발행 날짜와 요일을 표시합니다.</p>
+        </div>
+
+        <div class="p-md rounded bg-surface-subtle border border-border flex flex-col gap-2xs">
+          <div class="flex items-center justify-between gap-xs">
+            <div class="flex items-center gap-xs"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm tabular-nums shrink-0">2</span><span data-design-text-token="title-md" class="font-title text-title-md text-text-primary">리포트 유형 탭 전환</span></div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-xs py-2xs rounded bg-primary-tint text-primary">FS-DR-003</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary text-pretty">&#39;시장 동향 분석 리포트&#39;와 &#39;내 포트폴리오 맞춤 요약&#39; 탭을 전환해 동일 날짜의 다른 유형 리포트를 조회합니다.</p>
+        </div>
+
+        <div class="p-md rounded bg-surface-subtle border border-border flex flex-col gap-2xs">
+          <div class="flex items-center justify-between gap-xs">
+            <div class="flex items-center gap-xs"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm tabular-nums shrink-0">3</span><span data-design-text-token="title-md" class="font-title text-title-md text-text-primary">시황 오디오 동기화 바</span></div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-xs py-2xs rounded bg-primary-tint text-primary">FS-DR-026 · 028~030</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary text-pretty">상세 본문을 읽으면서도 시황 오디오의 재생/일시정지, 진행 상태 및 자동 재생 여부를 바로 확인·제어합니다.</p>
+        </div>
+
+        <div class="p-md rounded bg-surface-subtle border border-border flex flex-col gap-2xs">
+          <div class="flex items-center justify-between gap-xs">
+            <div class="flex items-center gap-xs"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm tabular-nums shrink-0">4</span><span data-design-text-token="title-md" class="font-title text-title-md text-text-primary">헤드라인·시장 심리·3줄 요약</span></div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-xs py-2xs rounded bg-primary-tint text-primary">FS-DR-006~008</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary text-pretty">당일 대표 시장 헤드라인, 시장 심리 상태 배지(예: 완만한 강세), 핵심 3줄 요약을 최상단에 배치합니다.</p>
+        </div>
+
+        <div class="p-md rounded bg-surface-subtle border border-border flex flex-col gap-2xs">
+          <div class="flex items-center justify-between gap-xs">
+            <div class="flex items-center gap-xs"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm tabular-nums shrink-0">5</span><span data-design-text-token="title-md" class="font-title text-title-md text-text-primary">주요 주가지수 현황 (4열 KPI)</span></div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-xs py-2xs rounded bg-primary-tint text-primary">FS-DR-009</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary text-pretty">KOSPI, KOSDAQ, S&amp;P 500, NASDAQ의 현재 지수값과 전일 대비 변동폭·등락률을 표시합니다.</p>
+        </div>
+
+        <div class="p-md rounded bg-surface-subtle border border-border flex flex-col gap-2xs">
+          <div class="flex items-center justify-between gap-xs">
+            <div class="flex items-center gap-xs"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm tabular-nums shrink-0">6</span><span data-design-text-token="title-md" class="font-title text-title-md text-text-primary">주요 업종별 동향</span></div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-xs py-2xs rounded bg-primary-tint text-primary">FS-DR-010 · 012</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary text-pretty">반도체, 금융, 2차전지 등 주요 업종별 당일 등락률과 등락 배경 분석을 제공합니다.</p>
+        </div>
+
+        <div class="p-md rounded bg-surface-subtle border border-border flex flex-col gap-2xs">
+          <div class="flex items-center justify-between gap-xs">
+            <div class="flex items-center gap-xs"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm tabular-nums shrink-0">7</span><span data-design-text-token="title-md" class="font-title text-title-md text-text-primary">참고 주요 뉴스 목록</span></div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-xs py-2xs rounded bg-primary-tint text-primary">FS-DR-011 · 012</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary text-pretty">시장 동향 분석에 활용된 주요 뉴스의 제목, 언론사, 발행 날짜 및 시각을 목록으로 제공합니다.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+</body></html>

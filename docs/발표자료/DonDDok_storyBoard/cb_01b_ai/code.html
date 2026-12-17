@@ -1,0 +1,266 @@
+<!DOCTYPE html><html lang="ko"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>[스토리보드 CB-01B] 대화 기록 없음 — Donddok</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#3157D5',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#2647B8',
+        'primary-tint': '#EEF2FF',
+        'background': '#F6F8FC',
+        'on-background': '#172033',
+        'surface': '#FFFFFF',
+        'on-surface': '#172033',
+        'surface-subtle': '#F8FAFD',
+        'text-primary': '#172033',
+        'text-secondary': '#667085',
+        'text-muted': '#98A2B3',
+        'border': '#E6EAF0',
+        'outline': '#E6EAF0',
+        'success': '#159A70',
+        'on-success': '#212121',
+        'success-tint': '#EAF7F1',
+        'success-text': '#0F7A58',
+        'danger': '#D94B55',
+        'on-danger': '#131313',
+        'danger-tint': '#FCEEEF',
+        'danger-text': '#C13540',
+        'warning': '#C58A25',
+        'on-warning': '#2E2E2E',
+        'warning-tint': '#FFF7E8',
+        'info': '#3977C9',
+        'on-info': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '9px',
+        'md': '14px',
+        'lg': '18px',
+        'full': '9999px',
+      },
+      spacing: {
+        '2xs': '4px',
+        'xs': '8px',
+        'sm': '12px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '40px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Noto Sans KR"', 'sans-serif'],
+        'title': ['"Noto Sans KR"', 'sans-serif'],
+        'body': ['"Noto Sans KR"', 'sans-serif'],
+        'label': ['"Noto Sans KR"', 'sans-serif'],
+        'kpi': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'kpi-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+KR:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+<style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+<style>
+#cb-history{width:290px;flex-shrink:0;align-self:stretch;min-width:0} #cb-history[hidden],.cb-history-menu[hidden],#cb-history-empty[hidden]{display:none!important} .cb-history-row{position:relative;margin-bottom:8px;border:1px solid #E6EAF0;border-radius:9px;background:#F8FAFD} .cb-history-row:hover{border-color:#3157D5} .cb-history-row.is-active{background:#EEF2FF;border-color:#3157D5;color:#3157D5} .cb-history-select{display:flex;flex-direction:column;gap:4px;text-align:left;padding:12px 38px 12px 12px;width:100%;min-width:0} .cb-history-title{display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .cb-history-actions{position:absolute;right:6px;top:8px;opacity:0;pointer-events:none} .cb-history-row:hover .cb-history-actions,.cb-history-row:focus-within .cb-history-actions,.cb-history-row.menu-open .cb-history-actions{opacity:1;pointer-events:auto} .cb-more-button{width:28px;height:28px;display:grid;place-items:center;border-radius:6px;background:#fff;color:#667085} .cb-more-button:hover{background:#E6EAF0} .cb-history-menu{position:absolute;right:0;top:32px;width:132px;background:white;border:1px solid #E6EAF0;border-radius:8px;box-shadow:0 6px 20px #17203320;z-index:50;padding:4px;color:#172033} .cb-history-menu button{display:flex;align-items:center;gap:8px;width:100%;padding:8px;text-align:left;font-size:13px;border-radius:5px} .cb-history-menu button:hover{background:#F6F8FC} .cb-history-menu .material-symbols-outlined{font-size:17px} @media(max-width:1023px){#cb-history{width:100%}} @media(hover:none){.cb-history-actions{opacity:1;pointer-events:auto}} dialog::backdrop{background:#17203355}
+</style><style>@media(max-width:1023px){#cb-history{position:absolute;right:0;top:0;bottom:0;width:min(290px,100%);z-index:40;box-shadow:0 8px 24px #17203325;overflow-y:auto}}</style></head>
+<body class="bg-background text-text-primary font-body antialiased">
+<div class="min-h-[1024px] flex flex-col"><div class="min-h-[1024px] flex border-b-2 border-primary" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<!-- Left Sidebar (240px) -->
+<aside class="w-[240px] shrink-0 bg-surface border-r border-border min-h-[1024px] flex flex-col justify-between p-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<div class="flex flex-col gap-lg">
+<div class="flex items-center gap-sm px-xs py-2xs">
+<div class="w-8 h-8 rounded-sm bg-primary text-on-primary flex items-center justify-center">
+<span aria-hidden="true" class="material-symbols-outlined text-[20px]">analytics</span>
+</div>
+<div class="flex flex-col">
+<span class="font-title text-title-lg text-text-primary" data-design-text-token="title-lg">Donddok</span>
+<span class="font-label text-label-sm text-text-secondary" data-design-text-token="label-sm">투자 의사결정 지원</span>
+</div>
+</div>
+<nav aria-label="주 메뉴" class="flex flex-col gap-md">
+<div class="flex flex-col gap-2xs">
+<span class="font-label text-label-sm text-text-secondary px-sm mb-2xs" data-design-text-token="label-sm">주요 메뉴</span>
+<a class="flex items-center gap-sm px-sm py-xs rounded text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors duration-state-change" href="#">
+<span aria-hidden="true" class="material-symbols-outlined text-[20px]">dashboard</span>
+<span class="font-label text-label-md" data-design-text-token="label-md">대시보드</span>
+</a>
+<a class="flex items-center gap-sm px-sm py-xs rounded text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors duration-state-change" href="#">
+<span aria-hidden="true" class="material-symbols-outlined text-[20px]">candlestick_chart</span>
+<span class="font-label text-label-md" data-design-text-token="label-md">종목 탐색</span>
+</a>
+<a class="flex items-center gap-sm px-sm py-xs rounded text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors duration-state-change" href="#">
+<span aria-hidden="true" class="material-symbols-outlined text-[20px]">pie_chart</span>
+<span class="font-label text-label-md" data-design-text-token="label-md">포트폴리오</span>
+</a>
+<a class="flex items-center gap-sm px-sm py-xs rounded text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors duration-state-change" href="#">
+<span aria-hidden="true" class="material-symbols-outlined text-[20px]">newspaper</span>
+<span class="font-label text-label-md" data-design-text-token="label-md">데일리 리포트</span>
+</a>
+<a aria-current="page" class="flex items-center gap-sm px-sm py-xs rounded bg-primary-tint text-primary relative ring-2 ring-danger" data-storyboard-number="1" href="#"><span aria-hidden="true" class="absolute -right-2 -top-2 inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm shadow-md ring-2 ring-surface z-30 tabular-nums pointer-events-none">1</span>
+<span aria-hidden="true" class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;">smart_toy</span>
+<span class="font-title text-label-md" data-design-text-token="label-md">AI 챗봇</span>
+</a>
+<a class="flex items-center gap-sm px-sm py-xs rounded text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors duration-state-change" href="#">
+<span aria-hidden="true" class="material-symbols-outlined text-[20px]">forum</span>
+<span class="font-label text-label-md" data-design-text-token="label-md">커뮤니티</span>
+</a>
+</div>
+<div class="flex flex-col gap-2xs">
+<span class="font-label text-label-sm text-text-secondary px-sm mb-2xs" data-design-text-token="label-sm">계정</span>
+<a class="flex items-center gap-sm px-sm py-xs rounded text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors duration-state-change" href="#">
+<span aria-hidden="true" class="material-symbols-outlined text-[20px]">manage_accounts</span>
+<span class="font-label text-label-md" data-design-text-token="label-md">계정 설정</span>
+</a>
+</div>
+</nav>
+</div>
+<div class="pt-md border-t border-border flex items-center justify-between gap-xs">
+<div class="flex items-center gap-sm min-w-0">
+<div class="w-9 h-9 rounded-full bg-primary-tint text-primary flex items-center justify-center shrink-0">
+<span class="font-title text-label-md" data-design-text-token="label-md">김</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title text-label-md text-text-primary truncate" data-design-text-token="label-md">김투자</span>
+<span class="font-label text-label-sm text-text-secondary truncate" data-design-text-token="label-sm">kim@donddok.kr</span>
+</div>
+</div>
+<button aria-label="로그아웃" class="p-xs rounded text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors duration-state-change" type="button">
+<span aria-hidden="true" class="material-symbols-outlined text-[18px]">logout</span>
+</button>
+</div>
+</aside>
+<!-- Main Column -->
+<div class="flex-1 flex flex-col min-w-0">
+<!-- Top Bar -->
+<header class="h-16 bg-surface border-b border-border px-lg flex items-center justify-between gap-md shrink-0">
+<div class="relative w-full max-w-md relative ring-2 ring-danger" data-storyboard-number="2"><span aria-hidden="true" class="absolute -right-2 -top-2 inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm shadow-md ring-2 ring-surface z-30 tabular-nums pointer-events-none">2</span>
+<span aria-hidden="true" class="material-symbols-outlined text-[18px] text-text-secondary absolute left-sm top-1/2 -translate-y-1/2">search</span>
+<input aria-label="종목 검색" class="w-full h-10 pl-xl pr-md rounded bg-surface-subtle border border-border text-body-sm text-text-primary placeholder:text-text-muted focus:bg-surface focus:border-primary focus:ring-1 focus:ring-primary" placeholder="기업명 또는 티커 검색 (예: 삼성전자, NVDA)" type="search">
+</div>
+<div class="flex items-center gap-md shrink-0 relative ring-2 ring-danger" data-storyboard-number="3"><span aria-hidden="true" class="absolute -right-2 -top-2 inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm shadow-md ring-2 ring-surface z-30 tabular-nums pointer-events-none">3</span>
+<span class="font-label text-label-sm text-text-secondary tabular-nums" data-design-text-token="label-sm">2026.12.06 15:30 기준 · 예시 데이터</span>
+</div>
+</header>
+<!-- Main Workspace -->
+<main class="flex-1 p-lg xl:p-xl max-w-[1200px] w-full flex flex-col gap-lg">
+<div class="flex flex-wrap items-end justify-between gap-md">
+<div class="flex flex-col gap-2xs">
+<h1 class="font-headline text-headline-lg text-text-primary" data-design-text-token="headline-lg">AI 투자 어시스턴트</h1>
+<p class="font-body text-body-md text-text-secondary" data-design-text-token="body-md">금융 데이터와 공시 근거를 바탕으로 투자 질의에 답변합니다. 이전 대화 문맥이 자동으로 유지됩니다.</p>
+</div>
+<div class="flex items-center gap-sm"><button aria-controls="cb-history" aria-expanded="true" class="inline-flex items-center gap-xs h-10 px-sm rounded bg-surface border border-border hover:bg-surface-subtle" id="cb-history-toggle" type="button"><span class="material-symbols-outlined text-[18px]">right_panel_close</span><span class="text-label-md">대화 기록</span></button><button class="inline-flex items-center justify-center gap-xs h-10 px-md rounded bg-surface text-text-primary border border-border hover:bg-surface-subtle transition-colors duration-state-change relative ring-2 ring-danger" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" data-storyboard-number="4" type="button"><span aria-hidden="true" class="absolute -right-2 -top-2 inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm shadow-md ring-2 ring-surface z-30 tabular-nums pointer-events-none">4</span>
+<span aria-hidden="true" class="material-symbols-outlined text-[18px]">add_comment</span>
+<span class="font-label text-label-lg" data-design-text-token="label-lg">새 대화 시작</span>
+</button>
+</div>
+</div>
+<!-- Chat Workspace: active thread + collapsible right history -->
+<section class="flex flex-row gap-lg items-stretch" id="cb-workspace" style="position:relative;min-width:0">
+<!-- Active Chat Thread (UC-031) -->
+<div class="flex-1 min-w-0 bg-surface border border-border rounded-md p-lg flex flex-col justify-between gap-lg min-h-[540px]" id="cb-thread">
+<div class="flex flex-col gap-md" hidden style="display:none">
+<!-- User Message -->
+<div class="flex justify-end relative ring-2 ring-danger" data-storyboard-number="6"><span aria-hidden="true" class="absolute -right-2 -top-2 inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm shadow-md ring-2 ring-surface z-30 tabular-nums pointer-events-none">6</span>
+<div class="max-w-lg bg-primary text-on-primary rounded-md px-md py-sm">
+<p class="font-body text-body-md" data-design-text-token="body-md">삼성전자와 SK하이닉스의 현재 PER, PBR 기준으로 밸류에이션 차이를 알려줘.</p>
+</div>
+</div>
+<!-- AI Response with Financial Data Grounding -->
+<div class="flex items-start gap-sm">
+<div class="w-8 h-8 rounded-full bg-primary-tint text-primary flex items-center justify-center shrink-0 mt-2xs">
+<span aria-hidden="true" class="material-symbols-outlined text-[18px]">smart_toy</span>
+</div>
+<div class="flex-1 flex flex-col gap-sm bg-surface-subtle border border-border rounded-md p-md relative ring-2 ring-danger" data-storyboard-number="7"><span aria-hidden="true" class="absolute -right-2 -top-2 inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm shadow-md ring-2 ring-surface z-30 tabular-nums pointer-events-none">7</span>
+<p class="font-body text-body-md text-text-primary text-pretty" data-design-text-token="body-md">
+                    2026년 12월 6일 금융 데이터 기준 두 기업의 주요 밸류에이션 지표 비교입니다.
+                  </p>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-sm relative ring-2 ring-danger" data-storyboard-number="8"><span aria-hidden="true" class="absolute -right-2 -top-2 inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm shadow-md ring-2 ring-surface z-30 tabular-nums pointer-events-none">8</span>
+<div class="bg-surface border border-border rounded p-sm flex flex-col gap-2xs">
+<span class="font-title text-title-md text-text-primary" data-design-text-token="title-md">삼성전자 (005930)</span>
+<span class="font-body text-body-sm text-text-secondary tabular-nums" data-design-text-token="body-sm">PER 14.8배 · PBR 1.24배</span>
+</div>
+<div class="bg-surface border border-border rounded p-sm flex flex-col gap-2xs">
+<span class="font-title text-title-md text-text-primary" data-design-text-token="title-md">SK하이닉스 (000660)</span>
+<span class="font-body text-body-sm text-text-secondary tabular-nums" data-design-text-token="body-sm">PER 11.2배 · PBR 1.85배</span>
+</div>
+</div>
+<p class="font-body text-body-sm text-text-secondary text-pretty" data-design-text-token="body-sm">
+                    SK하이닉스는 HBM 수익성 반영으로 이익 대비 PER은 낮지만 자산가치 대비 PBR은 높게 형성되어 있습니다.
+                  </p>
+<div class="pt-xs border-t border-border flex items-center justify-between gap-sm relative ring-2 ring-danger" data-storyboard-number="9"><span aria-hidden="true" class="absolute -right-2 -top-2 inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm shadow-md ring-2 ring-surface z-30 tabular-nums pointer-events-none">9</span>
+<span class="font-label text-label-sm text-text-secondary" data-design-text-token="label-sm">근거: 금융 데이터 API (2026.12.06) · 투자 권유 아님</span>
+</div>
+<div class="flex items-center gap-sm pt-xs border-t border-border relative ring-2 ring-danger" data-storyboard-number="13"><span aria-hidden="true" class="absolute -right-2 -top-2 inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm shadow-md ring-2 ring-surface z-30 pointer-events-none">13</span><button class="px-sm py-xs border border-border rounded" id="cb-copy" type="button">복사</button><button class="px-sm py-xs border border-border rounded" id="cb-regen" type="button">재생성</button><span class="text-body-sm text-text-secondary" id="cb-toast" role="status"></span></div></div>
+</div>
+</div><div class="flex-1 flex flex-col items-center justify-center text-center gap-sm py-xl"><span class="material-symbols-outlined text-primary text-[36px]">smart_toy</span><h2 class="font-headline text-headline-md">무엇을 도와드릴까요?</h2><p class="text-body-md text-text-secondary">종목, 재무지표, 시장 이슈에 대해 질문해 보세요.</p></div>
+<!-- Input Area -->
+<div class="flex flex-col gap-sm pt-md border-t border-border">
+<div class="flex flex-wrap items-center gap-xs relative ring-2 ring-danger" data-storyboard-number="10"><span aria-hidden="true" class="absolute -right-2 -top-2 inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm shadow-md ring-2 ring-surface z-30 tabular-nums pointer-events-none">10</span>
+<button class="px-sm py-2xs rounded-full bg-surface-subtle border border-border text-text-secondary hover:border-primary hover:text-primary transition-colors duration-state-change" type="button">
+<span class="font-label text-label-sm" data-design-text-token="label-sm">삼성전자 실적 요약</span>
+</button>
+<button class="px-sm py-2xs rounded-full bg-surface-subtle border border-border text-text-secondary hover:border-primary hover:text-primary transition-colors duration-state-change" type="button">
+<span class="font-label text-label-sm" data-design-text-token="label-sm">시장 동향 분석</span>
+</button>
+</div>
+<form class="flex items-center gap-sm relative ring-2 ring-danger" data-storyboard-number="11"><span aria-hidden="true" class="absolute -right-2 -top-2 inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm shadow-md ring-2 ring-surface z-30 tabular-nums pointer-events-none">11</span>
+<input aria-label="AI 챗봇 질문 입력" class="flex-1 h-11 px-md rounded bg-surface border border-border text-body-md text-text-primary placeholder:text-text-muted focus:border-primary focus:ring-1 focus:ring-primary" id="cb-input" maxlength="2000" placeholder="종목, 재무지표, 시장 이슈에 대해 질문하세요..." type="text">
+<button class="inline-flex items-center justify-center gap-xs h-11 px-lg rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change shrink-0" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="submit">
+<span class="font-label text-label-lg" data-design-text-token="label-lg">전송</span>
+<span aria-hidden="true" class="material-symbols-outlined text-[18px]">send</span>
+</button>
+</form><div class="text-right text-label-sm text-text-secondary" id="cb-count">0 / 2,000</div>
+</div>
+</div>
+<aside aria-label="이전 대화 내역" class="bg-surface border border-border rounded-md p-md relative" id="cb-history"><h2 class="font-title text-title-md mb-md">이전 대화 내역</h2><div id="cb-history-list"></div><p class="text-body-sm text-text-secondary py-md" id="cb-history-empty">저장된 대화가 없습니다.</p></aside>
+</section>
+</main>
+</div>
+</div></div>
+<dialog class="p-lg rounded-md border border-border shadow-lg" id="cb-rename"><form method="dialog"><h2 class="font-title mb-sm">대화 제목 수정</h2><input class="w-80 border rounded p-sm" id="cb-title" required value="삼성전자 vs SK하이닉스 밸류에이션 비교"><div class="mt-md text-right"><button class="px-sm" formnovalidate value="cancel">취소</button><button class="px-md py-xs bg-primary text-white rounded" value="save">저장</button></div></form></dialog><dialog class="p-lg rounded-md border border-border shadow-lg" id="cb-delete"><form method="dialog"><h2 class="font-title">이 대화를 삭제하시겠습니까?</h2><div class="mt-md text-right"><button class="px-sm" value="cancel">취소</button><button class="px-md py-xs bg-danger-text text-white rounded" value="delete">삭제</button></div></form></dialog><script>const ci=document.getElementById('cb-input'), cc=document.getElementById('cb-count'), cf=ci.closest('form'), send=cf.querySelector('button[type=submit]');function sync(){cc.textContent=ci.value.length+' / 2,000';send.disabled=!ci.value.trim();send.style.opacity=send.disabled?'.5':'1';}ci.addEventListener('input',sync);sync();cf.addEventListener('submit',e=>{e.preventDefault();document.getElementById('cb-toast').textContent='화면 설계 예시: 실제 AI 요청은 연결되지 않았습니다.';});document.getElementById('cb-copy').onclick=async()=>{try{await navigator.clipboard.writeText(document.querySelector('[data-storyboard-number="7"]').querySelector('p').textContent);document.getElementById('cb-toast').textContent='복사 완료';}catch(e){document.getElementById('cb-toast').textContent='복사 실패';}};document.getElementById('cb-regen').onclick=()=>document.getElementById('cb-toast').textContent='화면 설계 예시: 재생성 요청';const historyPanel=document.getElementById('cb-history'), historyToggle=document.getElementById('cb-history-toggle'), historyList=document.getElementById('cb-history-list'), renameDialog=document.getElementById('cb-rename'), deleteDialog=document.getElementById('cb-delete'), titleInput=document.getElementById('cb-title');let targetRow=null;
+function closeMenus(){historyList.querySelectorAll('.cb-history-row').forEach(row=>{row.classList.remove('menu-open');row.querySelector('.cb-history-menu').hidden=true;row.querySelector('.cb-more-button').setAttribute('aria-expanded','false');});}
+historyToggle.onclick=()=>{historyPanel.hidden=!historyPanel.hidden;historyToggle.setAttribute('aria-expanded',String(!historyPanel.hidden));historyToggle.querySelector('.material-symbols-outlined').textContent=historyPanel.hidden?'right_panel_open':'right_panel_close';closeMenus();};
+historyList.addEventListener('click',e=>{const row=e.target.closest('.cb-history-row');if(!row)return;const more=e.target.closest('.cb-more-button'), action=e.target.closest('[data-action]');if(more){const open=!row.classList.contains('menu-open');closeMenus();if(open){row.classList.add('menu-open');row.querySelector('.cb-history-menu').hidden=false;more.setAttribute('aria-expanded','true');}return;}if(action){targetRow=row;closeMenus();if(action.dataset.action==='rename'){titleInput.value=row.querySelector('.cb-history-title').textContent;titleInput.setCustomValidity('');renameDialog.returnValue='';renameDialog.showModal();titleInput.focus();titleInput.select();}else{deleteDialog.returnValue='';deleteDialog.showModal();}return;}});
+document.addEventListener('click',e=>{if(!e.target.closest('.cb-history-actions'))closeMenus();});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenus();});
+titleInput.addEventListener('input',()=>titleInput.setCustomValidity(''));renameDialog.querySelector('form').addEventListener('submit',e=>{if(e.submitter?.value==='save'&&!titleInput.value.trim()){e.preventDefault();titleInput.setCustomValidity('제목을 입력해 주세요.');titleInput.reportValidity();}});
+renameDialog.addEventListener('close',()=>{if(renameDialog.returnValue==='save'&&targetRow&&titleInput.value.trim())targetRow.querySelector('.cb-history-title').textContent=titleInput.value.trim();targetRow=null;});
+deleteDialog.addEventListener('close',()=>{if(deleteDialog.returnValue==='delete'&&targetRow){targetRow.remove();document.getElementById('cb-history-empty').hidden=!!historyList.children.length;}targetRow=null;});
+</script></body></html>

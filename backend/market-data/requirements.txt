@@ -1,0 +1,4 @@
+fastapi
+uvicorn
+yfinance
+redis>=6,<9
