@@ -25,7 +25,7 @@ public class DailyReportBatchScheduler {
         this.batchService = batchService;
     }
 
-    @Scheduled(cron = "0 0 6 * * *", zone = "Asia/Seoul")
+    @Scheduled(cron = "0 0 6 * * MON-FRI", zone = "Asia/Seoul")
     public void runMorningReportBatch() {
         batchService.runDailyBatch(LocalDate.now(KST));
     }

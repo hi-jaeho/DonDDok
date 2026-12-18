@@ -26,7 +26,7 @@ public class GeminiReportAiGenerator implements ReportAiGenerator {
     public GeminiReportAiGenerator(
             ObjectMapper objectMapper,
             @Value("${donddok.ai.gemini.api-key:}") String apiKey,
-            @Value("${donddok.ai.gemini.model:gemini-2.5-flash}") String model
+            @Value("${donddok.ai.gemini.model:gemini-3.1-flash-lite}") String model
     ) {
         this.restClient = RestClient.create();
         this.objectMapper = objectMapper;
@@ -148,7 +148,10 @@ public class GeminiReportAiGenerator implements ReportAiGenerator {
         for (JsonNode item : json.path("contributionSummaries")) {
             long stockId = item.path("stockId").asLong(-1L);
             String summary = item.path("summary").asText("").trim();
-            if (stockId > 0 && !summary.isBlank()) {
+            List<CollectedNewsArticle> stockNews = stockNewsByStockId != null
+                    ? stockNewsByStockId.getOrDefault(stockId, List.of())
+                    : List.of();
+            if (stockId > 0 && !summary.isBlank() && !stockNews.isEmpty()) {
                 contributions.add(new GeneratedContributionSummary(stockId, summary));
             }
         }
@@ -267,7 +270,8 @@ public class GeminiReportAiGenerator implements ReportAiGenerator {
                 작성 원칙:
                 - contributionSummaries의 각 종목 summary는 반드시 해당 종목의 '관련 뉴스'를 근거로 오늘 주가 움직임·이슈를 1문장으로 요약하세요.
                 - '포트폴리오 성과의 일등 공신', '높은 비중으로 기여'처럼 비중이나 성과 칭찬만 늘어놓는 표현은 금지합니다.
-                - 관련 뉴스가 비어 있는 종목만 오늘 업종 흐름과 등락 배경을 객관적으로 1문장 요약하세요.
+                - 관련 뉴스가 없는 종목은 contributionSummaries에서 제외하세요.
+                - 뉴스가 있어도 등락의 이유를 뉴스로 설명할 수 없으면 '확인된 특별한 소식이 없습니다.'라고만 쓰고, 원인은 추측하지 말 것.
 
                 아래 JSON 스키마로만 응답하세요:
                 {

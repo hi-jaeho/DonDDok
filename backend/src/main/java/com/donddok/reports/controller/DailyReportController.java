@@ -9,12 +9,12 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/v1/reports/daily")
 public class DailyReportController {
 
-    private static final Long DEFAULT_USER_ID = 1L;
-
     private final DailyReportService dailyReportService;
+    private final ReportUserResolver userResolver;
 
-    public DailyReportController(DailyReportService dailyReportService) {
+    public DailyReportController(DailyReportService dailyReportService, ReportUserResolver userResolver) {
         this.dailyReportService = dailyReportService;
+        this.userResolver = userResolver;
     }
 
     /**
@@ -26,7 +26,7 @@ public class DailyReportController {
             @RequestParam(required = false) String date,
             @RequestHeader(value = "X-User-Id", required = false) Long userId
     ) {
-        Long resolvedUserId = userId != null ? userId : DEFAULT_USER_ID;
+        Long resolvedUserId = userResolver.resolveUserId(userId);
         return ApiResponse.ok(dailyReportService.getDailyReport(date, resolvedUserId));
     }
 
@@ -61,7 +61,7 @@ public class DailyReportController {
             @PathVariable String reportDate,
             @RequestHeader(value = "X-User-Id", required = false) Long userId
     ) {
-        Long resolvedUserId = userId != null ? userId : DEFAULT_USER_ID;
+        Long resolvedUserId = userResolver.resolveUserId(userId);
         return ApiResponse.ok(dailyReportService.getPortfolioReportDetail(reportDate, resolvedUserId));
     }
 }

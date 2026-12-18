@@ -69,12 +69,12 @@ public class MarketauxAndRssNewsCollector implements NewsCollector {
                 return marketauxArticles;
             }
         }
-        return fetchFromGoogleRss();
+        return fetchFromGoogleRss(newsCutoff(reportDate));
     }
 
     private List<CollectedNewsArticle> fetchFromMarketaux(LocalDate reportDate) {
         List<CollectedNewsArticle> results = new ArrayList<>();
-        String publishedAfter = reportDate.minusDays(1).atStartOfDay()
+        String publishedAfter = newsCutoff(reportDate)
                 .format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm"));
         String token = marketauxApiToken.trim();
 
@@ -130,9 +130,9 @@ public class MarketauxAndRssNewsCollector implements NewsCollector {
             String name = stock.companyName() != null ? stock.companyName().trim() : "";
             String ticker = stock.ticker() != null ? stock.ticker().trim() : "";
             String queryKo = !name.isBlank() ? name + " 주가" : ticker + " 주가";
-            List<CollectedNewsArticle> articles = fetchGoogleRss(queryKo, "ko", "KR", "KR:ko", 3);
+            List<CollectedNewsArticle> articles = fetchGoogleRss(queryKo, "ko", "KR", "KR:ko", 3, newsCutoff(reportDate));
             if (articles.isEmpty() && !ticker.isBlank()) {
-                articles = fetchGoogleRss(ticker + " stock", "en-US", "US", "US:en", 3);
+                articles = fetchGoogleRss(ticker + " stock", "en-US", "US", "US:en", 3, newsCutoff(reportDate));
             }
             if (!articles.isEmpty()) {
                 result.put(stock.stockId(), articles);
@@ -141,8 +141,14 @@ public class MarketauxAndRssNewsCollector implements NewsCollector {
         return result;
     }
 
-    private List<CollectedNewsArticle> fetchFromGoogleRss() {
-        return fetchGoogleRss("코스피 OR 코스닥 OR 미국증시 OR 금리 OR 환율", "ko", "KR", "KR:ko", 20);
+    /** 뉴스 수집 시작 시점: 전날 0시, 월요일은 금요일 0시 */
+    private static LocalDateTime newsCutoff(LocalDate reportDate) {
+        int daysBack = reportDate.getDayOfWeek() == java.time.DayOfWeek.MONDAY ? 3 : 1;
+        return reportDate.minusDays(daysBack).atStartOfDay();
+    }
+
+    private List<CollectedNewsArticle> fetchFromGoogleRss(LocalDateTime cutoff) {
+        return fetchGoogleRss("코스피 OR 코스닥 OR 미국증시 OR 금리 OR 환율", "ko", "KR", "KR:ko", 20, cutoff);
     }
 
     private List<CollectedNewsArticle> fetchGoogleRss(
@@ -150,11 +156,13 @@ public class MarketauxAndRssNewsCollector implements NewsCollector {
             String hl,
             String gl,
             String ceid,
-            int maxItems
+            int maxItems,
+            LocalDateTime cutoff
     ) {
         List<CollectedNewsArticle> results = new ArrayList<>();
         try {
-            String query = URLEncoder.encode(rawQuery, StandardCharsets.UTF_8);
+            String query = URLEncoder.encode(
+                    "(" + rawQuery + ") after:" + cutoff.toLocalDate().minusDays(1), StandardCharsets.UTF_8);
             String url = String.format(
                     "https://news.google.com/rss/search?q=%s&hl=%s&gl=%s&ceid=%s",
                     query, hl, gl, ceid
@@ -171,8 +179,7 @@ public class MarketauxAndRssNewsCollector implements NewsCollector {
                     .newDocumentBuilder()
                     .parse(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)));
             NodeList items = doc.getElementsByTagName("item");
-            int limit = Math.min(items.getLength(), maxItems);
-            for (int i = 0; i < limit; i++) {
+            for (int i = 0; i < items.getLength() && results.size() < maxItems; i++) {
                 Element el = (Element) items.item(i);
                 String rawTitle = textOf(el, "title");
                 String link = textOf(el, "link");
@@ -181,7 +188,8 @@ public class MarketauxAndRssNewsCollector implements NewsCollector {
                     publisher = "Google News";
                 }
                 LocalDateTime pubDate = parseRfc1123(textOf(el, "pubDate"));
-                if (!rawTitle.isBlank() && !link.isBlank()) {
+                if (!rawTitle.isBlank() && !link.isBlank()
+                        && pubDate != null && !pubDate.isBefore(cutoff)) {
                     results.add(new CollectedNewsArticle(rawTitle, publisher, pubDate, link, rawTitle));
                 }
             }
@@ -217,14 +225,14 @@ public class MarketauxAndRssNewsCollector implements NewsCollector {
 
     private static LocalDateTime parseRfc1123(String value) {
         if (value == null || value.isBlank()) {
-            return LocalDateTime.now(KST);
+            return null;
         }
         try {
             return ZonedDateTime.parse(value, DateTimeFormatter.RFC_1123_DATE_TIME)
                     .withZoneSameInstant(KST)
                     .toLocalDateTime();
         } catch (Exception ex) {
-            return LocalDateTime.now(KST);
+            return null;
         }
     }
 }

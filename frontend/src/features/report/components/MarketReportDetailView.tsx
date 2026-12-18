@@ -6,7 +6,7 @@ interface MarketReportDetailViewProps {
   report: MarketReportDetail;
 }
 
-function getSentimentBadgeClass(sentiment: MarketSentiment): string {
+function getSentimentBadgeClass(sentiment: MarketSentiment | null): string {
   switch (sentiment) {
     case "BULLISH":
     case "MILDLY_BULLISH":
@@ -39,13 +39,15 @@ export function MarketReportDetailView({
             </span>
             <h2 className="text-xl font-bold text-ink">{report.title}</h2>
           </div>
-          <span
-            className={`text-xs font-semibold px-3 py-1 rounded-full ${getSentimentBadgeClass(
-              report.marketSentiment
-            )}`}
-          >
-            시장 심리 · {report.sentimentLabel}
-          </span>
+          {report.marketSentiment && report.sentimentLabel ? (
+            <span
+              className={`text-xs font-semibold px-3 py-1 rounded-full ${getSentimentBadgeClass(
+                report.marketSentiment
+              )}`}
+            >
+              시장 심리 · {report.sentimentLabel}
+            </span>
+          ) : null}
         </header>
 
         {/* 3-Line Summary */}

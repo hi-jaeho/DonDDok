@@ -46,7 +46,7 @@ public class ReportJdbcLookup {
 
     public Optional<ActivePortfolioInfo> findActivePortfolioByUserId(Long userId) {
         String sql = """
-                SELECT p.portfolio_id, p.base_currency, COALESCE(u.nickname, '김투자') AS nickname
+                SELECT p.portfolio_id, p.base_currency, COALESCE(u.nickname, '회원') AS nickname
                 FROM portfolios p
                 LEFT JOIN users u ON u.user_id = p.user_id
                 WHERE p.user_id = ? AND p.is_deleted = 0

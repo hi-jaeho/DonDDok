@@ -1,0 +1,435 @@
+<!DOCTYPE html><html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>[스토리보드 DR-01] 데일리 &amp; 오디오 리포트 — Donddok</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#3157D5',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#2647B8',
+        'primary-tint': '#EEF2FF',
+        'background': '#F6F8FC',
+        'on-background': '#172033',
+        'surface': '#FFFFFF',
+        'on-surface': '#172033',
+        'surface-subtle': '#F8FAFD',
+        'text-primary': '#172033',
+        'text-secondary': '#667085',
+        'text-muted': '#98A2B3',
+        'border': '#E6EAF0',
+        'outline': '#E6EAF0',
+        'success': '#159A70',
+        'on-success': '#212121',
+        'success-tint': '#EAF7F1',
+        'success-text': '#0F7A58',
+        'danger': '#D94B55',
+        'on-danger': '#131313',
+        'danger-tint': '#FCEEEF',
+        'danger-text': '#C13540',
+        'warning': '#C58A25',
+        'on-warning': '#2E2E2E',
+        'warning-tint': '#FFF7E8',
+        'info': '#3977C9',
+        'on-info': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '9px',
+        'md': '14px',
+        'lg': '18px',
+        'full': '9999px',
+      },
+      spacing: {
+        '2xs': '4px',
+        'xs': '8px',
+        'sm': '12px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '40px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Noto Sans KR"', 'sans-serif'],
+        'title': ['"Noto Sans KR"', 'sans-serif'],
+        'body': ['"Noto Sans KR"', 'sans-serif'],
+        'label': ['"Noto Sans KR"', 'sans-serif'],
+        'kpi': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'kpi-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+KR:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-text-primary font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Annotated Screen Copy -->
+    <div class="flex border-b-2 border-primary">
+      <!-- Left Sidebar (240px) -->
+      <aside class="w-[240px] shrink-0 bg-surface border-r border-border flex flex-col justify-between p-md">
+        <div class="flex flex-col gap-lg">
+          <div class="flex items-center gap-sm px-xs py-2xs">
+            <div class="w-8 h-8 rounded-sm bg-primary text-on-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">analytics</span>
+            </div>
+            <div class="flex flex-col">
+              <span data-design-text-token="title-lg" class="font-title text-title-lg text-text-primary">Donddok</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">투자 의사결정 지원</span>
+            </div>
+          </div>
+
+          <nav aria-label="주 메뉴" class="flex flex-col gap-md">
+            <div class="flex flex-col gap-2xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary px-sm mb-2xs">주요 메뉴</span>
+              <a href="#" class="flex items-center gap-sm px-sm py-xs rounded text-text-secondary">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">대시보드</span>
+              </a>
+              <a href="#" class="flex items-center gap-sm px-sm py-xs rounded text-text-secondary">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">candlestick_chart</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">종목 탐색</span>
+              </a>
+              <a href="#" class="flex items-center gap-sm px-sm py-xs rounded text-text-secondary">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">pie_chart</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">포트폴리오</span>
+              </a>
+              <div class="relative">
+                <a href="#" aria-current="page" class="flex items-center gap-sm px-sm py-xs rounded bg-primary-tint text-primary ring-2 ring-danger">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">newspaper</span>
+                  <span data-design-text-token="label-md" class="font-title text-label-md">데일리 리포트</span>
+                </a>
+                <span aria-hidden="true" class="absolute -right-2 -top-2 inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm shadow-md ring-2 ring-surface z-30 tabular-nums">1</span>
+              </div>
+              <a href="#" class="flex items-center gap-sm px-sm py-xs rounded text-text-secondary">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">smart_toy</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">AI 챗봇</span>
+              </a>
+              <a href="#" class="flex items-center gap-sm px-sm py-xs rounded text-text-secondary">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">forum</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">커뮤니티</span>
+              </a>
+            </div>
+
+            <div class="flex flex-col gap-2xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary px-sm mb-2xs">계정</span>
+              <a href="#" class="flex items-center gap-sm px-sm py-xs rounded text-text-secondary">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">manage_accounts</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">계정 설정</span>
+              </a>
+            </div>
+          </nav>
+        </div>
+
+        <div class="pt-md border-t border-border flex items-center justify-between gap-xs">
+          <div class="flex items-center gap-sm min-w-0">
+            <div class="w-9 h-9 rounded-full bg-primary-tint text-primary flex items-center justify-center shrink-0">
+              <span data-design-text-token="label-md" class="font-title text-label-md">김</span>
+            </div>
+            <div class="flex flex-col min-w-0">
+              <span data-design-text-token="label-md" class="font-title text-label-md text-text-primary truncate">김투자</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary truncate">kim@donddok.kr</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-[18px] text-text-secondary" aria-hidden="true">logout</span>
+        </div>
+      </aside>
+
+      <!-- Main Column -->
+      <div class="flex-1 flex flex-col min-w-0">
+        <!-- Top Bar -->
+        <header class="h-16 bg-surface border-b border-border px-lg flex items-center justify-between gap-md shrink-0">
+          <div class="relative w-full max-w-md">
+            <span class="material-symbols-outlined text-[18px] text-text-secondary absolute left-sm top-1/2 -translate-y-1/2" aria-hidden="true">search</span>
+            <input type="search" aria-label="종목 검색" placeholder="기업명 또는 티커 검색 (예: 삼성전자, NVDA)" class="w-full h-10 pl-xl pr-md rounded bg-surface-subtle border border-border text-body-sm text-text-primary placeholder:text-text-secondary">
+          </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <main class="flex-1 p-lg xl:p-xl max-w-[1200px] w-full flex flex-col gap-lg">
+          <!-- Page Header with Date Selector -->
+          <div class="flex flex-wrap items-end justify-between gap-md">
+            <div class="flex flex-col gap-2xs">
+              <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-text-primary">데일리 &amp; 오디오 리포트</h1>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-text-secondary">매일 아침 생성되는 AI 시장 동향 요약과 내 포트폴리오 맞춤 분석을 텍스트와 음성으로 확인하세요.</p>
+            </div>
+            <div class="relative flex items-center gap-xs bg-surface border border-border rounded p-2xs ring-2 ring-danger">
+              <span aria-hidden="true" class="absolute -left-3 -top-3 inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm shadow-md ring-2 ring-surface z-30 tabular-nums">2</span>
+              <button type="button" aria-label="이전 날짜" class="p-xs rounded-sm text-text-secondary">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_left</span>
+              </button>
+              <div class="flex items-center gap-xs px-sm">
+                <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">calendar_today</span>
+                <span data-design-text-token="title-md" class="font-title text-title-md text-text-primary tabular-nums">2026.12.06 (일)</span>
+              </div>
+              <button type="button" aria-label="다음 날짜" disabled class="p-xs rounded-sm text-text-secondary cursor-not-allowed">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Audio Report Player Card -->
+          <section aria-label="오디오 리포트 플레이어" class="bg-surface border border-border rounded-md p-lg flex flex-col gap-md">
+            <div class="relative flex flex-wrap items-center justify-between gap-md p-xs rounded ring-2 ring-danger">
+              <span aria-hidden="true" class="absolute -left-3 -top-3 inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm shadow-md ring-2 ring-surface z-30 tabular-nums">3</span>
+              <div class="flex items-center gap-md">
+                <button type="button" aria-label="오디오 일시정지" class="w-12 h-12 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[26px]" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">pause</span>
+                </button>
+                <div class="flex flex-col gap-2xs">
+                  <div class="flex flex-wrap items-center gap-xs">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm px-sm py-2xs rounded-full bg-primary-tint text-primary">재생 중 · 1/2 시황 오디오 (전체 공통)</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary tabular-nums">01:18 / 02:45</span>
+                  </div>
+                  <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-text-primary">2026년 12월 6일 시황 오디오 브리핑</h2>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-sm">
+                <label class="inline-flex items-center gap-xs px-sm py-xs rounded bg-primary-tint border border-primary">
+                  <input type="checkbox" checked class="rounded border-border text-primary">
+                  <span data-design-text-token="label-sm" class="font-title text-label-sm text-primary">종료 후 맞춤 오디오 자동 재생</span>
+                </label>
+                <button type="button" aria-label="10초 뒤로" class="inline-flex items-center gap-2xs h-9 px-sm rounded bg-surface-subtle border border-border text-text-secondary">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">replay_10</span>
+                </button>
+                <button type="button" aria-label="10초 앞으로" class="inline-flex items-center gap-2xs h-9 px-sm rounded bg-surface-subtle border border-border text-text-secondary">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">forward_10</span>
+                </button>
+                <div class="inline-flex items-center gap-2xs bg-surface-subtle p-2xs rounded border border-border">
+                  <span data-design-text-token="label-sm" class="px-xs py-2xs rounded-sm text-text-secondary font-label text-label-sm tabular-nums">1.0x</span>
+                  <span data-design-text-token="label-sm" class="px-xs py-2xs rounded-sm bg-surface text-primary border border-border font-title text-label-sm tabular-nums">1.2x</span>
+                  <span data-design-text-token="label-sm" class="px-xs py-2xs rounded-sm text-text-secondary font-label text-label-sm tabular-nums">1.5x</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Scrubber & 2-Track Queue -->
+            <div class="relative flex flex-col gap-md p-xs rounded ring-2 ring-danger">
+              <span aria-hidden="true" class="absolute -left-3 -top-3 inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm shadow-md ring-2 ring-surface z-30 tabular-nums">4</span>
+              <div class="flex items-center gap-sm">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary tabular-nums">01:18</span>
+                <div class="flex-1 h-2 bg-surface-subtle rounded-full overflow-hidden border border-border">
+                  <div class="w-1/2 h-full bg-primary rounded-full"></div>
+                </div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary tabular-nums">02:45</span>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-sm pt-xs border-t border-border">
+                <div class="p-sm rounded bg-primary-tint border border-primary flex items-center justify-between gap-sm">
+                  <div class="flex items-center gap-sm min-w-0">
+                    <span class="material-symbols-outlined text-[20px] text-primary shrink-0" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">equalizer</span>
+                    <div class="flex flex-col min-w-0">
+                      <span data-design-text-token="title-md" class="font-title text-title-md text-primary truncate">1. 시황 오디오 리포트 (전체 공통)</span>
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-primary">현재 재생 중</span>
+                    </div>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary tabular-nums shrink-0">02:45</span>
+                </div>
+
+                <div class="p-sm rounded bg-surface-subtle border border-border flex items-center justify-between gap-sm">
+                  <div class="flex items-center gap-sm min-w-0">
+                    <span class="material-symbols-outlined text-[20px] text-text-secondary shrink-0" aria-hidden="true">play_circle</span>
+                    <div class="flex flex-col min-w-0">
+                      <span data-design-text-token="title-md" class="font-title text-title-md text-text-primary truncate">2. 내 포트폴리오 맞춤 오디오 (개인화)</span>
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">시황 종료 후 자동 재생 대기</span>
+                    </div>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary tabular-nums shrink-0">01:52</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Two-Column Report Content -->
+          <section class="grid grid-cols-1 lg:grid-cols-12 gap-lg items-stretch">
+            <!-- Market Analysis Report (7 cols) -->
+            <article class="relative lg:col-span-7 bg-surface border border-border rounded-md p-lg flex flex-col justify-between gap-md ring-2 ring-danger">
+              <span aria-hidden="true" class="absolute -left-3 -top-3 inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm shadow-md ring-2 ring-surface z-30 tabular-nums">5</span>
+              <div class="flex flex-col gap-md">
+                <header class="flex items-center justify-between pb-sm border-b border-border">
+                  <div class="flex items-center gap-xs">
+                    <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">public</span>
+                    <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-text-primary">시장 동향 분석 리포트</h2>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">전체 시장 기준</span>
+                </header>
+
+                <div class="flex flex-col gap-xs">
+                  <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-text-primary">1. 국내외 증시 핵심 요약</h3>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-text-secondary text-pretty">
+                    코스피는 외국인 순매수 전환에 힘입어 2,584선으로 마감했습니다. 미국 증시는 고용 지표 발표를 앞두고 관망세가 유입되며 나스닥 중심 소폭 조정을 보였습니다.
+                  </p>
+                </div>
+
+                <div class="flex flex-col gap-xs">
+                  <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-text-primary">2. 주요 금융 뉴스 및 이슈</h3>
+                  <div class="p-sm rounded bg-surface-subtle border border-border flex flex-col gap-2xs">
+                    <span data-design-text-token="title-md" class="font-title text-title-md text-text-primary">AI 서버용 고대역폭메모리(HBM) 수출 증가세 지속</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">산업통상자원부 수출입 동향 기준 반도체 수출 전년 동기 대비 +28.4% 기록</span>
+                  </div>
+                </div>
+              </div>
+
+              <footer class="pt-sm border-t border-border flex items-center justify-between gap-sm">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">생성 시각: 2026.12.06 08:00 KST · 출처: 금융 API</span>
+                <span data-design-text-token="label-md" class="font-title text-label-md text-primary shrink-0">자세히 보기 →</span>
+              </footer>
+            </article>
+
+            <!-- Personalized Portfolio Report (5 cols) -->
+            <article class="relative lg:col-span-5 bg-surface border border-border rounded-md p-lg flex flex-col justify-between gap-md ring-2 ring-danger">
+              <span aria-hidden="true" class="absolute -left-3 -top-3 inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm shadow-md ring-2 ring-surface z-30 tabular-nums">6</span>
+              <div class="flex flex-col gap-md">
+                <header class="flex items-center justify-between pb-sm border-b border-border">
+                  <div class="flex items-center gap-xs">
+                    <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">person_pin</span>
+                    <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-text-primary">내 포트폴리오 맞춤 요약</h2>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm px-sm py-2xs rounded-full bg-primary-tint text-primary">보유 6종목 반영</span>
+                </header>
+
+                <p data-design-text-token="body-md" class="font-body text-body-md text-text-secondary text-pretty">
+                  보유 중인 <strong>삼성전자(34.2%)</strong>와 <strong>SK하이닉스(18.5%)</strong>가 금일 시장 상승을 주도하며 포트폴리오 일간 수익에 +₩592,000 기여했습니다.
+                </p>
+
+                <div class="flex flex-col gap-sm">
+                  <div class="p-sm rounded bg-success-tint border border-border flex flex-col gap-2xs">
+                    <span data-design-text-token="label-sm" class="font-title text-label-sm text-success-text">긍정 요인</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">반도체 업종 외국인 수급 유입으로 단기 모멘텀 강화</span>
+                  </div>
+                  <div class="p-sm rounded bg-warning-tint border border-border flex flex-col gap-2xs">
+                    <span data-design-text-token="label-sm" class="font-title text-label-sm text-text-primary">유의 사항</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">전체 자산의 81.2%가 반도체·AI 섹터에 집중</span>
+                  </div>
+                </div>
+              </div>
+
+              <footer class="pt-sm border-t border-border flex items-center justify-between gap-sm">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">투자 판단 참고용 요약</span>
+                <span data-design-text-token="label-md" class="font-title text-label-md text-primary shrink-0">자세히 보기 →</span>
+              </footer>
+            </article>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- Storyboard Specification Panel -->
+    <section aria-label="스토리보드 번호별 설명" class="bg-surface p-xl flex flex-col gap-md">
+      <div class="flex flex-wrap items-center justify-between gap-sm pb-sm border-b border-border">
+        <div class="flex items-center gap-sm">
+          <span data-design-text-token="label-sm" class="font-title text-label-sm px-sm py-2xs rounded-full bg-primary text-on-primary">STORYBOARD · DR-01</span>
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-text-primary">데일리 &amp; 오디오 리포트 (메인 허브) — 화면 설명</h2>
+        </div>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">관련 기능 명세: FS-DR-001 ~ 002, 011 ~ 012, 020 ~ 021, 024 ~ 033</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-md">
+        <div class="p-md rounded bg-surface-subtle border border-border flex flex-col gap-2xs">
+          <div class="flex items-center justify-between gap-xs">
+            <div class="flex items-center gap-xs">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm tabular-nums shrink-0">1</span>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-text-primary">데일리 리포트 메뉴 진입</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-xs py-2xs rounded bg-primary-tint text-primary">FS-DR-001</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary text-pretty">사이드바에서 데일리 리포트 메뉴를 선택해 진입하며, 현재 활성 페이지 상태로 강조 표시됩니다.</p>
+        </div>
+
+        <div class="p-md rounded bg-surface-subtle border border-border flex flex-col gap-2xs">
+          <div class="flex items-center justify-between gap-xs">
+            <div class="flex items-center gap-xs">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm tabular-nums shrink-0">2</span>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-text-primary">발행일 표시 및 날짜 탐색</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-xs py-2xs rounded bg-primary-tint text-primary">FS-DR-002 · 024 · 025</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary text-pretty">발행 날짜와 요일을 표시합니다. &lt; 버튼으로 이전 날짜로 이동하며, 날짜 영역 클릭 시 달력 팝오버(DR-01-CAL)가 열립니다.</p>
+        </div>
+
+        <div class="p-md rounded bg-surface-subtle border border-border flex flex-col gap-2xs">
+          <div class="flex items-center justify-between gap-xs">
+            <div class="flex items-center gap-xs">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm tabular-nums shrink-0">3</span>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-text-primary">오디오 제어 및 자동 재생 설정</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-xs py-2xs rounded bg-primary-tint text-primary">FS-DR-028 · 031~033</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary text-pretty">재생/일시정지, 10초 전후 이동, 배속(1.0x/1.2x/1.5x) 변경 및 시황 종료 후 개인화 오디오 자동 재생 토글을 제공합니다.</p>
+        </div>
+
+        <div class="p-md rounded bg-surface-subtle border border-border flex flex-col gap-2xs">
+          <div class="flex items-center justify-between gap-xs">
+            <div class="flex items-center gap-xs">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm tabular-nums shrink-0">4</span>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-text-primary">진행 상태 바 및 2트랙 오디오 큐</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-xs py-2xs rounded bg-primary-tint text-primary">FS-DR-026~030</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary text-pretty">현재/전체 재생 시간과 진행 바(드래그·클릭 이동)를 제공하며, 시황 오디오(1/2)와 개인화 오디오(2/2) 트랙을 전환합니다.</p>
+        </div>
+
+        <div class="p-md rounded bg-surface-subtle border border-border flex flex-col gap-2xs">
+          <div class="flex items-center justify-between gap-xs">
+            <div class="flex items-center gap-xs">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm tabular-nums shrink-0">5</span>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-text-primary">시장 동향 분석 요약 카드</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-xs py-2xs rounded bg-primary-tint text-primary">FS-DR-011 · 012</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary text-pretty">증시 핵심 요약, 주요 뉴스, 생성 시각·출처를 표시하며 우측 하단 &#39;자세히 보기&#39; 선택 시 시장 동향 상세(DR-02)로 이동합니다.</p>
+        </div>
+
+        <div class="p-md rounded bg-surface-subtle border border-border flex flex-col gap-2xs">
+          <div class="flex items-center justify-between gap-xs">
+            <div class="flex items-center gap-xs">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm tabular-nums shrink-0">6</span>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-text-primary">내 포트폴리오 맞춤 요약 카드</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-xs py-2xs rounded bg-primary-tint text-primary">FS-DR-020 · 021</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary text-pretty">보유 종목 수, 핵심 기여 요약, 긍정 요인/유의 사항을 제공하며 &#39;자세히 보기&#39; 선택 시 맞춤 요약 상세(DR-03)로 이동합니다.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+</body></html>

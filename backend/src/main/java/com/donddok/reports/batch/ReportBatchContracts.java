@@ -115,7 +115,8 @@ public final class ReportBatchContracts {
     public record StockQuote(
             BigDecimal previousClose,
             BigDecimal latestClose,
-            BigDecimal fxRateToKrw
+            BigDecimal fxRateToKrw,
+            BigDecimal previousFxRateToKrw
     ) {}
 
     public interface MarketDataCollector {

@@ -306,7 +306,7 @@ export function ReportAudioPlayer({
                   2. 내 포트폴리오 맞춤 오디오 (개인화)
                 </span>
                 <span className="text-xs text-ink-muted">
-                  포트폴리오 등록 시 자동 생성됩니다
+                  {hasPortfolio ? "생성된 오디오가 없습니다" : "포트폴리오 등록 시 자동 생성됩니다"}
                 </span>
               </div>
             </div>

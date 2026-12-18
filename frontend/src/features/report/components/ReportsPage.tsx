@@ -1,11 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { fetchDailyReport } from "../api";
-import type { DailyReportBundle } from "../types";
+import {
+  ApiRequestError,
+  fetchDailyReport,
+  fetchReportNotificationSetting,
+  updateReportNotificationSetting,
+} from "../api";
+import type { DailyReportBundle, MarketReportDetail } from "../types";
 import { useReportAudioPlayer } from "../hooks/useReportAudioPlayer";
 import { CompactAudioBar, ReportAudioPlayer } from "./ReportAudioPlayer";
 import { ReportDateSelector } from "./ReportDateSelector";
+import { ReportNotificationButton } from "./ReportNotificationButton";
 import { MarketReportDetailView } from "./MarketReportDetailView";
 import {
   PortfolioEmptyState,
@@ -23,7 +29,53 @@ export default function ReportsPage() {
 
   const [viewMode, setViewMode] = useState<ViewMode>("HUB");
   const [activeTab, setActiveTab] = useState<ReportTab>("MARKET");
-  const [simulateEmptyPortfolio, setSimulateEmptyPortfolio] = useState(false);
+  const [notificationEnabled, setNotificationEnabled] = useState<boolean>(false);
+  const [notificationLoading, setNotificationLoading] = useState<boolean>(true);
+  const [notificationError, setNotificationError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void fetchReportNotificationSetting()
+      .then((res) => {
+        if (active) {
+          setNotificationEnabled(res.enabled);
+          setNotificationLoading(false);
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setNotificationLoading(false);
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleToggleNotification = () => {
+    if (notificationLoading) return;
+    const prev = notificationEnabled;
+    const next = !prev;
+    setNotificationEnabled(next);
+    setNotificationError(null);
+
+    void updateReportNotificationSetting(next)
+      .then((res) => {
+        setNotificationEnabled(res.enabled);
+      })
+      .catch((err: unknown) => {
+        setNotificationEnabled(prev);
+        if (err instanceof ApiRequestError && err.status === 400) {
+          setNotificationError("이메일이 등록되어 있지 않아요");
+        } else {
+          setNotificationError(
+            err instanceof Error
+              ? err.message
+              : "알림 설정을 변경하지 못했습니다."
+          );
+        }
+      });
+  };
 
   useEffect(() => {
     let active = true;
@@ -79,30 +131,72 @@ export default function ReportsPage() {
     );
   }
 
-  const effectiveHasPortfolio = simulateEmptyPortfolio ? false : bundle.hasPortfolio;
-  const effectivePortfolioReport = effectiveHasPortfolio
-    ? bundle.portfolioReport
-    : null;
+  if (!bundle.marketReport) {
+    return (
+      <div className="flex flex-col gap-6">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="flex flex-col gap-1">
+            <h1 className="text-2xl sm:text-3xl font-bold text-ink tracking-tight">
+              데일리 &amp; 오디오 리포트
+            </h1>
+            <p className="text-sm text-ink-secondary">
+              매일 아침 생성되는 AI 시장 동향 요약과 내 포트폴리오 맞춤 분석을 텍스트와 음성으로 확인하세요.
+            </p>
+          </div>
+          <div className="flex flex-col items-end gap-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <ReportNotificationButton
+                enabled={notificationEnabled}
+                loading={notificationLoading}
+                onToggle={handleToggleNotification}
+              />
+              <ReportDateSelector
+                selectedDate={selectedDate ?? bundle.reportDate}
+                dayOfWeekLabel={bundle.dayOfWeekLabel}
+                onSelectDate={setSelectedDate}
+              />
+            </div>
+            {notificationError ? (
+              <span className="text-xs text-danger">{notificationError}</span>
+            ) : null}
+          </div>
+        </div>
+
+        <div className="bg-surface border border-border rounded-xl p-12 flex flex-col items-center justify-center text-center gap-2 shadow-sm">
+          <p className="text-base font-semibold text-ink">
+            아직 리포트가 없어요
+          </p>
+          <p className="text-sm text-ink-secondary">
+            선택한 날짜({(selectedDate ?? bundle.reportDate).replaceAll("-", ".")})에 발행된 리포트가 아직 없습니다.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <ReportsWorkspace
       bundle={bundle}
-      hasPortfolio={effectiveHasPortfolio}
-      portfolioReport={effectivePortfolioReport}
+      marketReport={bundle.marketReport}
+      hasPortfolio={bundle.hasPortfolio}
+      portfolioReport={bundle.hasPortfolio ? bundle.portfolioReport : null}
       selectedDate={selectedDate ?? bundle.reportDate}
       onSelectDate={setSelectedDate}
       viewMode={viewMode}
       setViewMode={setViewMode}
       activeTab={activeTab}
       setActiveTab={setActiveTab}
-      simulateEmptyPortfolio={simulateEmptyPortfolio}
-      setSimulateEmptyPortfolio={setSimulateEmptyPortfolio}
+      notificationEnabled={notificationEnabled}
+      notificationLoading={notificationLoading}
+      notificationError={notificationError}
+      onToggleNotification={handleToggleNotification}
     />
   );
 }
 
 interface ReportsWorkspaceProps {
   bundle: DailyReportBundle;
+  marketReport: MarketReportDetail;
   hasPortfolio: boolean;
   portfolioReport: DailyReportBundle["portfolioReport"];
   selectedDate: string;
@@ -111,12 +205,15 @@ interface ReportsWorkspaceProps {
   setViewMode: (mode: ViewMode) => void;
   activeTab: ReportTab;
   setActiveTab: (tab: ReportTab) => void;
-  simulateEmptyPortfolio: boolean;
-  setSimulateEmptyPortfolio: (val: boolean) => void;
+  notificationEnabled: boolean;
+  notificationLoading: boolean;
+  notificationError: string | null;
+  onToggleNotification: () => void;
 }
 
 function ReportsWorkspace({
   bundle,
+  marketReport,
   hasPortfolio,
   portfolioReport,
   selectedDate,
@@ -125,10 +222,12 @@ function ReportsWorkspace({
   setViewMode,
   activeTab,
   setActiveTab,
-  simulateEmptyPortfolio,
-  setSimulateEmptyPortfolio,
+  notificationEnabled,
+  notificationLoading,
+  notificationError,
+  onToggleNotification,
 }: ReportsWorkspaceProps) {
-  const marketAudio = bundle.marketReport.audio;
+  const marketAudio = marketReport.audio;
   const portfolioAudio = portfolioReport?.audio ?? null;
 
   const player = useReportAudioPlayer({
@@ -179,24 +278,22 @@ function ReportsWorkspace({
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() =>
-                  setSimulateEmptyPortfolio(!simulateEmptyPortfolio)
-                }
-                className="h-9 px-3 rounded-lg bg-surface-subtle hover:bg-primary-tint border border-border text-xs font-medium text-ink-secondary hover:text-primary transition-colors"
-                title="포트폴리오 등록/미등록 상태를 전환해 미리 확인할 수 있습니다."
-              >
-                {simulateEmptyPortfolio
-                  ? "포트폴리오 등록 상태 보기"
-                  : "미등록 상태 미리보기"}
-              </button>
-              <ReportDateSelector
-                selectedDate={selectedDate}
-                dayOfWeekLabel={bundle.dayOfWeekLabel}
-                onSelectDate={onSelectDate}
-              />
+            <div className="flex flex-col items-end gap-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <ReportNotificationButton
+                  enabled={notificationEnabled}
+                  loading={notificationLoading}
+                  onToggle={onToggleNotification}
+                />
+                <ReportDateSelector
+                  selectedDate={selectedDate}
+                  dayOfWeekLabel={bundle.dayOfWeekLabel}
+                  onSelectDate={onSelectDate}
+                />
+              </div>
+              {notificationError ? (
+                <span className="text-xs text-danger">{notificationError}</span>
+              ) : null}
             </div>
           </div>
 
@@ -230,23 +327,23 @@ function ReportsWorkspace({
                     1. 국내외 증시 핵심 요약
                   </h3>
                   <p className="text-sm text-ink-secondary leading-relaxed">
-                    {bundle.marketReport.marketSummary}
+                    {marketReport.marketSummary}
                   </p>
                 </div>
 
-                {bundle.marketReport.news[0] ? (
+                {marketReport.news[0] ? (
                   <div className="flex flex-col gap-1.5">
                     <h3 className="text-sm font-semibold text-ink">
                       2. 주요 금융 뉴스 및 이슈
                     </h3>
                     <div className="p-3.5 rounded-lg bg-surface-subtle border border-border flex flex-col gap-1">
                       <span className="text-sm font-semibold text-ink">
-                        {bundle.marketReport.news[0].title}
+                        {marketReport.news[0].title}
                       </span>
                       <span className="text-xs text-ink-secondary">
-                        {bundle.marketReport.news[0].publisher} ·{" "}
-                        {bundle.marketReport.macroHighlights ??
-                          bundle.marketReport.sourceLabel}
+                        {marketReport.news[0].publisher} ·{" "}
+                        {marketReport.macroHighlights ??
+                          marketReport.sourceLabel}
                       </span>
                     </div>
                   </div>
@@ -255,8 +352,8 @@ function ReportsWorkspace({
 
               <footer className="pt-3 border-t border-border flex items-center justify-between gap-2">
                 <span className="text-xs text-ink-secondary tabular-nums">
-                  생성 시각: {bundle.baseAsOf} · 출처:{" "}
-                  {bundle.marketReport.sourceLabel}
+                  {bundle.baseAsOf ? `생성 시각: ${bundle.baseAsOf} · ` : ""}출처:{" "}
+                  {marketReport.sourceLabel}
                 </span>
                 <button
                   type="button"
@@ -419,7 +516,7 @@ function ReportsWorkspace({
 
           {/* Detail Content */}
           {activeTab === "MARKET" ? (
-            <MarketReportDetailView report={bundle.marketReport} />
+            <MarketReportDetailView report={marketReport} />
           ) : (
             <PortfolioReportDetailView
               report={portfolioReport}

@@ -1,6 +1,7 @@
 package com.donddok.reports.batch;
 
 import com.donddok.reports.batch.ReportBatchContracts.*;
+import com.donddok.reports.notification.ReportNotificationService;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
@@ -42,6 +43,7 @@ public class DailyReportBatchService {
     private final Optional<MarketDataCollector> marketDataCollector;
     private final Optional<ReportAiGenerator> aiGenerator;
     private final Optional<ReportAudioGenerator> audioGenerator;
+    private final Optional<ReportNotificationService> notificationService;
 
     public DailyReportBatchService(
             JdbcTemplate jdbcTemplate,
@@ -50,7 +52,8 @@ public class DailyReportBatchService {
             Optional<NewsCollector> newsCollector,
             Optional<MarketDataCollector> marketDataCollector,
             Optional<ReportAiGenerator> aiGenerator,
-            Optional<ReportAudioGenerator> audioGenerator
+            Optional<ReportAudioGenerator> audioGenerator,
+            Optional<ReportNotificationService> notificationService
     ) {
         this.jdbcTemplate = jdbcTemplate;
         this.transactionTemplate = transactionTemplate;
@@ -59,6 +62,7 @@ public class DailyReportBatchService {
         this.marketDataCollector = marketDataCollector;
         this.aiGenerator = aiGenerator;
         this.audioGenerator = audioGenerator;
+        this.notificationService = notificationService;
     }
 
     public void runDailyBatch(LocalDate reportDate) {
@@ -89,41 +93,51 @@ public class DailyReportBatchService {
 
         // 3. 활성 포트폴리오별 개인 리포트 생성 (공통 리포트·뉴스 재사용으로 AI 비용 절감)
         List<ActivePortfolioRow> portfolios = findActivePortfolios();
-        for (ActivePortfolioRow portfolio : portfolios) {
-            List<PortfolioHoldingSnapshotInput> holdingInputs = buildHoldingSnapshots(portfolio.portfolioId(), reportDate);
-            if (holdingInputs.isEmpty()) {
-                continue;
-            }
-            List<StockNewsRequest> stockNewsRequests = holdingInputs.stream()
-                    .map(h -> new StockNewsRequest(h.stockId(), h.ticker(), h.companyName(), null))
-                    .toList();
-            Map<Long, List<CollectedNewsArticle>> stockNewsByStockId =
-                    newsCollector.get().collectStockNews(reportDate, stockNewsRequests);
-            GeneratedPortfolioReport generatedPortfolio = aiGenerator.get().generatePortfolioReport(
-                    reportDate, generatedMarket, portfolio.baseCurrency(), holdingInputs, stockNewsByStockId
-            );
-            String topStockLabel = computeKeyContributingStock(holdingInputs, generatedPortfolio.keyContributingStocks());
-            String topSectorLabel = computeKeyContributingSector(holdingInputs, generatedPortfolio.keyContributingSectors());
-            GeneratedPortfolioReport enrichedPortfolio = new GeneratedPortfolioReport(
-                    generatedPortfolio.title(),
-                    topStockLabel,
-                    topSectorLabel,
-                    generatedPortfolio.positiveFactors(),
-                    generatedPortfolio.cautions(),
-                    generatedPortfolio.checklist(),
-                    generatedPortfolio.personalizedSummary(),
-                    generatedPortfolio.impactAnalysis(),
-                    generatedPortfolio.contributionSummaries()
-            );
-            AudioSynthesisResult portfolioAudio = audioGenerator
-                    .map(gen -> gen.synthesizePortfolioBriefing(reportDate, portfolio.portfolioId(), enrichedPortfolio))
-                    .orElse(null);
-            LocalDateTime generatedAt = LocalDateTime.now(KST);
+Map<Long, StockQuote> quoteCache = new HashMap<>();   // 이 줄 추가
+        Set<Long> notifiedUserIds = new HashSet<>();
+for (ActivePortfolioRow portfolio : portfolios) {
+            try {
+                List<PortfolioHoldingSnapshotInput> holdingInputs =
+                        buildHoldingSnapshots(portfolio.portfolioId(), reportDate, quoteCache);   // 인자 추가
+                if (holdingInputs.isEmpty()) {
+                    continue;
+                }
+                List<StockNewsRequest> stockNewsRequests = holdingInputs.stream()
+                        .map(h -> new StockNewsRequest(h.stockId(), h.ticker(), h.companyName(), null))
+                        .toList();
+                Map<Long, List<CollectedNewsArticle>> stockNewsByStockId =
+                        newsCollector.get().collectStockNews(reportDate, stockNewsRequests);
+                GeneratedPortfolioReport generatedPortfolio = aiGenerator.get().generatePortfolioReport(
+                        reportDate, generatedMarket, portfolio.baseCurrency(), holdingInputs, stockNewsByStockId
+                );
+                String topStockLabel = computeKeyContributingStock(holdingInputs, generatedPortfolio.keyContributingStocks());
+                String topSectorLabel = computeKeyContributingSector(holdingInputs, generatedPortfolio.keyContributingSectors());
+                GeneratedPortfolioReport enrichedPortfolio = new GeneratedPortfolioReport(
+                        generatedPortfolio.title(),
+                        topStockLabel,
+                        topSectorLabel,
+                        generatedPortfolio.positiveFactors(),
+                        generatedPortfolio.cautions(),
+                        generatedPortfolio.checklist(),
+                        generatedPortfolio.personalizedSummary(),
+                        generatedPortfolio.impactAnalysis(),
+                        generatedPortfolio.contributionSummaries()
+                );
+                AudioSynthesisResult portfolioAudio = audioGenerator
+                        .map(gen -> gen.synthesizePortfolioBriefing(reportDate, portfolio.portfolioId(), enrichedPortfolio))
+                        .orElse(null);
+                LocalDateTime generatedAt = LocalDateTime.now(KST);
 
-            // [트랜잭션 2] 개인 리포트 + 보유 사본 + 기여도 원자적 저장
-            transactionTemplate.executeWithoutResult(status ->
-                    savePortfolioReportTransaction(marketReportId, portfolio, generatedAt, holdingInputs, enrichedPortfolio, portfolioAudio)
-            );
+                // [트랜잭션 2] 개인 리포트 + 보유 사본 + 기여도 원자적 저장
+                transactionTemplate.executeWithoutResult(status ->
+                        savePortfolioReportTransaction(marketReportId, portfolio, generatedAt, holdingInputs, enrichedPortfolio, portfolioAudio, stockNewsByStockId)
+                );
+                if (notifiedUserIds.add(portfolio.userId())) {
+                    notificationService.ifPresent(svc -> svc.sendDailyReportNotificationAsync(portfolio.userId(), reportDate));
+                }
+            } catch (Exception ex) {
+                log.error("포트폴리오 리포트 생성 실패: date={}, portfolioId={}", reportDate, portfolio.portfolioId(), ex);
+            }
         }
 
         log.info("데일리 리포트 배치 완료: date={}, marketReportId={}, portfolios={}",
@@ -256,7 +270,8 @@ public class DailyReportBatchService {
             LocalDateTime generatedAt,
             List<PortfolioHoldingSnapshotInput> holdingInputs,
             GeneratedPortfolioReport generated,
-            AudioSynthesisResult audio
+            AudioSynthesisResult audio,
+            Map<Long, List<CollectedNewsArticle>> stockNewsByStockId
     ) {
         String actionItems = String.join("\n", generated.checklist());
         String checklistJson = toJson(generated.checklist());
@@ -294,7 +309,7 @@ public class DailyReportBatchService {
             ps.setLong(1, marketReportId);
             ps.setLong(2, portfolio.portfolioId());
             ps.setString(3, portfolioTitle);
-            ps.setString(4, portfolio.baseCurrency());
+            ps.setString(4, "KRW");   // 평가액을 원화로 계산하므로 고정
             ps.setString(5, generated.keyContributingStocks());
             ps.setString(6, generated.keyContributingSectors());
             ps.setString(7, generated.positiveFactors());
@@ -350,107 +365,122 @@ public class DailyReportBatchService {
                     (portfolio_report_id, stock_id, company_name, weight_percent, change_amount, change_percent, summary)
                 VALUES (?, ?, ?, ?, ?, ?, ?)
                 """;
+        final String noNewsSummary = "확인된 특별한 소식이 없습니다.";
         for (PortfolioHoldingSnapshotInput h : holdingInputs) {
-            String summary = truncate(summaryByStock.getOrDefault(
-                    h.stockId(),
-                    String.format("보유 비중 %.1f%% 기준 당일 시장 흐름을 반영한 종목 요약입니다.", h.weightPercent())
-            ), 500);
+            List<CollectedNewsArticle> newsForStock = stockNewsByStockId != null
+                    ? stockNewsByStockId.getOrDefault(h.stockId(), List.of())
+                    : List.of();
+            String rawSummary = newsForStock.isEmpty()
+                    ? noNewsSummary
+                    : summaryByStock.getOrDefault(h.stockId(), noNewsSummary);
+            String summary = truncate(rawSummary, 500);
             jdbcTemplate.update(insertContributionSql, portfolioReportId, h.stockId(), h.companyName(),
                     h.weightPercent(), h.changeAmount(), h.changePercent(), summary);
         }
     }
 
     private List<ActivePortfolioRow> findActivePortfolios() {
-        String sql = "SELECT portfolio_id, base_currency FROM portfolios WHERE is_deleted = 0";
+        String sql = """
+        SELECT p.portfolio_id, p.user_id, p.base_currency
+        FROM portfolios p
+        JOIN users u ON u.user_id = p.user_id
+        WHERE p.is_deleted = 0 AND u.is_deleted = 0
+        """; // 탈퇴 사용자 제외
         return jdbcTemplate.query(sql, (rs, rowNum) ->
-                new ActivePortfolioRow(rs.getLong("portfolio_id"), rs.getString("base_currency")));
+                new ActivePortfolioRow(rs.getLong("portfolio_id"), rs.getLong("user_id"), rs.getString("base_currency")));
     }
 
-    private List<PortfolioHoldingSnapshotInput> buildHoldingSnapshots(Long portfolioId, LocalDate reportDate) {
-        String sql = """
-                SELECT ph.stock_id, s.ticker, s.name, COALESCE(NULLIF(s.sector, ''), '기타') AS sector,
-                       s.market, s.currency, ph.quantity, ph.avg_buy_price
-                FROM portfolio_holdings ph
-                JOIN stocks s ON s.stock_id = ph.stock_id
-                WHERE ph.portfolio_id = ? AND ph.is_deleted = 0
-                """;
-        record RawHolding(
-                Long stockId, String ticker, String name, String sector,
-                String market, String currency, BigDecimal qty, BigDecimal avgPrice
-        ) {}
-        List<RawHolding> rows = jdbcTemplate.query(sql, (rs, rowNum) -> new RawHolding(
-                rs.getLong("stock_id"),
-                rs.getString("ticker"),
-                rs.getString("name"),
-                rs.getString("sector"),
-                rs.getString("market"),
-                rs.getString("currency"),
-                rs.getBigDecimal("quantity"),
-                rs.getBigDecimal("avg_buy_price")
-        ), portfolioId);
+    private List<PortfolioHoldingSnapshotInput> buildHoldingSnapshots(
+        Long portfolioId, LocalDate reportDate, Map<Long, StockQuote> quoteCache) {
+    String sql = """
+            SELECT ph.stock_id, s.ticker, s.name, COALESCE(NULLIF(s.sector, ''), '기타') AS sector,
+                   s.market, s.currency, ph.quantity, ph.avg_buy_price
+            FROM portfolio_holdings ph
+            JOIN stocks s ON s.stock_id = ph.stock_id
+            WHERE ph.portfolio_id = ? AND ph.is_deleted = 0 AND ph.quantity > 0
+            """;
+    record RawHolding(
+            Long stockId, String ticker, String name, String sector,
+            String market, String currency, BigDecimal qty, BigDecimal avgPrice
+    ) {}
+    List<RawHolding> rows = jdbcTemplate.query(sql, (rs, rowNum) -> new RawHolding(
+            rs.getLong("stock_id"),
+            rs.getString("ticker"),
+            rs.getString("name"),
+            rs.getString("sector"),
+            rs.getString("market"),
+            rs.getString("currency"),
+            rs.getBigDecimal("quantity"),
+            rs.getBigDecimal("avg_buy_price")
+    ), portfolioId);
 
-        if (rows.isEmpty()) {
-            return List.of();
-        }
+    if (rows.isEmpty()) {
+        return List.of();
+    }
 
-        List<StockQuoteRequest> quoteRequests = rows.stream()
+    // 다른 포트폴리오에서 이미 조회한 종목은 재사용 (실패한 종목도 null로 기억해 재시도하지 않음)
+    List<RawHolding> missingRows = rows.stream()
+            .filter(r -> !quoteCache.containsKey(r.stockId()))
+            .toList();
+    if (!missingRows.isEmpty()) {
+        List<StockQuoteRequest> quoteRequests = missingRows.stream()
                 .map(r -> new StockQuoteRequest(r.stockId(), r.ticker(), r.market(), r.currency()))
                 .toList();
-        Map<Long, StockQuote> quotes = marketDataCollector.get().collectStockQuotes(reportDate, quoteRequests);
-
-        record PricedHolding(
-                RawHolding raw,
-                BigDecimal referencePriceKrw,
-                BigDecimal marketValue,
-                BigDecimal changeAmount,
-                BigDecimal changePercent
-        ) {}
-
-        List<PricedHolding> priced = new ArrayList<>();
-        BigDecimal totalValue = BigDecimal.ZERO;
-        for (RawHolding r : rows) {
-            StockQuote quote = quotes.get(r.stockId());
-            BigDecimal refPriceKrw;
-            BigDecimal marketValue;
-            BigDecimal changeAmount;
-            BigDecimal changePercent;
-            if (quote != null && quote.latestClose() != null && quote.fxRateToKrw() != null) {
-                BigDecimal fx = quote.fxRateToKrw();
-                refPriceKrw = quote.latestClose().multiply(fx).setScale(4, RoundingMode.HALF_UP);
-                marketValue = r.qty().multiply(refPriceKrw).setScale(4, RoundingMode.HALF_UP);
-                if (quote.previousClose() != null && quote.previousClose().compareTo(BigDecimal.ZERO) > 0) {
-                    BigDecimal prevPriceKrw = quote.previousClose().multiply(fx).setScale(4, RoundingMode.HALF_UP);
-                    changeAmount = r.qty().multiply(refPriceKrw.subtract(prevPriceKrw)).setScale(4, RoundingMode.HALF_UP);
-                    changePercent = quote.latestClose().subtract(quote.previousClose())
-                            .multiply(BigDecimal.valueOf(100))
-                            .divide(quote.previousClose(), 4, RoundingMode.HALF_UP);
-                } else {
-                    changeAmount = BigDecimal.ZERO;
-                    changePercent = BigDecimal.ZERO;
-                }
-            } else {
-                refPriceKrw = r.avgPrice();
-                marketValue = r.qty().multiply(r.avgPrice()).setScale(4, RoundingMode.HALF_UP);
-                changeAmount = BigDecimal.ZERO;
-                changePercent = BigDecimal.ZERO;
-            }
-            totalValue = totalValue.add(marketValue);
-            priced.add(new PricedHolding(r, refPriceKrw, marketValue, changeAmount, changePercent));
+        Map<Long, StockQuote> fetched = marketDataCollector.get().collectStockQuotes(reportDate, quoteRequests);
+        for (RawHolding r : missingRows) {
+            quoteCache.put(r.stockId(), fetched.get(r.stockId()));
         }
-
-        final BigDecimal totalValFinal = totalValue;
-        return priced.stream().map(p -> {
-            BigDecimal weight = totalValFinal.compareTo(BigDecimal.ZERO) > 0
-                    ? p.marketValue().multiply(BigDecimal.valueOf(100)).divide(totalValFinal, 4, RoundingMode.HALF_UP)
-                    : BigDecimal.ZERO;
-            RawHolding r = p.raw();
-            return new PortfolioHoldingSnapshotInput(
-                    r.stockId(), r.ticker(), r.name(), r.sector(),
-                    r.qty(), r.avgPrice(), p.referencePriceKrw(), p.marketValue(), weight,
-                    p.changeAmount(), p.changePercent()
-            );
-        }).toList();
     }
+
+    record PricedHolding(
+            RawHolding raw,
+            BigDecimal referencePriceKrw,
+            BigDecimal marketValue,
+            BigDecimal changeAmount,
+            BigDecimal changePercent
+    ) {}
+
+    List<PricedHolding> priced = new ArrayList<>();
+    BigDecimal totalValue = BigDecimal.ZERO;
+    for (RawHolding r : rows) {
+        StockQuote quote = quoteCache.get(r.stockId());
+        if (quote == null || quote.latestClose() == null || quote.fxRateToKrw() == null) {
+            // 시세가 없으면 매수 단가로 대체하지 않고 리포트에서 제외
+            log.warn("시세 없음으로 리포트에서 제외: portfolioId={}, ticker={}", portfolioId, r.ticker());
+            continue;
+        }
+        BigDecimal fx = quote.fxRateToKrw();
+        BigDecimal prevFx = (quote.previousFxRateToKrw() != null && quote.previousFxRateToKrw().compareTo(BigDecimal.ZERO) > 0)
+                ? quote.previousFxRateToKrw()
+                : fx;
+        BigDecimal refPriceKrw = quote.latestClose().multiply(fx).setScale(4, RoundingMode.HALF_UP);
+        BigDecimal marketValue = r.qty().multiply(refPriceKrw).setScale(4, RoundingMode.HALF_UP);
+        BigDecimal changeAmount = BigDecimal.ZERO;
+        BigDecimal changePercent = BigDecimal.ZERO;
+        if (quote.previousClose() != null && quote.previousClose().compareTo(BigDecimal.ZERO) > 0) {
+            BigDecimal prevPriceKrw = quote.previousClose().multiply(prevFx).setScale(4, RoundingMode.HALF_UP);
+            changeAmount = r.qty().multiply(refPriceKrw.subtract(prevPriceKrw)).setScale(4, RoundingMode.HALF_UP);
+            changePercent = quote.latestClose().subtract(quote.previousClose())
+                    .multiply(BigDecimal.valueOf(100))
+                    .divide(quote.previousClose(), 4, RoundingMode.HALF_UP);
+        }
+        totalValue = totalValue.add(marketValue);
+        priced.add(new PricedHolding(r, refPriceKrw, marketValue, changeAmount, changePercent));
+    }
+
+    final BigDecimal totalValFinal = totalValue;
+    return priced.stream().map(p -> {
+        BigDecimal weight = totalValFinal.compareTo(BigDecimal.ZERO) > 0
+                ? p.marketValue().multiply(BigDecimal.valueOf(100)).divide(totalValFinal, 4, RoundingMode.HALF_UP)
+                : BigDecimal.ZERO;
+        RawHolding r = p.raw();
+        return new PortfolioHoldingSnapshotInput(
+                r.stockId(), r.ticker(), r.name(), r.sector(),
+                r.qty(), r.avgPrice(), p.referencePriceKrw(), p.marketValue(), weight,
+                p.changeAmount(), p.changePercent()
+        );
+    }).toList();
+}
 
     private String computeKeyContributingStock(List<PortfolioHoldingSnapshotInput> holdings, String fallbackText) {
         return holdings.stream()
@@ -502,5 +532,5 @@ public class DailyReportBatchService {
         }
     }
 
-    private record ActivePortfolioRow(Long portfolioId, String baseCurrency) {}
+    private record ActivePortfolioRow(Long portfolioId, Long userId, String baseCurrency) {}
 }

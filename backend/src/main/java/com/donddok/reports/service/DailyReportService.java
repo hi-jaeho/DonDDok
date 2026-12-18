@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
@@ -32,6 +33,7 @@ import java.util.Optional;
 public class DailyReportService {
 
     private static final ZoneId KST = ZoneId.of("Asia/Seoul");
+    private static final DateTimeFormatter ISO_KST = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss'+09:00'");
     private static final Map<String, String> SENTIMENT_LABELS = Map.of(
             "BULLISH", "강세",
             "MILDLY_BULLISH", "완만한 강세",
@@ -44,7 +46,6 @@ public class DailyReportService {
     private final DailyPortfolioReportRepository portfolioReportRepository;
     private final DailyPortfolioReportHoldingRepository holdingRepository;
     private final ReportJdbcLookup jdbcLookup;
-    private final DailyReportFallbackProvider fallback;
     private final ObjectMapper objectMapper;
 
     public DailyReportService(
@@ -52,14 +53,12 @@ public class DailyReportService {
             DailyPortfolioReportRepository portfolioReportRepository,
             DailyPortfolioReportHoldingRepository holdingRepository,
             ReportJdbcLookup jdbcLookup,
-            DailyReportFallbackProvider fallback,
             ObjectMapper objectMapper
     ) {
         this.marketReportRepository = marketReportRepository;
         this.portfolioReportRepository = portfolioReportRepository;
         this.holdingRepository = holdingRepository;
         this.jdbcLookup = jdbcLookup;
-        this.fallback = fallback;
         this.objectMapper = objectMapper;
     }
 
@@ -70,48 +69,32 @@ public class DailyReportService {
 
         MarketReportDetail marketReport = dbMarketOpt
                 .map(this::toMarketDetailFromEntity)
-                .orElseGet(() -> fallback.defaultMarketReport(targetDate));
+                .orElse(null);
 
         Optional<ReportJdbcLookup.ActivePortfolioInfo> activePortfolio =
                 userId != null ? jdbcLookup.findActivePortfolioByUserId(userId) : Optional.empty();
 
-        // If DB has no users/portfolios yet, provide default portfolio view for demo/dev continuity
-        boolean hasPortfolioInDb = activePortfolio.isPresent();
-        boolean hasAnyMarketInDb = dbMarketOpt.isPresent();
-
-        PortfolioReportDetail portfolioReport;
-        boolean hasPortfolio;
-        if (hasPortfolioInDb) {
-            hasPortfolio = true;
+        boolean hasPortfolio = activePortfolio.isPresent();
+        PortfolioReportDetail portfolioReport = null;
+        if (hasPortfolio && dbMarketOpt.isPresent()) {
             var pInfo = activePortfolio.get();
-            if (dbMarketOpt.isPresent()) {
-                var dbPortOpt = portfolioReportRepository.findByMarketReportIdAndPortfolioId(
-                        dbMarketOpt.get().getMarketReportId(),
-                        pInfo.portfolioId()
-                );
-                portfolioReport = dbPortOpt
-                        .map(entity -> toPortfolioDetailFromEntity(entity, targetDate, pInfo))
-                        .orElseGet(() -> fallback.defaultPortfolioReport(targetDate, pInfo.portfolioId(), pInfo.userName()));
-            } else {
-                portfolioReport = fallback.defaultPortfolioReport(targetDate, pInfo.portfolioId(), pInfo.userName());
-            }
-        } else if (!hasAnyMarketInDb) {
-            // Empty DB fallback mode: return complete demo bundle
-            hasPortfolio = true;
-            portfolioReport = fallback.defaultPortfolioReport(targetDate, 12L, "김투자");
-        } else {
-            // DB has market report, and this user genuinely has no active portfolio
-            hasPortfolio = false;
-            portfolioReport = null;
+            portfolioReport = portfolioReportRepository.findByMarketReportIdAndPortfolioId(
+                            dbMarketOpt.get().getMarketReportId(),
+                            pInfo.portfolioId()
+                    )
+                    .map(entity -> toPortfolioDetailFromEntity(entity, targetDate, pInfo))
+                    .orElse(null);
         }
 
-        String publishedAt = marketReport.publishedAt();
-        String baseAsOf = targetDate.toString().replace("-", ".") + " " + publishedAt.substring(11, 16) + " KST";
+        String publishedAt = marketReport != null ? marketReport.publishedAt() : null;
+        String baseAsOf = (publishedAt != null && publishedAt.length() >= 16)
+                ? targetDate.toString().replace("-", ".") + " " + publishedAt.substring(11, 16) + " KST"
+                : null;
 
         return new DailyReportBundle(
                 targetDate.toString(),
-                fallback.dayOfWeekLabel(targetDate),
-                fallback.isWeekday(targetDate),
+                dayOfWeekLabel(targetDate),
+                isWeekday(targetDate),
                 publishedAt,
                 baseAsOf,
                 hasPortfolio,
@@ -129,18 +112,11 @@ public class DailyReportService {
                 marketReportRepository.findByReportDateBetweenAndPublishedAtLessThanEqualOrderByReportDateAsc(
                         start, end, nowKst());
 
-        List<String> availableDates;
-        String latestDate;
-        if (!rows.isEmpty()) {
-            availableDates = rows.stream().map(r -> r.getReportDate().toString()).toList();
-            latestDate = marketReportRepository
-                    .findTopByPublishedAtLessThanEqualOrderByReportDateDesc(nowKst())
-                    .map(r -> r.getReportDate().toString())
-                    .orElse(availableDates.get(availableDates.size() - 1));
-        } else {
-            availableDates = fallback.defaultAvailableDates(ym.toString());
-            latestDate = DailyReportFallbackProvider.DEFAULT_LATEST_DATE.toString();
-        }
+        List<String> availableDates = rows.stream().map(r -> r.getReportDate().toString()).toList();
+        String latestDate = marketReportRepository
+                .findTopByPublishedAtLessThanEqualOrderByReportDateDesc(nowKst())
+                .map(r -> r.getReportDate().toString())
+                .orElse(null);
 
         return new DailyReportCalendarResponse(ym.toString(), availableDates, latestDate);
     }
@@ -149,7 +125,7 @@ public class DailyReportService {
         LocalDate date = parseLocalDate(reportDateStr);
         return marketReportRepository.findByReportDateAndPublishedAtLessThanEqual(date, nowKst())
                 .map(this::toMarketDetailFromEntity)
-                .orElseGet(() -> fallback.defaultMarketReport(date));
+                .orElse(null);
     }
 
     public PortfolioReportDetail getPortfolioReportDetail(String reportDateStr, Long userId) {
@@ -159,21 +135,14 @@ public class DailyReportService {
         Optional<ReportJdbcLookup.ActivePortfolioInfo> activePortfolio =
                 userId != null ? jdbcLookup.findActivePortfolioByUserId(userId) : Optional.empty();
 
-        if (activePortfolio.isPresent()) {
+        if (activePortfolio.isPresent() && dbMarketOpt.isPresent()) {
             var pInfo = activePortfolio.get();
-            if (dbMarketOpt.isPresent()) {
-                return portfolioReportRepository.findByMarketReportIdAndPortfolioId(
-                                dbMarketOpt.get().getMarketReportId(),
-                                pInfo.portfolioId()
-                        )
-                        .map(entity -> toPortfolioDetailFromEntity(entity, date, pInfo))
-                        .orElseGet(() -> fallback.defaultPortfolioReport(date, pInfo.portfolioId(), pInfo.userName()));
-            }
-            return fallback.defaultPortfolioReport(date, pInfo.portfolioId(), pInfo.userName());
-        }
-
-        if (dbMarketOpt.isEmpty()) {
-            return fallback.defaultPortfolioReport(date, 12L, "김투자");
+            return portfolioReportRepository.findByMarketReportIdAndPortfolioId(
+                            dbMarketOpt.get().getMarketReportId(),
+                            pInfo.portfolioId()
+                    )
+                    .map(entity -> toPortfolioDetailFromEntity(entity, date, pInfo))
+                    .orElse(null);
         }
         return null;
     }
@@ -181,28 +150,16 @@ public class DailyReportService {
     private MarketReportDetail toMarketDetailFromEntity(DailyMarketReportEntity entity) {
         LocalDate date = entity.getReportDate();
         List<String> summaryLines = splitLines(entity.getMarketSummary());
-        if (summaryLines.isEmpty()) {
-            summaryLines = fallback.defaultSummaryLines();
-        }
 
-        String sentiment = entity.getMarketSentiment() != null ? entity.getMarketSentiment() : "MILDLY_BULLISH";
-        String sentimentLabel = SENTIMENT_LABELS.getOrDefault(sentiment, "완만한 강세");
+        String sentiment = entity.getMarketSentiment();
+        String sentimentLabel = sentiment != null ? SENTIMENT_LABELS.get(sentiment) : null;
         String trendReport = (entity.getMarketTrendReport() != null && !entity.getMarketTrendReport().isBlank())
                 ? entity.getMarketTrendReport()
                 : entity.getMarketSummary();
 
         List<MarketIndexItem> indices = jdbcLookup.findMarketIndices(entity.getMarketReportId());
-        if (indices.isEmpty()) {
-            indices = fallback.defaultIndices(date);
-        }
         List<SectorTrendItem> sectors = jdbcLookup.findMarketSectors(entity.getMarketReportId());
-        if (sectors.isEmpty()) {
-            sectors = fallback.defaultSectors();
-        }
         List<ReportNewsItem> news = jdbcLookup.findMarketNews(entity.getMarketReportId());
-        if (news.isEmpty()) {
-            news = fallback.defaultNews(date);
-        }
 
         String audioTitle = entity.getAudioTitle() != null
                 ? entity.getAudioTitle()
@@ -214,7 +171,7 @@ public class DailyReportService {
         return new MarketReportDetail(
                 entity.getMarketReportId(),
                 date.toString(),
-                fallback.formatIsoKst(entity.getPublishedAt()),
+                formatIsoKst(entity.getPublishedAt()),
                 entity.getTitle(),
                 sentiment,
                 sentimentLabel,
@@ -290,7 +247,7 @@ public class DailyReportService {
 
         List<PortfolioContributionItem> contributions = !dbContributions.isEmpty()
                 ? dbContributions
-                : (computedContributions.isEmpty() ? fallback.defaultContributions() : computedContributions);
+                : computedContributions;
 
         double dailyReturnAmount;
         double dailyReturnPercent;
@@ -315,7 +272,7 @@ public class DailyReportService {
 
         String topStock = (entity.getKeyContributingStocks() != null && !entity.getKeyContributingStocks().isBlank())
                 ? entity.getKeyContributingStocks()
-                : contributions.get(0).companyName();
+                : (contributions.isEmpty() ? null : contributions.get(0).companyName());
 
         String topSector = (entity.getKeyContributingSectors() != null && !entity.getKeyContributingSectors().isBlank())
                 ? entity.getKeyContributingSectors()
@@ -346,10 +303,17 @@ public class DailyReportService {
         String portfolioAudioTitle = (entity.getAudioTitle() != null && !entity.getAudioTitle().isBlank())
                 ? entity.getAudioTitle()
                 : pInfo.userName() + "님 포트폴리오 맞춤 브리핑";
-        String portfolioAudioUrl = (entity.getAudioUrl() != null && !entity.getAudioUrl().isBlank())
-                ? entity.getAudioUrl()
-                : "/audio/portfolio-briefing.wav";
-        int portfolioAudioDuration = entity.getAudioDurationSec() != null ? entity.getAudioDurationSec() : 24;
+        ReportAudioTrack portfolioAudio = null;
+        if (entity.getAudioUrl() != null && !entity.getAudioUrl().isBlank()
+                && entity.getAudioDurationSec() != null) {
+            portfolioAudio = new ReportAudioTrack(
+                    "PORTFOLIO",
+                    portfolioAudioTitle,
+                    "2. 내 포트폴리오 맞춤 오디오 (개인화)",
+                    entity.getAudioUrl(),
+                    entity.getAudioDurationSec()
+            );
+        }
 
         return new PortfolioReportDetail(
                 entity.getPortfolioReportId(),
@@ -370,15 +334,9 @@ public class DailyReportService {
                 positiveFactors,
                 cautions,
                 checklist,
-                fallback.formatIsoKst(entity.getGeneratedAt()),
+                formatIsoKst(entity.getGeneratedAt()),
                 contributions,
-                new ReportAudioTrack(
-                        "PORTFOLIO",
-                        portfolioAudioTitle,
-                        "2. 내 포트폴리오 맞춤 오디오 (개인화)",
-                        portfolioAudioUrl,
-                        portfolioAudioDuration
-                )
+                portfolioAudio
         );
     }
 
@@ -388,11 +346,32 @@ public class DailyReportService {
         }
         return marketReportRepository.findTopByPublishedAtLessThanEqualOrderByReportDateDesc(nowKst())
                 .map(DailyMarketReportEntity::getReportDate)
-                .orElse(DailyReportFallbackProvider.DEFAULT_LATEST_DATE);
+                .orElse(LocalDate.now(KST));
     }
 
     private LocalDateTime nowKst() {
         return LocalDateTime.now(KST);
+    }
+
+    private String dayOfWeekLabel(LocalDate date) {
+        return switch (date.getDayOfWeek()) {
+            case MONDAY -> "월";
+            case TUESDAY -> "화";
+            case WEDNESDAY -> "수";
+            case THURSDAY -> "목";
+            case FRIDAY -> "금";
+            case SATURDAY -> "토";
+            case SUNDAY -> "일";
+        };
+    }
+
+    private boolean isWeekday(LocalDate date) {
+        DayOfWeek dow = date.getDayOfWeek();
+        return dow != DayOfWeek.SATURDAY && dow != DayOfWeek.SUNDAY;
+    }
+
+    private String formatIsoKst(LocalDateTime dt) {
+        return dt != null ? dt.format(ISO_KST) : null;
     }
 
     private List<String> splitLines(String text) {
@@ -416,8 +395,7 @@ public class DailyReportService {
                 // Fall back to actionItems line splitting below
             }
         }
-        List<String> lines = splitLines(actionItemsFallback);
-        return lines.isEmpty() ? fallback.defaultChecklist() : lines;
+        return splitLines(actionItemsFallback);
     }
 
     private LocalDate parseLocalDate(String value) {
@@ -430,7 +408,7 @@ public class DailyReportService {
 
     private YearMonth parseYearMonth(String value) {
         if (value == null || value.isBlank()) {
-            return YearMonth.from(DailyReportFallbackProvider.DEFAULT_LATEST_DATE);
+            return YearMonth.now(KST);
         }
         try {
             return YearMonth.parse(value, DateTimeFormatter.ofPattern("yyyy-MM"));

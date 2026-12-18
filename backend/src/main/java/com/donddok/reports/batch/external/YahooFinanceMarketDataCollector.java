@@ -97,16 +97,16 @@ public class YahooFinanceMarketDataCollector implements MarketDataCollector {
         if (stocks == null || stocks.isEmpty()) {
             return Map.of();
         }
-        Map<String, BigDecimal> fxRates = new HashMap<>();
-        fxRates.put("KRW", BigDecimal.ONE);
+        Map<String, QuotePair> fxRates = new HashMap<>();
+        fxRates.put("KRW", new QuotePair(BigDecimal.ONE, BigDecimal.ONE));
 
         Map<Long, StockQuote> result = new HashMap<>();
         for (StockQuoteRequest stock : stocks) {
             String currency = stock.currency() != null
                     ? stock.currency().trim().toUpperCase(Locale.ROOT)
                     : "KRW";
-            BigDecimal fxRate = fxRates.computeIfAbsent(currency, this::fetchFxRateToKrw);
-            if (fxRate == null) {
+            QuotePair fxPair = fxRates.computeIfAbsent(currency, this::fetchFxRatePairToKrw);
+            if (fxPair == null) {
                 continue;
             }
             String yahooSymbol = toYahooSymbol(stock.ticker(), stock.market(), currency);
@@ -118,13 +118,16 @@ public class YahooFinanceMarketDataCollector implements MarketDataCollector {
                 pair = fetchLastTwoCloses(stock.ticker().trim() + ".KQ");
             }
             if (pair != null) {
-                result.put(stock.stockId(), new StockQuote(pair.previous(), pair.latest(), fxRate));
+                BigDecimal prevFx = (fxPair.previous() != null && fxPair.previous().compareTo(BigDecimal.ZERO) > 0)
+                        ? fxPair.previous()
+                        : null;
+                result.put(stock.stockId(), new StockQuote(pair.previous(), pair.latest(), fxPair.latest(), prevFx));
             }
         }
         return result;
     }
 
-    private BigDecimal fetchFxRateToKrw(String currency) {
+    private QuotePair fetchFxRatePairToKrw(String currency) {
         String fxSymbol = switch (currency) {
             case "USD" -> "USDKRW=X";
             case "JPY" -> "JPYKRW=X";
@@ -135,7 +138,7 @@ public class YahooFinanceMarketDataCollector implements MarketDataCollector {
         };
         QuotePair pair = fetchLastTwoCloses(fxSymbol);
         if (pair != null && pair.latest().compareTo(BigDecimal.ZERO) > 0) {
-            return pair.latest();
+            return pair;
         }
         log.warn("환율 조회 실패(currency={}, symbol={})", currency, fxSymbol);
         return null;

@@ -43,8 +43,8 @@ export interface MarketReportDetail {
   reportDate: string;
   publishedAt: string;
   title: string;
-  marketSentiment: MarketSentiment;
-  sentimentLabel: string;
+  marketSentiment: MarketSentiment | null;
+  sentimentLabel: string | null;
   summaryLines: string[];
   marketSummary: string;
   marketTrendReport: string;
@@ -94,21 +94,25 @@ export interface DailyReportBundle {
   reportDate: string;
   dayOfWeekLabel: string;
   isWeekdayReport: boolean;
-  publishedAt: string;
-  baseAsOf: string;
+  publishedAt: string | null;
+  baseAsOf: string | null;
   hasPortfolio: boolean;
-  marketReport: MarketReportDetail;
+  marketReport: MarketReportDetail | null;
   portfolioReport: PortfolioReportDetail | null;
 }
 
 export interface DailyReportCalendarResponse {
   month: string; // YYYY-MM
   availableDates: string[];
-  latestDate: string;
+  latestDate: string | null;
 }
 
 export interface ApiResponse<T> {
   success: boolean;
   data: T;
   timestamp?: string;
+}
+
+export interface ReportNotificationSetting {
+  enabled: boolean;
 }

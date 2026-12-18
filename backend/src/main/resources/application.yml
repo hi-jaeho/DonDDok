@@ -1,4 +1,6 @@
 spring:
+  config:
+    import: "optional:file:./.env.local[.properties]"
   application:
     name: donddok
   datasource:
@@ -13,6 +15,17 @@ spring:
     properties:
       hibernate:
         dialect: org.hibernate.dialect.MySQL8Dialect
+  mail:
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
 
 server:
   address: ${SERVER_ADDRESS:127.0.0.1}
@@ -20,6 +33,9 @@ server:
 
 donddok:
   report:
+    base-url: ${REPORT_BASE_URL:http://localhost:3000}
+    mail:
+      from: ${MAIL_FROM:}
     batch:
       enabled: ${REPORT_BATCH_ENABLED:false}
   news:
@@ -28,7 +44,7 @@ donddok:
   ai:
     gemini:
       api-key: ${GEMINI_API_KEY:}
-      model: ${GEMINI_MODEL:gemini-2.5-flash}
+      model: ${GEMINI_MODEL:gemini-3.1-flash-lite}
   tts:
     google:
       api-key: ${GOOGLE_TTS_API_KEY:}

@@ -8,7 +8,7 @@ export default function MainLayout({ children }: { children: ReactNode }) {
       <Sidebar />
       <div className="app-content">
         <TopBar />
-        <main>{children}</main>
+        <main className="app-workspace">{children}</main>
       </div>
     </div>
   );

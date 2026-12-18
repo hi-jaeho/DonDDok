@@ -1,7 +1,7 @@
 package com.donddok.reports.controller;
 
 import com.donddok.common.GlobalExceptionHandler;
-import com.donddok.reports.service.DailyReportFallbackProvider;
+import com.donddok.reports.dto.DailyReportDtos.*;
 import com.donddok.reports.service.DailyReportService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,7 +10,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.time.LocalDate;
+import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -20,7 +20,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(DailyReportController.class)
-@Import({GlobalExceptionHandler.class, DailyReportFallbackProvider.class})
+@Import({GlobalExceptionHandler.class, ReportUserResolver.class})
 class DailyReportControllerTest {
 
     @Autowired
@@ -29,14 +29,25 @@ class DailyReportControllerTest {
     @MockitoBean
     private DailyReportService dailyReportService;
 
-    private final DailyReportFallbackProvider fallback = new DailyReportFallbackProvider();
-
     @Test
     void getDailyReport_returnsSuccessBundle() throws Exception {
-        LocalDate date = LocalDate.of(2026, 12, 15);
-        var market = fallback.defaultMarketReport(date);
-        var portfolio = fallback.defaultPortfolioReport(date, 12L, "김투자");
-        var bundle = new com.donddok.reports.dto.DailyReportDtos.DailyReportBundle(
+        var market = new MarketReportDetail(
+                1L, "2026-12-15", "2026-12-15T08:00:00+09:00",
+                "시장 리포트", "MILDLY_BULLISH", "완만한 강세",
+                List.of("요약 1"), "요약 1", "시장 분석", "거시 지표", "금융 데이터 API",
+                List.of(new MarketIndexItem("KOSPI", "KOSPI", 2680.0, 14.2, 0.53)),
+                List.of(),
+                List.of(),
+                new ReportAudioTrack("MARKET", "시황 브리핑", "1. 시황 오디오", "/audio/market-briefing.wav", 28)
+        );
+        var portfolio = new PortfolioReportDetail(
+                10L, 12L, "회원", "포트폴리오 리포트", "KRW",
+                1, 10000, 1.0, "기준 평가액", "삼성전자", "핵심 종목", "반도체", "핵심 업종",
+                "맞춤 요약", "영향 분석", "긍정 요인", "유의 사항",
+                List.of("체크리스트 1"), "2026-12-15T08:00:00+09:00",
+                List.of(), null
+        );
+        var bundle = new DailyReportBundle(
                 "2026-12-15", "화", true, "2026-12-15T08:00:00+09:00",
                 "2026.12.15 08:00 KST", true, market, portfolio
         );
@@ -53,9 +64,9 @@ class DailyReportControllerTest {
 
     @Test
     void getCalendar_returnsAvailableDates() throws Exception {
-        var cal = new com.donddok.reports.dto.DailyReportDtos.DailyReportCalendarResponse(
+        var cal = new DailyReportCalendarResponse(
                 "2026-12",
-                fallback.defaultAvailableDates("2026-12"),
+                List.of("2026-12-14", "2026-12-15"),
                 "2026-12-15"
         );
         when(dailyReportService.getCalendar("2026-12")).thenReturn(cal);

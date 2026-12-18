@@ -1,0 +1,245 @@
+<!DOCTYPE html><html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>[스토리보드 PF-03] 보유 종목 검색 및 추가 — Donddok</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#3157D5',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#2647B8',
+        'primary-tint': '#EEF2FF',
+        'background': '#F6F8FC',
+        'on-background': '#172033',
+        'surface': '#FFFFFF',
+        'on-surface': '#172033',
+        'surface-subtle': '#F8FAFD',
+        'text-primary': '#172033',
+        'text-secondary': '#667085',
+        'text-muted': '#98A2B3',
+        'border': '#E6EAF0',
+        'outline': '#E6EAF0',
+        'success': '#159A70',
+        'on-success': '#212121',
+        'success-tint': '#EAF7F1',
+        'success-text': '#0F7A58',
+        'danger': '#D94B55',
+        'on-danger': '#131313',
+        'danger-tint': '#FCEEEF',
+        'danger-text': '#C13540',
+        'warning': '#C58A25',
+        'on-warning': '#2E2E2E',
+        'warning-tint': '#FFF7E8',
+        'info': '#3977C9',
+        'on-info': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '9px',
+        'md': '14px',
+        'lg': '18px',
+        'full': '9999px',
+      },
+      spacing: {
+        '2xs': '4px',
+        'xs': '8px',
+        'sm': '12px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '40px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Noto Sans KR"', 'sans-serif'],
+        'title': ['"Noto Sans KR"', 'sans-serif'],
+        'body': ['"Noto Sans KR"', 'sans-serif'],
+        'label': ['"Noto Sans KR"', 'sans-serif'],
+        'kpi': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'kpi-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+KR:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-text-primary font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Annotated Screen Copy -->
+    <main class="flex-1 flex flex-col items-center justify-center p-xl border-b-2 border-primary">
+      <div class="w-full max-w-lg flex flex-col gap-md">
+        <a href="#" class="inline-flex items-center gap-2xs text-text-secondary hover:text-primary transition-colors duration-state-change w-fit">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">내 포트폴리오로 돌아가기</span>
+        </a>
+
+        <!-- Centered Modal / Dialog Card -->
+        <section class="bg-surface border border-border rounded-lg w-full p-xl flex flex-col gap-lg" role="dialog" aria-modal="true" aria-labelledby="add-holding-title">
+          <header class="flex items-start justify-between gap-md">
+            <div class="flex flex-col gap-2xs">
+              <h1 id="add-holding-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-text-primary">보유 종목 추가</h1>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">포트폴리오에 편입할 종목을 검색하고 매수 정보를 입력하세요.</p>
+            </div>
+            <span class="material-symbols-outlined text-[20px] text-text-secondary" aria-hidden="true">close</span>
+          </header>
+
+          <form class="flex flex-col gap-md">
+            <div class="flex items-center justify-between px-md py-sm rounded bg-surface-subtle border border-border">
+              <span data-design-text-token="label-md" class="font-title text-label-md text-text-secondary">대상 포트폴리오</span>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-text-primary">내 포트폴리오 (보유 6종목)</span>
+            </div>
+
+            <!-- Annotation 1: Stock Search & Exclude Existing Holdings -->
+            <div class="relative flex flex-col gap-xs rounded p-xs ring-2 ring-danger">
+              <span aria-hidden="true" class="absolute -left-3 -top-3 inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm shadow-md ring-2 ring-surface z-50 tabular-nums">1</span>
+              <div class="flex items-center justify-between gap-xs">
+                <label for="stock-search-input" data-design-text-token="label-md" class="font-title text-label-md text-text-primary">종목 검색 및 선택</label>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">기존 보유 종목 제외됨</span>
+              </div>
+              <div class="relative">
+                <span class="material-symbols-outlined text-[18px] text-text-secondary absolute left-sm top-1/2 -translate-y-1/2" aria-hidden="true">search</span>
+                <input id="stock-search-input" type="search" value="NAVER" class="w-full h-11 pl-xl pr-md rounded bg-surface border border-border text-body-md text-text-primary">
+              </div>
+
+              <div class="border border-border rounded bg-surface divide-y divide-border overflow-hidden">
+                <div class="w-full px-md py-sm flex items-center justify-between gap-md bg-primary-tint">
+                  <div class="flex items-center gap-sm">
+                    <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">check_circle</span>
+                    <div class="flex flex-col"><span data-design-text-token="title-md" class="font-title text-title-md text-text-primary">NAVER</span><span data-design-text-token="label-sm" class="font-label text-label-sm text-text-primary tabular-nums">035420 · KOSPI</span></div>
+                  </div>
+                  <div class="flex flex-col items-end"><span data-design-text-token="title-md" class="font-title text-title-md text-text-primary tabular-nums">₩214,500</span><span data-design-text-token="label-sm" class="font-label text-label-sm text-success-text tabular-nums">+1.66%</span></div>
+                </div>
+                <div class="w-full px-md py-sm flex items-center justify-between gap-md">
+                  <div class="flex items-center gap-sm">
+                    <span class="material-symbols-outlined text-[18px] text-text-muted" aria-hidden="true">radio_button_unchecked</span>
+                    <div class="flex flex-col"><span data-design-text-token="title-md" class="font-title text-title-md text-text-primary">현대차</span><span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary tabular-nums">005380 · KOSPI</span></div>
+                  </div>
+                  <div class="flex flex-col items-end"><span data-design-text-token="title-md" class="font-title text-title-md text-text-primary tabular-nums">₩246,000</span><span data-design-text-token="label-sm" class="font-label text-label-sm text-success-text tabular-nums">+0.82%</span></div>
+                </div>
+                <div class="w-full px-md py-sm flex items-center justify-between gap-md">
+                  <div class="flex items-center gap-sm">
+                    <span class="material-symbols-outlined text-[18px] text-text-muted" aria-hidden="true">radio_button_unchecked</span>
+                    <div class="flex flex-col"><span data-design-text-token="title-md" class="font-title text-title-md text-text-primary">카카오</span><span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary tabular-nums">035720 · KOSPI</span></div>
+                  </div>
+                  <div class="flex flex-col items-end"><span data-design-text-token="title-md" class="font-title text-title-md text-text-primary tabular-nums">₩42,850</span><span data-design-text-token="label-sm" class="font-label text-label-sm text-danger-text tabular-nums">-0.58%</span></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Annotation 2: Quantity, Price Input & Validation -->
+            <div class="relative flex flex-col gap-md rounded p-xs ring-2 ring-danger">
+              <span aria-hidden="true" class="absolute -left-3 -top-3 inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm shadow-md ring-2 ring-surface z-50 tabular-nums">2</span>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+                <div class="flex flex-col gap-2xs">
+                  <label for="buy-qty" data-design-text-token="label-md" class="font-title text-label-md text-text-primary">보유 수량 (주)</label>
+                  <input id="buy-qty" type="number" value="15" min="1" class="w-full h-11 px-md rounded bg-surface border border-border text-body-md text-text-primary tabular-nums">
+                </div>
+                <div class="flex flex-col gap-2xs">
+                  <div class="flex items-center justify-between">
+                    <label for="buy-price" data-design-text-token="label-md" class="font-title text-label-md text-text-primary">평균 매입 단가 (원)</label>
+                    <span class="font-label text-label-sm text-primary">현재가 적용</span>
+                  </div>
+                  <input id="buy-price" type="number" value="214500" min="1" class="w-full h-11 px-md rounded bg-surface border border-border text-body-md text-text-primary tabular-nums">
+                </div>
+              </div>
+
+              <div class="bg-primary-tint border border-border rounded p-md flex items-center justify-between gap-md">
+                <div class="flex flex-col gap-2xs">
+                  <span data-design-text-token="label-md" class="font-title text-label-md text-text-primary">예상 매입 총액</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-primary">선택 종목: NAVER</span>
+                </div>
+                <span data-design-text-token="title-lg" class="font-title text-title-lg text-primary tabular-nums">₩3,217,500</span>
+              </div>
+            </div>
+
+            <!-- Annotation 3: Duplicate Check & Add Submit -->
+            <div class="relative pt-sm flex items-center justify-end gap-sm rounded p-xs ring-2 ring-danger">
+              <span aria-hidden="true" class="absolute -left-3 -top-3 inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm shadow-md ring-2 ring-surface z-50 tabular-nums">3</span>
+              <button type="button" class="h-11 px-md rounded bg-surface-subtle border border-border text-text-secondary">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">취소</span>
+              </button>
+              <button type="button" class="inline-flex items-center gap-xs h-11 px-lg rounded bg-primary text-on-primary">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">포트폴리오에 추가</span>
+              </button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </main>
+
+    <!-- Storyboard Specification Panel -->
+    <section aria-label="스토리보드 번호별 설명" class="bg-surface p-xl flex flex-col gap-md">
+      <div class="flex flex-wrap items-center justify-between gap-sm pb-sm border-b border-border">
+        <div class="flex items-center gap-sm">
+          <span data-design-text-token="label-sm" class="font-title text-label-sm px-sm py-2xs rounded-full bg-primary text-on-primary">STORYBOARD · PF-03</span>
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-text-primary">보유 종목 검색 및 추가 — 화면 설명</h2>
+        </div>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">관련 기능 명세: FS-PF-007 ~ FS-PF-011</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-md">
+        <div class="p-md rounded bg-surface-subtle border border-border flex flex-col gap-2xs">
+          <div class="flex items-center justify-between gap-xs">
+            <div class="flex items-center gap-xs"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm tabular-nums shrink-0">1</span><span data-design-text-token="title-md" class="font-title text-title-md text-text-primary text-balance">종목 검색 · 보유 종목 제외</span></div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-xs py-2xs rounded bg-primary-tint text-primary shrink-0">FS-PF-007·008</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary text-pretty">기업명 또는 티커 입력 시 검색 결과·자동완성을 제공하되, 포트폴리오에 이미 등록된 종목은 목록에서 제외해 선택할 수 없도록 합니다.</p>
+        </div>
+
+        <div class="p-md rounded bg-surface-subtle border border-border flex flex-col gap-2xs">
+          <div class="flex items-center justify-between gap-xs">
+            <div class="flex items-center gap-xs"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm tabular-nums shrink-0">2</span><span data-design-text-token="title-md" class="font-title text-title-md text-text-primary text-balance">수량·매수가 입력 및 검증</span></div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-xs py-2xs rounded bg-primary-tint text-primary shrink-0">FS-PF-009·010</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary text-pretty">보유 수량(1주 이상 정수)과 평균 매입 단가(양수)의 유효성을 검증하고, 예상 매입 총액을 실시간으로 계산해 표시합니다.</p>
+        </div>
+
+        <div class="p-md rounded bg-surface-subtle border border-border flex flex-col gap-2xs">
+          <div class="flex items-center justify-between gap-xs">
+            <div class="flex items-center gap-xs"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm tabular-nums shrink-0">3</span><span data-design-text-token="title-md" class="font-title text-title-md text-text-primary text-balance">중복 등록 방지 및 저장</span></div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-xs py-2xs rounded bg-primary-tint text-primary shrink-0">FS-PF-009·011</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary text-pretty">등록 요청 시 서버에서 해당 종목의 기등록 여부를 재확인해 중복 등록을 방지한 뒤, 포트폴리오에 추가하고 목록으로 복귀합니다.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+</body></html>

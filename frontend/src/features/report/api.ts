@@ -4,21 +4,46 @@ import type {
   DailyReportCalendarResponse,
   MarketReportDetail,
   PortfolioReportDetail,
+  ReportNotificationSetting,
 } from "./types";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "";
 
-async function fetchJson<T>(path: string): Promise<T> {
+export class ApiRequestError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.status = status;
+  }
+}
+
+async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API_BASE_URL}${path}`, {
     credentials: "include",
-    headers: { Accept: "application/json" },
+    ...init,
+    headers: {
+      Accept: "application/json",
+      ...(init?.body ? { "Content-Type": "application/json" } : {}),
+      ...init?.headers,
+    },
   });
   if (!response.ok) {
-    throw new Error(`API 요청 실패 (${response.status})`);
+    let message = `API 요청 실패 (${response.status})`;
+    try {
+      const errJson = (await response.json()) as {
+        error?: { message?: string };
+      };
+      if (errJson.error?.message) {
+        message = errJson.error.message;
+      }
+    } catch {
+      // ignore non-JSON error body
+    }
+    throw new ApiRequestError(message, response.status);
   }
   const json = (await response.json()) as ApiResponse<T>;
   if (!json.success || json.data === undefined) {
-    throw new Error("응답 데이터를 불러올 수 없습니다.");
+    throw new ApiRequestError("응답 데이터를 불러올 수 없습니다.", response.status);
   }
   return json.data;
 }
@@ -68,4 +93,17 @@ export async function fetchPortfolioReportDetail(
   return fetchJson<PortfolioReportDetail | null>(
     `/api/v1/reports/daily/${encodeURIComponent(reportDate)}/portfolio`
   );
+}
+
+export async function fetchReportNotificationSetting(): Promise<ReportNotificationSetting> {
+  return fetchJson<ReportNotificationSetting>("/api/v1/reports/notification");
+}
+
+export async function updateReportNotificationSetting(
+  enabled: boolean
+): Promise<ReportNotificationSetting> {
+  return fetchJson<ReportNotificationSetting>("/api/v1/reports/notification", {
+    method: "PUT",
+    body: JSON.stringify({ enabled }),
+  });
 }
