@@ -1,1 +1,1 @@
-export { default } from "@/features/stock/components/StockExplorePage";
+export { default } from "@/features/stock/components/StockSearchPage";

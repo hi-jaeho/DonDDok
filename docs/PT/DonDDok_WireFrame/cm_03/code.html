@@ -1,0 +1,371 @@
+<!DOCTYPE html><html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>[스토리보드 CM-03] 커뮤니티 게시글 상세 · 수정/삭제 · 댓글 · 추천 — Donddok</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#3157D5',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#2647B8',
+        'primary-tint': '#EEF2FF',
+        'background': '#F6F8FC',
+        'on-background': '#172033',
+        'surface': '#FFFFFF',
+        'on-surface': '#172033',
+        'surface-subtle': '#F8FAFD',
+        'text-primary': '#172033',
+        'text-secondary': '#667085',
+        'text-muted': '#98A2B3',
+        'border': '#E6EAF0',
+        'outline': '#E6EAF0',
+        'success': '#159A70',
+        'on-success': '#212121',
+        'success-tint': '#EAF7F1',
+        'success-text': '#0F7A58',
+        'danger': '#D94B55',
+        'on-danger': '#131313',
+        'danger-tint': '#FCEEEF',
+        'danger-text': '#C13540',
+        'warning': '#C58A25',
+        'on-warning': '#2E2E2E',
+        'warning-tint': '#FFF7E8',
+        'info': '#3977C9',
+        'on-info': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '9px',
+        'md': '14px',
+        'lg': '18px',
+        'full': '9999px',
+      },
+      spacing: {
+        '2xs': '4px',
+        'xs': '8px',
+        'sm': '12px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '40px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Noto Sans KR"', 'sans-serif'],
+        'title': ['"Noto Sans KR"', 'sans-serif'],
+        'body': ['"Noto Sans KR"', 'sans-serif'],
+        'label': ['"Noto Sans KR"', 'sans-serif'],
+        'kpi': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'kpi-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+KR:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-text-primary font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Annotated Screen Copy -->
+    <div class="flex border-b-2 border-primary">
+      <!-- Left Sidebar (240px) -->
+      <aside class="w-[240px] shrink-0 bg-surface border-r border-border flex flex-col justify-between p-md">
+        <div class="flex flex-col gap-lg">
+          <div class="flex items-center gap-sm px-xs py-2xs">
+            <div class="w-8 h-8 rounded-sm bg-primary text-on-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">analytics</span>
+            </div>
+            <div class="flex flex-col">
+              <span data-design-text-token="title-lg" class="font-title text-title-lg text-text-primary">Donddok</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">투자 의사결정 지원</span>
+            </div>
+          </div>
+
+          <nav aria-label="주 메뉴" class="flex flex-col gap-md">
+            <div class="flex flex-col gap-2xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary px-sm mb-2xs">주요 메뉴</span>
+              <a href="#" class="flex items-center gap-sm px-sm py-xs rounded text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">대시보드</span>
+              </a>
+              <a href="#" class="flex items-center gap-sm px-sm py-xs rounded text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">candlestick_chart</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">종목 탐색</span>
+              </a>
+              <a href="#" class="flex items-center gap-sm px-sm py-xs rounded text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">pie_chart</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">포트폴리오</span>
+              </a>
+              <a href="#" class="flex items-center gap-sm px-sm py-xs rounded text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">newspaper</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">데일리 리포트</span>
+              </a>
+              <a href="#" class="flex items-center gap-sm px-sm py-xs rounded text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">smart_toy</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">AI 챗봇</span>
+              </a>
+              <a href="#" aria-current="page" class="flex items-center gap-sm px-sm py-xs rounded bg-primary-tint text-primary">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">forum</span>
+                <span data-design-text-token="label-md" class="font-title text-label-md">커뮤니티</span>
+              </a>
+            </div>
+
+            <div class="flex flex-col gap-2xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary px-sm mb-2xs">계정</span>
+              <a href="#" class="flex items-center gap-sm px-sm py-xs rounded text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">manage_accounts</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">계정 설정</span>
+              </a>
+            </div>
+          </nav>
+        </div>
+
+        <div class="pt-md border-t border-border flex items-center justify-between gap-xs">
+          <div class="flex items-center gap-sm min-w-0">
+            <div class="w-9 h-9 rounded-full bg-primary-tint text-primary flex items-center justify-center shrink-0">
+              <span data-design-text-token="label-md" class="font-title text-label-md">김</span>
+            </div>
+            <div class="flex flex-col min-w-0">
+              <span data-design-text-token="label-md" class="font-title text-label-md text-text-primary truncate">김투자</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary truncate">kim@donddok.kr</span>
+            </div>
+          </div>
+          <button type="button" aria-label="로그아웃" class="p-xs rounded text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Main Column -->
+      <div class="flex-1 flex flex-col min-w-0">
+        <!-- Top Bar -->
+        <header class="h-16 bg-surface border-b border-border px-lg flex items-center justify-between gap-md shrink-0">
+          <div class="relative w-full max-w-md">
+            <span class="material-symbols-outlined text-[18px] text-text-secondary absolute left-sm top-1/2 -translate-y-1/2" aria-hidden="true">search</span>
+            <input type="search" aria-label="종목 검색" placeholder="기업명 또는 티커 검색 (예: 삼성전자, NVDA)" class="w-full h-10 pl-xl pr-md rounded bg-surface-subtle border border-border text-body-sm text-text-primary placeholder:text-text-muted focus:bg-surface focus:border-primary focus:ring-1 focus:ring-primary">
+          </div>
+          <div class="flex items-center gap-md shrink-0">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary tabular-nums">2026.12.06 15:30 기준 · 예시 데이터</span>
+          </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <main class="flex-1 p-lg xl:p-xl max-w-[1000px] w-full flex flex-col gap-lg">
+          <!-- Contextual Header / Back Link + Post Edit/Delete -->
+          <div class="flex items-center justify-between gap-md">
+            <a href="#" class="inline-flex items-center gap-2xs text-text-secondary hover:text-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">커뮤니티 목록으로</span>
+            </a>
+            <!-- Annotation 1: Post Edit & Delete -->
+            <div class="relative ring-2 ring-danger rounded p-2xs flex items-center gap-xs">
+              <span aria-hidden="true" class="absolute -left-3 -top-3 inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm shadow-md ring-2 ring-surface z-50 tabular-nums">1</span>
+              <button type="button" class="inline-flex items-center gap-2xs h-9 px-sm rounded bg-surface border border-border text-text-secondary hover:text-primary">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">edit</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">수정</span>
+              </button>
+              <button type="button" class="inline-flex items-center gap-2xs h-9 px-sm rounded bg-surface border border-border text-text-secondary hover:text-danger-text">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">삭제</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Post Article -->
+          <article class="relative ring-2 ring-danger rounded-md bg-surface border border-border p-xl flex flex-col gap-lg">
+            <span aria-hidden="true" class="absolute -left-3 -top-3 inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm shadow-md ring-2 ring-surface z-50 tabular-nums">2</span>
+            <header class="flex flex-col gap-sm pb-md border-b border-border">
+              <div class="flex flex-wrap items-center justify-between gap-sm">
+                <div class="flex items-center gap-xs">
+                  <span data-design-text-token="label-sm" class="font-title text-label-sm px-sm py-2xs rounded-full bg-primary-tint text-text-primary">종목 분석</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm px-sm py-2xs rounded-full bg-surface-subtle border border-border text-text-secondary tabular-nums">삼성전자 · 005930</span>
+                </div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary tabular-nums">조회 312 · 2026.12.06 13:45</span>
+              </div>
+
+              <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-text-primary text-balance">3분기 DS 부문 이익률 개선, 4분기 HBM 공급 비중이 핵심</h1>
+
+              <div class="flex items-center justify-between gap-md pt-2xs">
+                <div class="flex items-center gap-sm">
+                  <div class="w-8 h-8 rounded-full bg-primary-tint text-primary flex items-center justify-center shrink-0">
+                    <span data-design-text-token="label-sm" class="font-title text-label-sm">김</span>
+                  </div>
+                  <div class="flex flex-col">
+                    <span data-design-text-token="title-md" class="font-title text-title-md text-text-primary">김투자 (나)</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">작성자</span>
+                  </div>
+                </div>
+                <!-- Annotation 3: Post Like Toggle -->
+                <div class="relative ring-2 ring-danger rounded-full">
+                  <span aria-hidden="true" class="absolute -left-3 -top-3 inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm shadow-md ring-2 ring-surface z-50 tabular-nums">3</span>
+                  <button type="button" aria-pressed="true" class="inline-flex items-center gap-xs h-10 px-md rounded-full bg-primary-tint text-text-primary">
+                    <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">thumb_up</span>
+                    <span data-design-text-token="label-md" class="font-title text-label-md tabular-nums">추천 24</span>
+                  </button>
+                </div>
+              </div>
+            </header>
+
+            <div class="flex flex-col gap-md">
+              <p data-design-text-token="body-lg" class="font-body text-body-lg text-text-primary text-pretty">
+                2026년 3분기 분기보고서 공시 기준으로 보면 메모리 판가 회복과 HBM3E 공급 확대 덕분에 DS 부문 수익성이 빠르게 올라오고 있습니다. 특히 영업이익률이 1분기 11.2%에서 3분기 16.0%까지 회복된 점은 고무적입니다.
+              </p>
+              <p data-design-text-token="body-lg" class="font-body text-body-lg text-text-primary text-balance">
+                다만 파운드리 가동률 회복 속도와 시스템LSI 적자 축소 여부가 여전히 변수로 남아 있어, 4분기 실적 발표에서 선단 공정 수율 안정화 코멘트가 나오는지를 함께 체크해야 할 듯합니다.
+              </p>
+            </div>
+
+            <div class="p-md rounded bg-surface-subtle border border-border flex flex-wrap items-center justify-between gap-md">
+              <div class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">candlestick_chart</span>
+                <div class="flex flex-col">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-text-primary">삼성전자 (005930 · KOSPI)</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary tabular-nums">현재가 ₩74,800 (+2.15%) · 2026 3Q 공시 기준</span>
+                </div>
+              </div>
+              <a href="#" class="inline-flex items-center gap-2xs font-title text-label-md text-primary hover:underline">
+                <span>종목 상세 보기</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+          </article>
+
+          <!-- Comments Section -->
+          <section class="bg-surface border border-border rounded-md p-xl flex flex-col gap-md" aria-label="댓글 영역">
+            <header class="flex items-center justify-between gap-sm pb-sm border-b border-border">
+              <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-text-primary">댓글 <span class="text-primary tabular-nums">3</span></h2>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">최신순</span>
+            </header>
+
+            <div class="flex flex-col gap-sm">
+              <div class="p-md rounded bg-surface-subtle border border-border flex flex-col gap-xs">
+                <div class="flex items-center justify-between gap-sm">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-text-primary">최가치</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary tabular-nums">2026.12.06 14:02</span>
+                </div>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-text-secondary text-pretty">공감합니다. 연구개발비 비중이 꾸준히 유지되는 점은 장기적으로 긍정적이네요.</p>
+              </div>
+
+              <!-- Annotation 4: Own Comment Edit & Delete -->
+              <div class="relative ring-2 ring-danger rounded p-md bg-surface-subtle border border-border flex flex-col gap-xs">
+                <span aria-hidden="true" class="absolute -left-3 -top-3 inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm shadow-md ring-2 ring-surface z-50 tabular-nums">4</span>
+                <div class="flex items-center justify-between gap-sm">
+                  <div class="flex items-center gap-xs">
+                    <span data-design-text-token="title-md" class="font-title text-title-md text-text-primary">김투자 (나)</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm px-xs py-2xs rounded-full bg-primary-tint text-text-primary">작성자</span>
+                  </div>
+                  <div class="flex items-center gap-sm text-text-secondary">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">2026.12.06 14:15</span>
+                    <button type="button" class="font-label text-label-sm text-primary hover:underline">수정</button>
+                    <button type="button" class="font-label text-label-sm text-danger-text hover:underline">삭제</button>
+                  </div>
+                </div>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-text-primary text-pretty">의견 감사합니다! 2026 4Q 체크포인트도 AI 분석 상세 화면에 정리되어 있어서 같이 참고 중입니다.</p>
+              </div>
+            </div>
+
+            <!-- Annotation 5: New Comment Input -->
+            <div class="relative ring-2 ring-danger rounded p-xs pt-sm border-t border-border">
+              <span aria-hidden="true" class="absolute -left-3 -top-3 inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm shadow-md ring-2 ring-surface z-50 tabular-nums">5</span>
+              <form class="flex items-center gap-sm">
+                <input type="text" aria-label="댓글 입력" placeholder="종목 분석에 대한 의견을 남겨보세요..." class="flex-1 h-11 px-md rounded bg-surface border border-border text-body-md text-text-primary placeholder:text-text-muted focus:border-primary focus:ring-1 focus:ring-primary">
+                <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="h-11 px-lg rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change shrink-0">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">댓글 등록</span>
+                </button>
+              </form>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- Storyboard Specification Panel -->
+    <section aria-label="스토리보드 번호별 설명" class="bg-surface p-xl flex flex-col gap-md">
+      <div class="flex flex-wrap items-center justify-between gap-sm pb-sm border-b border-border">
+        <div class="flex items-center gap-sm">
+          <span data-design-text-token="label-sm" class="font-title text-label-sm px-sm py-2xs rounded-full bg-primary-tint text-primary">STORYBOARD · CM-03</span>
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-text-primary">커뮤니티 게시글 상세 · 수정/삭제 · 댓글 · 추천 — 화면 설명</h2>
+        </div>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">관련 기능 명세: FS-CM-002, FS-CM-004 ~ FS-CM-009 (FR-005)</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-md">
+        <div class="p-md rounded bg-surface-subtle border border-border flex flex-col gap-2xs">
+          <div class="flex items-center justify-between gap-xs">
+            <div class="flex items-center gap-xs"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm tabular-nums shrink-0">1</span><span data-design-text-token="title-md" class="font-title text-title-md text-text-primary text-balance">게시글 수정 · 삭제</span></div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-xs py-2xs rounded bg-primary-tint text-primary shrink-0">FS-CM-004·005</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary text-pretty">본인이 작성한 게시글에만 노출되며, &#39;수정&#39; 선택 시 제목·본문을 편집하고 &#39;삭제&#39; 선택 시 확인 후 게시글을 삭제합니다.</p>
+        </div>
+
+        <div class="p-md rounded bg-surface-subtle border border-border flex flex-col gap-2xs">
+          <div class="flex items-center justify-between gap-xs">
+            <div class="flex items-center gap-xs"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm tabular-nums shrink-0">2</span><span data-design-text-token="title-md" class="font-title text-title-md text-text-primary text-balance">게시글 상세 조회</span></div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-xs py-2xs rounded bg-primary-tint text-primary shrink-0">FS-CM-002</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary text-pretty">카테고리, 종목 태그, 조회수, 작성일시, 제목, 작성자, 본문 및 관련 종목 미니 카드를 상세 조회합니다.</p>
+        </div>
+
+        <div class="p-md rounded bg-surface-subtle border border-border flex flex-col gap-2xs">
+          <div class="flex items-center justify-between gap-xs">
+            <div class="flex items-center gap-xs"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm tabular-nums shrink-0">3</span><span data-design-text-token="title-md" class="font-title text-title-md text-text-primary text-balance">게시글 추천 등록·취소</span></div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-xs py-2xs rounded bg-primary-tint text-primary shrink-0">FS-CM-009</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary text-pretty">로그인한 사용자가 &#39;추천&#39; 버튼을 클릭해 게시글 추천을 등록하거나 다시 눌러 취소할 수 있습니다.</p>
+        </div>
+
+        <div class="p-md rounded bg-surface-subtle border border-border flex flex-col gap-2xs">
+          <div class="flex items-center justify-between gap-xs">
+            <div class="flex items-center gap-xs"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm tabular-nums shrink-0">4</span><span data-design-text-token="title-md" class="font-title text-title-md text-text-primary text-balance">댓글 수정 · 삭제</span></div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-xs py-2xs rounded bg-primary-tint text-primary shrink-0">FS-CM-007·008</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary text-pretty">본인이 작성한 댓글에 &#39;수정&#39; 및 &#39;삭제&#39; 버튼이 표시되어 내용을 수정하거나 댓글을 삭제할 수 있습니다.</p>
+        </div>
+
+        <div class="p-md rounded bg-surface-subtle border border-border flex flex-col gap-2xs">
+          <div class="flex items-center justify-between gap-xs">
+            <div class="flex items-center gap-xs"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-danger-text text-on-primary font-title text-label-sm tabular-nums shrink-0">5</span><span data-design-text-token="title-md" class="font-title text-title-md text-text-primary text-balance">댓글 작성</span></div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-xs py-2xs rounded bg-primary-tint text-primary shrink-0">FS-CM-006</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary text-pretty">로그인한 사용자가 하단 입력창에 의견을 입력하고 &#39;댓글 등록&#39;을 눌러 게시글에 새 댓글을 작성합니다.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+</body></html>

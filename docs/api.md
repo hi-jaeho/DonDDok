@@ -145,6 +145,20 @@
 | `FS-SR-006~012` | `GET` | `/api/v1/stocks/{stockId}/ai-analysis` | 선택 | AI 기업 종합 분석 상세 (`ai_stock_analyses` + `company_financials`) |
 | `FS-SR-013~022` | `GET` | `/api/v1/stocks/{stockId}/relations` | 선택 | 기업 관계도 상세 (`company_relations`: `VERIFIED`/`ESTIMATED`, AI 영향 요약) |
 
+### 종목 검색
+
+- `GET /api/v1/stocks/autocomplete?q={keyword}`는 활성 종목을 최대 10건 반환합니다. `GET /api/v1/stocks?q={keyword}`는 일치하는 활성 종목을 모두 반환합니다. `q`가 비어 있으면 활성 종목 전체를 반환합니다.
+- 원어 종목명, 한글 종목명, 티커의 일부로 검색할 수 있습니다. 정확히 일치하는 종목을 먼저 보여주고, 자동완성은 빈 검색어에 빈 목록을 반환합니다.
+- 응답의 `data`는 `stockId`, `ticker`, `name`, `nameKo`, `country`, `market`, `sector`, `currency`를 담은 배열입니다. 상세 API에서 현재 구현된 기본 정보에도 같은 필드가 포함됩니다.
+
+- 검색 화면은 프론트의 `GET /api/market-data/quotes?symbols=AAPL&symbols=005930.KS`를 통해 시세 서비스의 `GET /prices/quotes`를 호출합니다. 한 요청에 최대 16개 Yahoo 티커를 보내며, 응답은 티커별 `{ "price": 100, "changePercent": 1.25 }` 객체입니다. 시세를 가져오지 못한 티커의 값은 `null`입니다.
+
+- `GET /api/market-data/valuations?symbols=AAPL&symbols=005930.KS`는 시세 서비스의 `GET /prices/valuations`를 호출합니다. 응답은 티커별 `marketCapKrw`, `trailingPe`, `priceToBook`, `returnOnEquityPercent`, `dividendYieldPercent`입니다. 미국·일본 종목의 시가총액은 Yahoo Finance 환율을 적용해 원화로 비교합니다. 개별 지표가 제공되지 않으면 해당 값은 `null`입니다.
+
+- 상세 차트의 `GET /api/market-data/history/{symbol}?period=3mo`는 시세 서비스의 `GET /prices/{symbol}`로 연결됩니다. 기간은 `7d`, `1mo`, `3mo`, `1y`를 사용하며 거래일별 `date`와 `close`를 반환합니다. 기존 시세 서비스 주소의 기본 기간은 `5d`입니다.
+
+- 시세, 투자 지표, 일별 주가 이력의 응답에는 `fetchedAt`(마지막 제공처 조회 시각)과 `stale`(갱신 시점을 지난 캐시인지 여부)이 포함됩니다.
+
 ### `GET /api/v1/stocks/{stockId}` (`FS-SS-004~008`, `FS-SS-027~028`)
 - **특징**: 현재가·등락률은 외부 시세 API 실시간 조회, 재무 실적(`FY`/`Q1~Q4`, `CFS`/`OFS`)은 MySQL 조회. 외부 시세 실패 시 `priceStatus: "UNAVAILABLE"`과 안내 메시지 반환 (`FS-SS-028`).
 

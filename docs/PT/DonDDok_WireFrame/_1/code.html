@@ -1,0 +1,329 @@
+<!DOCTYPE html><html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>대시보드 — Donddok</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#3157D5',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#2647B8',
+        'primary-tint': '#EEF2FF',
+        'background': '#F6F8FC',
+        'on-background': '#172033',
+        'surface': '#FFFFFF',
+        'on-surface': '#172033',
+        'surface-subtle': '#F8FAFD',
+        'text-primary': '#172033',
+        'text-secondary': '#667085',
+        'text-muted': '#98A2B3',
+        'border': '#E6EAF0',
+        'outline': '#E6EAF0',
+        'success': '#159A70',
+        'on-success': '#212121',
+        'success-tint': '#EAF7F1',
+        'success-text': '#0F7A58',
+        'danger': '#D94B55',
+        'on-danger': '#131313',
+        'danger-tint': '#FCEEEF',
+        'danger-text': '#C13540',
+        'warning': '#C58A25',
+        'on-warning': '#2E2E2E',
+        'warning-tint': '#FFF7E8',
+        'info': '#3977C9',
+        'on-info': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '9px',
+        'md': '14px',
+        'lg': '18px',
+        'full': '9999px',
+      },
+      spacing: {
+        '2xs': '4px',
+        'xs': '8px',
+        'sm': '12px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '40px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Noto Sans KR"', 'sans-serif'],
+        'title': ['"Noto Sans KR"', 'sans-serif'],
+        'body': ['"Noto Sans KR"', 'sans-serif'],
+        'label': ['"Noto Sans KR"', 'sans-serif'],
+        'kpi': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'kpi-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+KR:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-text-primary font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Left Sidebar (240px) -->
+    <aside class="w-[240px] shrink-0 bg-surface border-r border-border min-h-[1024px] flex flex-col justify-between p-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-lg">
+        <!-- Brand -->
+        <div class="flex items-center gap-sm px-xs py-2xs">
+          <div class="w-8 h-8 rounded-sm bg-primary text-on-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">analytics</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-lg" class="font-title text-title-lg text-text-primary">Donddok</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">투자 의사결정 지원</span>
+          </div>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="주 메뉴" class="flex flex-col gap-md">
+          <div class="flex flex-col gap-2xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary px-sm mb-2xs">주요 메뉴</span>
+            <a href="#" aria-current="page" class="flex items-center gap-sm px-sm py-xs rounded bg-primary-tint text-primary">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">dashboard</span>
+              <span data-design-text-token="label-md" class="font-title text-label-md">대시보드</span>
+            </a>
+            <a href="#" class="flex items-center gap-sm px-sm py-xs rounded text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">candlestick_chart</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">종목 탐색</span>
+            </a>
+            <a href="#" class="flex items-center gap-sm px-sm py-xs rounded text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">pie_chart</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">포트폴리오</span>
+            </a>
+            <a href="#" class="flex items-center gap-sm px-sm py-xs rounded text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">newspaper</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">데일리 리포트</span>
+            </a>
+            <a href="#" class="flex items-center gap-sm px-sm py-xs rounded text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">smart_toy</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">AI 챗봇</span>
+            </a>
+            <a href="#" class="flex items-center gap-sm px-sm py-xs rounded text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">forum</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">커뮤니티</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-2xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary px-sm mb-2xs">계정</span>
+            <a href="#" class="flex items-center gap-sm px-sm py-xs rounded text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">manage_accounts</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">계정 설정</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+
+      <!-- User Profile Footer -->
+      <div class="pt-md border-t border-border flex items-center justify-between gap-xs">
+        <div class="flex items-center gap-sm min-w-0">
+          <div class="w-9 h-9 rounded-full bg-primary-tint text-primary flex items-center justify-center shrink-0">
+            <span data-design-text-token="label-md" class="font-title text-label-md">김</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="label-md" class="font-title text-label-md text-text-primary truncate">김투자</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary truncate">kim@donddok.kr</span>
+          </div>
+        </div>
+        <button type="button" aria-label="로그아웃" class="p-xs rounded text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Bar -->
+      <header class="h-16 bg-surface border-b border-border px-lg flex items-center justify-between gap-md shrink-0">
+        <div class="relative w-full max-w-md">
+          <span class="material-symbols-outlined text-[18px] text-text-secondary absolute left-sm top-1/2 -translate-y-1/2" aria-hidden="true">search</span>
+          <input type="search" aria-label="종목 검색" placeholder="기업명 또는 티커 검색 (예: 삼성전자, NVDA)" class="w-full h-10 pl-xl pr-md rounded bg-surface-subtle border border-border text-body-sm text-text-primary placeholder:text-text-muted focus:bg-surface focus:border-primary focus:ring-1 focus:ring-primary">
+        </div>
+        <div class="flex items-center gap-md shrink-0">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary tabular-nums">2026.12.06 15:30 기준 · 예시 데이터</span>
+        </div>
+      </header>
+
+      <!-- Main Workspace: Loading Skeleton State -->
+      <main class="flex-1 p-lg xl:p-xl max-w-[1200px] w-full flex flex-col gap-lg">
+        <!-- Header with Loading Status Pill -->
+        <div class="flex flex-wrap items-center justify-between gap-md">
+          <div class="flex flex-col gap-xs">
+            <div class="h-8 w-56 rounded bg-border animate-pulse"></div>
+            <div class="h-4 w-80 rounded bg-surface-subtle border border-border animate-pulse"></div>
+          </div>
+          <div class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-primary-tint text-primary">
+            <span class="material-symbols-outlined text-[18px] animate-spin" aria-hidden="true">progress_activity</span>
+            <span data-design-text-token="label-md" class="font-title text-label-md">데이터를 불러오는 중입니다...<br></span>
+          </div>
+        </div>
+
+        <!-- Skeleton KPI Row (4 columns) -->
+        <section aria-label="핵심 지표 로딩 중" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-md">
+          <div class="bg-surface border border-border rounded-md p-lg flex flex-col gap-md animate-pulse">
+            <div class="flex items-center justify-between">
+              <div class="h-4 w-20 rounded bg-border"></div>
+              <div class="h-5 w-12 rounded-full bg-surface-subtle"></div>
+            </div>
+            <div class="flex flex-col gap-xs">
+              <div class="h-7 w-32 rounded bg-border"></div>
+              <div class="h-4 w-24 rounded bg-surface-subtle"></div>
+            </div>
+          </div>
+          <div class="bg-surface border border-border rounded-md p-lg flex flex-col gap-md animate-pulse">
+            <div class="flex items-center justify-between">
+              <div class="h-4 w-16 rounded bg-border"></div>
+              <div class="h-5 w-12 rounded-full bg-surface-subtle"></div>
+            </div>
+            <div class="flex flex-col gap-xs">
+              <div class="h-7 w-28 rounded bg-border"></div>
+              <div class="h-4 w-24 rounded bg-surface-subtle"></div>
+            </div>
+          </div>
+          <div class="bg-surface border border-border rounded-md p-lg flex flex-col gap-md animate-pulse">
+            <div class="flex items-center justify-between">
+              <div class="h-4 w-20 rounded bg-border"></div>
+              <div class="h-5 w-12 rounded-full bg-surface-subtle"></div>
+            </div>
+            <div class="flex flex-col gap-xs">
+              <div class="h-7 w-28 rounded bg-border"></div>
+              <div class="h-4 w-24 rounded bg-surface-subtle"></div>
+            </div>
+          </div>
+          <div class="bg-surface border border-border rounded-md p-lg flex flex-col gap-md animate-pulse">
+            <div class="flex items-center justify-between">
+              <div class="h-4 w-20 rounded bg-border"></div>
+              <div class="h-5 w-12 rounded-full bg-surface-subtle"></div>
+            </div>
+            <div class="flex flex-col gap-xs">
+              <div class="h-7 w-24 rounded bg-border"></div>
+              <div class="h-4 w-24 rounded bg-surface-subtle"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Skeleton Main Grid (7 cols + 5 cols) -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-lg items-stretch">
+          <div class="lg:col-span-7 bg-surface border border-border rounded-md p-lg flex flex-col justify-between gap-lg animate-pulse">
+            <div class="flex flex-col gap-md">
+              <div class="flex items-center justify-between">
+                <div class="h-5 w-36 rounded-full bg-surface-subtle"></div>
+                <div class="h-4 w-24 rounded bg-surface-subtle"></div>
+              </div>
+              <div class="flex flex-col gap-xs">
+                <div class="h-6 w-4/5 rounded bg-border"></div>
+                <div class="h-4 w-full rounded bg-surface-subtle"></div>
+                <div class="h-4 w-2/3 rounded bg-surface-subtle"></div>
+              </div>
+              <div class="h-16 w-full rounded bg-surface-subtle border border-border"></div>
+            </div>
+            <div class="pt-sm border-t border-border">
+              <div class="h-3 w-56 rounded bg-surface-subtle"></div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 bg-surface border border-border rounded-md p-lg flex flex-col justify-between gap-lg animate-pulse">
+            <div class="flex items-center justify-between">
+              <div class="h-5 w-28 rounded bg-border"></div>
+              <div class="h-4 w-20 rounded bg-surface-subtle"></div>
+            </div>
+            <div class="flex flex-col gap-md">
+              <div class="flex flex-col gap-2xs">
+                <div class="h-4 w-full rounded bg-surface-subtle"></div>
+                <div class="h-2 w-full rounded-full bg-border"></div>
+              </div>
+              <div class="flex flex-col gap-2xs">
+                <div class="h-4 w-full rounded bg-surface-subtle"></div>
+                <div class="h-2 w-4/5 rounded-full bg-border"></div>
+              </div>
+              <div class="flex flex-col gap-2xs">
+                <div class="h-4 w-full rounded bg-surface-subtle"></div>
+                <div class="h-2 w-3/5 rounded-full bg-border"></div>
+              </div>
+            </div>
+            <div class="pt-sm border-t border-border flex justify-between">
+              <div class="h-3 w-24 rounded bg-surface-subtle"></div>
+              <div class="h-3 w-20 rounded bg-surface-subtle"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Skeleton Table -->
+        <section class="flex flex-col gap-sm animate-pulse">
+          <div class="h-6 w-44 rounded bg-border"></div>
+          <div class="bg-surface border border-border rounded-md overflow-hidden">
+            <div class="h-11 bg-surface-subtle border-b border-border px-md flex items-center justify-between">
+              <div class="h-4 w-20 rounded bg-border"></div>
+              <div class="h-4 w-16 rounded bg-border"></div>
+              <div class="h-4 w-16 rounded bg-border"></div>
+              <div class="h-4 w-20 rounded bg-border"></div>
+            </div>
+            <div class="divide-y divide-border">
+              <div class="h-16 px-md flex items-center justify-between">
+                <div class="h-4 w-32 rounded bg-border"></div>
+                <div class="h-4 w-20 rounded bg-surface-subtle"></div>
+                <div class="h-4 w-16 rounded bg-surface-subtle"></div>
+                <div class="h-6 w-20 rounded-full bg-surface-subtle"></div>
+              </div>
+              <div class="h-16 px-md flex items-center justify-between">
+                <div class="h-4 w-28 rounded bg-border"></div>
+                <div class="h-4 w-20 rounded bg-surface-subtle"></div>
+                <div class="h-4 w-16 rounded bg-surface-subtle"></div>
+                <div class="h-6 w-20 rounded-full bg-surface-subtle"></div>
+              </div>
+              <div class="h-16 px-md flex items-center justify-between">
+                <div class="h-4 w-36 rounded bg-border"></div>
+                <div class="h-4 w-20 rounded bg-surface-subtle"></div>
+                <div class="h-4 w-16 rounded bg-surface-subtle"></div>
+                <div class="h-6 w-20 rounded-full bg-surface-subtle"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

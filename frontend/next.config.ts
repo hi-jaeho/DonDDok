@@ -7,12 +7,16 @@ const backendUrl = (
   "http://127.0.0.1:8080"
 ).replace(/\/+$/, "");
 
+const marketDataUrl = process.env.MARKET_DATA_URL ?? "http://127.0.0.1:8000";
+
 const config: NextConfig = {
   async redirects() {
     return [{ source: "/account", destination: "/settings", permanent: false }];
   },
   async rewrites() {
     return [
+      { source: "/api/market-data/history/:symbol", destination: `${marketDataUrl}/prices/:symbol` },
+      { source: "/api/market-data/:kind(quotes|valuations)", destination: `${marketDataUrl}/prices/:kind` },
       // The browser follows the documented prefix while these controllers use /api.
       ...["auth", "users", "community"].map((resource) => ({
         source: `/api/v1/${resource}/:path*`,

@@ -32,6 +32,47 @@ npx --yes pnpm@9.15.9 dev
 
 백엔드 로그인과 `GET /api/v1/users/me`가 구현되면 `frontend/.env.local`에 `AUTH_REQUIRED=true`를 설정해 로그인한 사용자만 메인 화면에 접근하도록 합니다.
 
+### 종목 검색 실행
+
+빈 MySQL에서 저장소 루트 기준으로 아래 명령을 실행하면 `donddok`에 테이블 22개와 종목 301개를 등록합니다. Workbench에서는 같은 파일을 열어 전체 실행할 수 있습니다.
+
+```sh
+mysql -u root -p < documents/setup_donddok.sql
+```
+
+기존 DB에 종목과 한글 업종을 반영할 때는 `backend/market-data/import_stocks.sql`을 실행합니다. `stocks`에 `name_ko` 컬럼이 이미 있으면 이어서 `backend/market-data/update_stock_names_ko.sql`을 실행합니다. 컬럼이 없다면 아래 명령으로 한 번 추가합니다.
+
+```sql
+ALTER TABLE stocks ADD COLUMN name_ko VARCHAR(100) NULL AFTER name;
+```
+
+`backend/.env.example`을 `backend/.env.local`로 복사한 뒤 MySQL 접속 정보를 입력합니다. `backend/`에서 `./gradlew bootRun`을 실행하면 Spring Boot가 이 파일을 읽어 MySQL에 연결합니다. `.env.local`은 Git에 올라가지 않습니다. 배포 환경에서는 같은 이름의 환경 변수로 설정할 수 있습니다.
+
+검색에는 `stocks` 테이블의 읽기 권한이 필요합니다. 상단 검색창에 `삼성전자`, `005930`, `AAPL` 등 종목명이나 종목 코드를 입력해 확인할 수 있습니다.
+
+### 검색 결과 시세 켜기
+
+종목 검색 목록의 현재가와 전일 대비 등락률은 FastAPI 시세 서버에서 가져옵니다. 저장소 루트에서 터미널을 하나 더 열고 실행합니다.
+
+```sh
+cd backend/market-data
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+macOS에서는 Homebrew로 Redis를 설치하고 실행할 수 있습니다.
+
+```sh
+brew install redis
+brew services start redis
+redis-cli ping
+```
+
+시세 서버는 기본적으로 `redis://127.0.0.1:6379/0`에 연결합니다. 다른 Redis를 쓰려면 시세 서버 실행 환경에 `REDIS_URL`을 설정합니다. 현재가는 1분, 투자 지표와 1년치 일봉은 15분 동안 재사용합니다. 기간 버튼을 바꿔도 같은 일봉 캐시에서 필요한 구간을 반환합니다. Yahoo Finance 갱신에 실패하면 Redis에 남아 있는 이전 값을 사용하며, Redis 연결 자체가 끊기면 Yahoo Finance로 직접 조회합니다.
+
+다른 주소를 쓰면 프론트의 `MARKET_DATA_URL`을 설정합니다. Yahoo Finance가 제공하는 최근 정규장 가격을 사용하며 시세가 지연될 수 있습니다. 등락률은 그 가격을 해당 거래일의 직전 거래일 종가와 비교한 값입니다.
+
 ## 기능별로 작업하기
 
 기능마다 담당자 한 명을 정하고, 담당자가 화면과 API를 연결해 동작까지 확인합니다. 최신 `develop`에서 기능 브랜치를 만든 뒤, 화면과 API를 함께 담은 PR을 `develop`으로 올립니다. 예를 들어 종목 검색은 `feat/stock-search` 브랜치에서 검색 화면과 검색 API를 함께 작업합니다.
@@ -66,4 +107,4 @@ npx --yes pnpm@9.15.9 dev
 | 팀원 2 | `feat/practice-portfolio` | 포트폴리오 |
 | 팀원 3 | `feat/practice-community` | 커뮤니티 |
 
-현재는 공통 화면과 연결 확인 API까지 실행됩니다. 로그인, DB, AI 연동 등 실제 기능은 각 담당자가 구현합니다. 제공된 DDL 문서와 아키텍처의 테이블 구성이 달라 자동 DB 마이그레이션은 기준 스키마가 확정된 뒤 추가합니다.
+공통 화면, 연결 확인 API, MySQL 기반 종목 검색을 실행할 수 있습니다. 제공된 DDL 문서와 아키텍처의 테이블 구성이 달라 자동 DB 마이그레이션은 기준 스키마가 확정된 뒤 추가합니다.
