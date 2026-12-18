@@ -2,6 +2,22 @@ spring:
   application:
     name: donddok
 
+  # MySQL 데이터베이스 연결
+  datasource:
+    url: jdbc:mysql://localhost:3306/donddok
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  # JPA 설정
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
 server:
   address: ${SERVER_ADDRESS:127.0.0.1}
   port: ${SERVER_PORT:8080}
