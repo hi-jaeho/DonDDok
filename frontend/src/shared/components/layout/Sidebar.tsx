@@ -23,7 +23,7 @@ export function Sidebar() {
           <div key={label} role="group" aria-label={label} className="sidebar-group">
             <p aria-hidden="true" className="sidebar-group-label">{label}</p>
             {items.map(({ href, label: itemLabel, icon }) => {
-              const active = pathname === href || pathname.startsWith(`${href}/`);
+              const active = pathname === href || (href !== "/stocks" && pathname.startsWith(`${href}/`));
               return (
                 <Link key={href} href={href} aria-current={active ? "page" : undefined} className="sidebar-link">
                   <LayoutIcon name={icon} />
@@ -35,12 +35,6 @@ export function Sidebar() {
         ))}
       </nav>
 
-      <div className="sidebar-account">
-        <Link href="/login" className="sidebar-link">
-          <LayoutIcon name="login" />
-          <span>로그인</span>
-        </Link>
-      </div>
     </aside>
   );
 }
