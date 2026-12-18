@@ -41,7 +41,8 @@ public class PortfolioHoldingService {
 
     // 4. 본인의 포트폴리오에 속한 보유 종목 조회
     // 보유 종목 수정 및 삭제 시 공통 사용
-    private PortfolioHolding findHolding(Long holdingId, Long portfolioId) {
+    private PortfolioHolding findHolding(
+            Long holdingId, Long portfolioId) {
 
         return holdingRepository
                 .findByHoldingIdAndPortfolioIdAndDeletedFalse(
@@ -50,31 +51,48 @@ public class PortfolioHoldingService {
     }
 
     // 5. 보유 수량 및 평균 매수가 유효성 검증
+    // 포트폴리오 최초 등록, 보유 종목 추가 및 수정 시 공통 사용
     static void validateHolding(
             BigDecimal quantity, BigDecimal avgBuyPrice) {
 
-        // 보유 수량 필수 입력 및 0 초과 확인
-        if (quantity == null || quantity.compareTo(BigDecimal.ZERO) <= 0) {
+        // 5-1. 보유 수량 필수 입력 및 1주 이상 확인
+        if (quantity == null ||
+                quantity.compareTo(BigDecimal.ONE) < 0) {
+
             throw PortfolioException.invalidInput(
-                    "보유 수량은 0보다 커야 합니다.");
+                    "보유 수량은 1주 이상이어야 합니다.");
         }
 
-        // 평균 매수가 필수 입력 및 0 초과 확인
-        if (avgBuyPrice == null || avgBuyPrice.compareTo(BigDecimal.ZERO) <= 0) {
+        // 5-2. 보유 수량 정수 여부 확인
+        // 소수점 뒤의 불필요한 0을 제거한 후 소수 부분 확인
+        if (quantity.stripTrailingZeros().scale() > 0) {
+
+            throw PortfolioException.invalidInput(
+                    "보유 수량은 정수만 입력 가능합니다.");
+        }
+
+        // 5-3. 보유 수량 최대 자릿수 확인
+        // MySQL DECIMAL(18,4) 기준 정수 최대 14자리 허용
+        if (quantity.compareTo(
+                new BigDecimal("100000000000000")) >= 0) {
+
+            throw PortfolioException.invalidInput(
+                    "보유 수량은 최대 14자리까지 입력 가능합니다.");
+        }
+
+        // 5-4. 평균 매수가 필수 입력 및 0 초과 확인
+        if (avgBuyPrice == null ||
+                avgBuyPrice.compareTo(BigDecimal.ZERO) <= 0) {
+
             throw PortfolioException.invalidInput(
                     "평균 매수가는 0보다 커야 합니다.");
         }
 
-        // 보유 수량 자릿수 검증
-        if (quantity.scale() > 4 ||
-                quantity.precision() - quantity.scale() > 14) {
-            throw PortfolioException.invalidInput(
-                    "보유 수량은 정수 14자리, 소수점 이하 4자리까지 입력 가능합니다.");
-        }
-
-        // 평균 매수가 자릿수 검증
+        // 5-5. 평균 매수가 자릿수 검증
+        // 정수 최대 14자리, 소수점 이하 최대 4자리 허용
         if (avgBuyPrice.scale() > 4 ||
                 avgBuyPrice.precision() - avgBuyPrice.scale() > 14) {
+
             throw PortfolioException.invalidInput(
                     "평균 매수가는 정수 14자리, 소수점 이하 4자리까지 입력 가능합니다.");
         }

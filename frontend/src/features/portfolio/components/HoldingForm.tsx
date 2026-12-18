@@ -1,37 +1,58 @@
 import { useState } from "react";
 import type { Stock, Holding } from "../types";
 
-// 1. 부모 컴포넌트에서 전달받는 데이터 및 기능
+// 1. 종목 검색 결과 및 시세 정보
+// TODO: 종목 검색 및 현재가 API 응답 형식 확정 후 타입 정리
+interface StockSearchResult extends Stock {
+  currentPrice?: number | null;
+  changeRate?: number | null;
+}
+
+// 2. 부모 컴포넌트에서 전달받는 데이터 및 기능
 interface HoldingFormProps {
-  stocks?: Stock[];
-  holdings: Holding[];
+  mode?: "create" | "add";
+  stocks?: StockSearchResult[];
+  holdings: Pick<Holding, "stockId">[];
   keyword: string;
   onKeywordChange: (keyword: string) => void;
   onAdd: (holding: Holding) => void;
+  onCancel?: () => void;
   currentPrice?: number;
+  isSubmitting?: boolean;
 }
 
+// 최초 등록 및 보유 종목 추가 공통 입력 화면
 export default function HoldingForm({
+  mode = "create",
   stocks,
   holdings,
   keyword,
   onKeywordChange,
   onAdd,
+  onCancel,
   currentPrice,
+  isSubmitting = false,
 }: HoldingFormProps) {
-  // 2. 보유 종목 입력 정보 관리
-  const [selectedStock, setSelectedStock] = useState<Stock | null>(null);
+  // 3. 현재 화면 구분
+  const isAddMode = mode === "add";
+
+  // 4. 보유 종목 입력 정보 관리
+  const [selectedStock, setSelectedStock] =
+    useState<StockSearchResult | null>(null);
+
   const [quantity, setQuantity] = useState("");
   const [avgBuyPrice, setAvgBuyPrice] = useState("");
   const [error, setError] = useState("");
 
-  // 3. 이미 추가한 종목을 검색 결과에서 제외
+  // 5. 이미 등록된 보유 종목을 검색 결과에서 제외
   const availableStocks = stocks?.filter(
     (stock) =>
-      !holdings.some((holding) => holding.stockId === stock.stockId)
+      !holdings.some(
+        (holding) => holding.stockId === stock.stockId
+      )
   );
 
-  // 4. 검색어 변경 시 기존 선택 정보 초기화
+  // 6. 검색어 변경 시 기존 선택 정보 초기화
   const handleKeywordChange = (value: string) => {
     onKeywordChange(value);
     setSelectedStock(null);
@@ -40,33 +61,23 @@ export default function HoldingForm({
     setError("");
   };
 
-  // 5. 검색 결과에서 종목 선택
-  const handleSelectStock = (stock: Stock) => {
+  // 7. 검색 결과에서 종목 선택
+  const handleSelectStock = (stock: StockSearchResult) => {
+    if (selectedStock?.stockId !== stock.stockId) {
+      setQuantity("");
+      setAvgBuyPrice("");
+    }
+
     setSelectedStock(stock);
-    onKeywordChange(stock.stockName);
     setError("");
-  };
 
-  // 6. 현재가를 평균 매입 단가에 적용
-  // TODO: 현재가 API 연동 후 선택한 종목의 현재가 전달
-  const handleApplyCurrentPrice = () => {
-    if (currentPrice != null && currentPrice > 0) {
-      const price = String(currentPrice);
-
-      // 현재가도 평균 매입 단가 입력 정책에 맞는지 확인
-      if (!isValidPrice(price)) {
-        setError("현재가가 평균 매입 단가의 입력 범위를 벗어났습니다.");
-        return;
-      }
-
-      setAvgBuyPrice(price);
-      setError("");
+    if (!isAddMode) {
+      onKeywordChange(stock.stockName);
     }
   };
 
-  // 7. 보유 수량 입력 제한
+  // 8. 보유 수량 입력 제한
   // 숫자만 허용하며 최대 14자리까지 입력 가능
-  // 빈 문자열은 입력값을 지울 수 있도록 허용
   const handleQuantityInput = (value: string) => {
     if (/^\d{0,14}$/.test(value)) {
       setQuantity(value);
@@ -74,28 +85,24 @@ export default function HoldingForm({
     }
   };
 
-  // 8. 평균 매입 단가 입력 제한
-  // 숫자와 소수점 1개만 허용
+  // 9. 평균 매입 단가 입력 제한
   // 정수 최대 14자리, 소수점 이하 최대 4자리 허용
   const handlePriceInput = (value: string) => {
     const pattern = /^\d{1,14}(\.\d{0,4})?$/;
 
-    // 빈 문자열은 입력값을 지울 수 있도록 허용
     if (value === "" || pattern.test(value)) {
       setAvgBuyPrice(value);
       setError("");
     }
   };
 
-  // 9. 보유 수량 최종 유효성 검사
+  // 10. 보유 수량 최종 유효성 검사
   // 1주 이상의 정수만 등록 가능
   const isValidQuantity = (value: string) => {
     return /^\d{1,14}$/.test(value) && Number(value) >= 1;
   };
 
-  // 10. 평균 매입 단가 최종 유효성 검사
-  // 0보다 큰 숫자만 등록 가능
-  // 정수 최대 14자리, 소수점 이하 최대 4자리 허용
+  // 11. 평균 매입 단가 최종 유효성 검사
   const isValidPrice = (value: string) => {
     return (
       /^\d{1,14}(\.\d{1,4})?$/.test(value) &&
@@ -103,8 +110,88 @@ export default function HoldingForm({
     );
   };
 
-  // 11. 보유 종목 목록에 추가
+  // 12. 선택한 종목의 현재가
+  // TODO: 현재가 API 연동 후 선택한 종목과 일치하는 시세 전달
+  const selectedPrice = selectedStock
+    ? selectedStock.currentPrice ?? currentPrice
+    : undefined;
+
+  // 13. 현재가를 평균 매입 단가에 적용
+  const handleApplyCurrentPrice = () => {
+    if (selectedPrice == null || selectedPrice <= 0) {
+      return;
+    }
+
+    const price = String(selectedPrice);
+
+    if (!isValidPrice(price)) {
+      setError("현재가가 평균 매입 단가 입력 범위를 벗어났습니다.");
+      return;
+    }
+
+    setAvgBuyPrice(price);
+    setError("");
+  };
+
+  // 14. 예상 매입 총액 실시간 계산
+  // 화면 표시용 계산이며 실제 자산 분석은 백엔드에서 처리
+  const estimatedAmount =
+    selectedStock &&
+    isValidQuantity(quantity) &&
+    isValidPrice(avgBuyPrice)
+      ? Number(quantity) * Number(avgBuyPrice)
+      : null;
+
+  // 15. 종목별 거래 통화에 따른 금액 표시
+  const formatCurrency = (
+    value: number | null | undefined,
+    currency: string
+  ) => {
+    if (value == null || !Number.isFinite(value)) {
+      return "-";
+    }
+
+    return new Intl.NumberFormat("ko-KR", {
+      style: "currency",
+      currency,
+      maximumFractionDigits: 4,
+    }).format(value);
+  };
+
+  // 16. 거래 통화별 단위 표시
+  const getCurrencyLabel = (currency: string) => {
+    switch (currency) {
+      case "KRW":
+        return "원";
+      case "USD":
+        return "달러";
+      case "JPY":
+        return "엔";
+      default:
+        return currency;
+    }
+  };
+
+  // 17. 종목 등락률 표시
+  const formatChangeRate = (rate?: number | null) => {
+    if (rate == null) return "-";
+
+    return `${rate > 0 ? "+" : ""}${rate.toFixed(2)}%`;
+  };
+
+  // 18. 종목 등락률 색상 구분
+  const getChangeColor = (rate?: number | null) => {
+    if (rate == null || rate === 0) {
+      return "text-gray-500";
+    }
+
+    return rate > 0 ? "text-green-600" : "text-red-500";
+  };
+
+  // 19. 보유 종목 추가
   const handleAddHolding = () => {
+    if (isSubmitting) return;
+
     // 종목 선택 여부 확인
     if (!selectedStock) {
       setError("종목을 선택해주세요.");
@@ -112,7 +199,11 @@ export default function HoldingForm({
     }
 
     // 동일 종목 중복 등록 방지
-    if (holdings.some((item) => item.stockId === selectedStock.stockId)) {
+    if (
+      holdings.some(
+        (holding) => holding.stockId === selectedStock.stockId
+      )
+    ) {
       setError("이미 추가한 종목입니다.");
       return;
     }
@@ -131,53 +222,77 @@ export default function HoldingForm({
       return;
     }
 
-    // 선택한 종목과 입력 정보를 부모 컴포넌트에 전달
+    // 선택한 종목과 매입 정보를 부모 컴포넌트에 전달
     onAdd({
       ...selectedStock,
       quantity: Number(quantity),
       avgBuyPrice: Number(avgBuyPrice),
     });
 
-    // 추가 완료 후 입력 정보 초기화
-    setSelectedStock(null);
-    onKeywordChange("");
-    setQuantity("");
-    setAvgBuyPrice("");
-    setError("");
+    // 최초 등록 화면에서는 목록 추가 후 입력값 초기화
+    if (!isAddMode) {
+      setSelectedStock(null);
+      onKeywordChange("");
+      setQuantity("");
+      setAvgBuyPrice("");
+      setError("");
+    }
+
+    // TODO [보유 종목 추가 API 연동]
+    // 추가 팝업에서는 부모 컴포넌트가 서버 저장 성공 여부 확인
+    // 저장 성공 시 팝업 닫기 및 포트폴리오 재조회
+    // 저장 실패 시 입력값 유지 및 오류 메시지 표시
   };
 
   return (
-    <section className="rounded-2xl border border-gray-200 bg-white p-6 md:p-8">
-      {/* 1. 보유 종목 추가 제목 */}
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-3">
-          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-blue-600 text-sm font-bold text-white">
-            2
-          </span>
+    <section
+      className={
+        isAddMode
+          ? "space-y-5"
+          : "rounded-2xl border border-gray-200 bg-white p-6 md:p-8"
+      }
+    >
+      {/* 1. 최초 포트폴리오 등록 화면에서만 표시 */}
+      {!isAddMode && (
+        <>
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-3">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-blue-600 text-sm font-bold text-white">
+                2
+              </span>
 
-          <h2 className="text-lg font-bold text-gray-900">
-            보유 종목 추가
-          </h2>
+              <h2 className="text-lg font-bold text-gray-900">
+                보유 종목 추가
+              </h2>
+            </div>
+
+            <span className="text-xs text-gray-500">
+              등록 후 언제든 추가·수정 가능
+            </span>
+          </div>
+
+          <p className="mb-6 rounded-lg bg-blue-50 px-4 py-3 text-sm text-blue-700">
+            맞춤형 리포트를 받으려면 보유 종목을 1개 이상 등록해주세요.
+          </p>
+        </>
+      )}
+
+      {/* 2. 종목 검색 및 선택 */}
+      <div>
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <label
+            htmlFor="stockSearch"
+            className="text-sm font-semibold text-gray-700"
+          >
+            종목 검색 및 선택
+          </label>
+
+          {isAddMode && (
+            <span className="text-xs text-gray-500">
+              기존 보유 종목 제외됨
+            </span>
+          )}
         </div>
-
-        <span className="text-xs text-gray-500">
-          등록 후 언제든 추가·수정 가능
-        </span>
-      </div>
-
-      {/* 2. 보유 종목 필수 등록 안내 */}
-      <p className="mb-6 rounded-lg bg-blue-50 px-4 py-3 text-sm text-blue-700">
-        맞춤형 리포트를 받으려면 보유 종목을 1개 이상 등록해주세요.
-      </p>
-
-      {/* 3. 종목 검색 및 선택 */}
-      <div className="relative">
-        <label
-          htmlFor="stockSearch"
-          className="mb-2 block text-sm font-semibold text-gray-700"
-        >
-          종목 검색 및 선택
-        </label>
 
         <div className="relative">
           <svg
@@ -197,18 +312,25 @@ export default function HoldingForm({
 
           <input
             id="stockSearch"
-            type="text"
+            type="search"
             placeholder="종목명 또는 티커를 검색하세요."
             value={keyword}
             onChange={(e) => handleKeywordChange(e.target.value)}
             autoComplete="off"
+            disabled={isSubmitting}
             className="w-full rounded-lg border border-gray-300 py-3 pl-12 pr-4 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
           />
         </div>
 
-        {/* TODO: 팀원 종목 검색 API 연동 후 실제 검색 결과 전달 */}
-        {keyword.trim() && !selectedStock && (
-          <div className="mt-2 max-h-60 overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-sm">
+        {/* 3. 종목 검색 결과 */}
+        {/* TODO [종목 검색 API 연동] */}
+        {/* 최초 등록 화면은 팀원의 종목 검색 API 사용 */}
+        {/* 추가 팝업은 기존 보유 종목 제외 검색 API 사용 */}
+        {/* GET /api/v1/portfolios/me/searchable-stocks */}
+        {/* 현재가 및 등락률은 시세 API 연동 후 표시 */}
+
+        {keyword.trim() && (isAddMode || !selectedStock) && (
+          <div className="mt-3 max-h-60 overflow-y-auto rounded-lg border border-gray-200 bg-white">
             {availableStocks === undefined ? (
               <p className="p-4 text-sm text-gray-500">
                 종목 검색 기능 연동 예정입니다.
@@ -218,35 +340,88 @@ export default function HoldingForm({
                 추가 가능한 종목이 없습니다.
               </p>
             ) : (
-              availableStocks.map((stock) => (
-                <button
-                  key={stock.stockId}
-                  type="button"
-                  onClick={() => handleSelectStock(stock)}
-                  className="flex w-full items-center justify-between border-b border-gray-100 px-4 py-3 text-left last:border-0 hover:bg-blue-50"
-                >
-                  <div>
-                    <p className="text-sm font-semibold text-gray-900">
-                      {stock.stockName}
-                    </p>
+              availableStocks.map((stock) => {
+                const isSelected =
+                  selectedStock?.stockId === stock.stockId;
 
-                    <p className="mt-1 text-xs text-gray-500">
-                      {stock.ticker} · {stock.market}
-                    </p>
-                  </div>
+                return (
+                  <button
+                    key={stock.stockId}
+                    type="button"
+                    onClick={() => handleSelectStock(stock)}
+                    disabled={isSubmitting}
+                    aria-pressed={isSelected}
+                    className={`flex w-full items-center justify-between gap-3 border-b border-gray-100 px-4 py-3 text-left transition last:border-0 ${
+                      isSelected
+                        ? "bg-blue-50"
+                        : "hover:bg-gray-50"
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      {/* 선택 여부 표시 */}
+                      <span
+                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
+                          isSelected
+                            ? "border-blue-600 bg-blue-600"
+                            : "border-gray-300"
+                        }`}
+                      >
+                        {isSelected && (
+                          <svg
+                            width="14"
+                            height="14"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="white"
+                            strokeWidth="3"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d="M5 12l4 4L19 6" />
+                          </svg>
+                        )}
+                      </span>
 
-                  <span className="text-xs text-gray-500">
-                    {stock.currency}
-                  </span>
-                </button>
-              ))
+                      {/* 종목명, 티커 및 거래소 */}
+                      <div>
+                        <p className="text-sm font-semibold text-gray-900">
+                          {stock.stockName}
+                        </p>
+
+                        <p className="mt-1 text-xs text-gray-500">
+                          {stock.ticker} · {stock.market}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* 종목 현재가 및 등락률 */}
+                    <div className="shrink-0 text-right">
+                      <p className="text-sm font-semibold text-gray-900">
+                        {formatCurrency(
+                          stock.currentPrice,
+                          stock.currency
+                        )}
+                      </p>
+
+                      <p
+                        className={`mt-1 text-xs ${getChangeColor(
+                          stock.changeRate
+                        )}`}
+                      >
+                        {formatChangeRate(stock.changeRate)}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })
             )}
           </div>
         )}
       </div>
 
-      {/* 4. 선택한 종목 정보 */}
-      {selectedStock && (
+      {/* 4. 최초 등록 화면에서 선택한 종목 정보 표시 */}
+      {!isAddMode && selectedStock && (
         <div className="mt-3 rounded-lg bg-gray-50 px-4 py-3">
           <p className="text-sm font-semibold text-gray-900">
             {selectedStock.stockName}
@@ -260,7 +435,7 @@ export default function HoldingForm({
       )}
 
       {/* 5. 보유 수량 및 평균 매입 단가 입력 */}
-      <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
+      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
         {/* 보유 수량 */}
         <div>
           <label
@@ -276,6 +451,7 @@ export default function HoldingForm({
             inputMode="numeric"
             placeholder="예: 10"
             value={quantity}
+            disabled={isSubmitting}
             onChange={(e) => handleQuantityInput(e.target.value)}
             className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
           />
@@ -283,20 +459,26 @@ export default function HoldingForm({
 
         {/* 평균 매입 단가 */}
         <div>
-          <div className="mb-2 flex items-center justify-between">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-1">
             <label
               htmlFor="avgBuyPrice"
               className="text-sm font-semibold text-gray-700"
             >
               평균 매입 단가
-              {selectedStock && ` (${selectedStock.currency})`}
+              {selectedStock &&
+                ` (${getCurrencyLabel(selectedStock.currency)})`}
             </label>
 
             {/* TODO: 현재가 API 연동 후 사용 */}
             <button
               type="button"
               onClick={handleApplyCurrentPrice}
-              disabled={!selectedStock || !currentPrice || currentPrice <= 0}
+              disabled={
+                isSubmitting ||
+                !selectedStock ||
+                selectedPrice == null ||
+                selectedPrice <= 0
+              }
               className="text-xs font-semibold text-blue-600 hover:text-blue-700 disabled:cursor-not-allowed disabled:text-gray-400"
             >
               현재가 적용
@@ -309,27 +491,91 @@ export default function HoldingForm({
             inputMode="decimal"
             placeholder="예: 70000"
             value={avgBuyPrice}
+            disabled={isSubmitting}
             onChange={(e) => handlePriceInput(e.target.value)}
             className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
           />
         </div>
       </div>
 
-      {/* 6. 입력 오류 안내 */}
+      {/* 6. 보유 종목 추가 팝업의 예상 매입 총액 */}
+      {isAddMode && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-blue-100 bg-blue-50 p-4">
+          <div>
+            <p className="text-sm font-semibold text-gray-900">
+              예상 매입 총액
+            </p>
+
+            <p className="mt-1 text-xs text-gray-600">
+              선택 종목: {selectedStock?.stockName ?? "-"}
+            </p>
+          </div>
+
+          <p className="break-all text-lg font-bold text-blue-600">
+            {selectedStock
+              ? formatCurrency(
+                  estimatedAmount,
+                  selectedStock.currency
+                )
+              : "-"}
+          </p>
+        </div>
+      )}
+
+      {/* 7. 입력 오류 안내 */}
       {error && (
         <p role="alert" className="mt-3 text-sm text-red-500">
           {error}
         </p>
       )}
 
-      {/* 7. 보유 종목 목록 추가 버튼 */}
-      <button
-        type="button"
-        onClick={handleAddHolding}
-        className="mt-6 w-full rounded-lg bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-700"
-      >
-        + 목록에 추가
-      </button>
+      {/* 8. 화면별 하단 버튼 */}
+      {isAddMode ? (
+        // 보유 종목 추가 팝업
+        <div className="flex items-center justify-end gap-3 pt-2">
+          <button
+            type="button"
+            onClick={onCancel}
+            disabled={isSubmitting}
+            className="rounded-lg border border-gray-300 bg-white px-5 py-3 text-sm font-semibold text-gray-700 transition hover:bg-gray-50"
+          >
+            취소
+          </button>
+
+          <button
+            type="button"
+            onClick={handleAddHolding}
+            disabled={isSubmitting}
+            className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 12l4 4L19 6" />
+            </svg>
+
+            {isSubmitting ? "추가 중..." : "포트폴리오에 추가"}
+          </button>
+        </div>
+      ) : (
+        // 포트폴리오 최초 등록 화면
+        <button
+          type="button"
+          onClick={handleAddHolding}
+          disabled={isSubmitting}
+          className="mt-6 w-full rounded-lg bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-700"
+        >
+          + 목록에 추가
+        </button>
+      )}
     </section>
   );
 }
