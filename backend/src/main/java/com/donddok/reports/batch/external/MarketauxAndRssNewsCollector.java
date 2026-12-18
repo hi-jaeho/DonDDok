@@ -17,6 +17,7 @@ import org.w3c.dom.NodeList;
 
 import javax.xml.parsers.DocumentBuilderFactory;
 import java.io.ByteArrayInputStream;
+import java.net.URI;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
@@ -24,6 +25,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -75,6 +77,8 @@ public class MarketauxAndRssNewsCollector implements NewsCollector {
     private List<CollectedNewsArticle> fetchFromMarketaux(LocalDate reportDate) {
         List<CollectedNewsArticle> results = new ArrayList<>();
         String publishedAfter = newsCutoff(reportDate)
+                .atZone(KST)
+                .withZoneSameInstant(ZoneOffset.UTC)
                 .format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm"));
         String token = marketauxApiToken.trim();
 
@@ -89,7 +93,7 @@ public class MarketauxAndRssNewsCollector implements NewsCollector {
                         .toUriString();
 
                 String body = restClient.get()
-                        .uri(uri)
+                        .uri(URI.create(uri))
                         .retrieve()
                         .body(String.class);
 
@@ -168,7 +172,7 @@ public class MarketauxAndRssNewsCollector implements NewsCollector {
                     query, hl, gl, ceid
             );
             String xml = restClient.get()
-                    .uri(url)
+                    .uri(URI.create(url))
                     .retrieve()
                     .body(String.class);
             if (xml == null || xml.isBlank()) {
