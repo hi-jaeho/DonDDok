@@ -12,6 +12,7 @@ const config: NextConfig = {
     return [
       { source: "/api/market-data/history/:symbol", destination: `${marketDataUrl}/prices/:symbol` },
       { source: "/api/market-data/:kind(quotes|valuations)", destination: `${marketDataUrl}/prices/:kind` },
+      { source: "/ai/v1/:path*", destination: `${backendUrl}/ai/v1/:path*` },
       { source: "/api/v1/:path*", destination: `${backendUrl}/api/v1/:path*` },
     ];
   },

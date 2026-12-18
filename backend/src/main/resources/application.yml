@@ -1,6 +1,6 @@
 spring:
   config:
-    import: "optional:file:./.env.local[.properties]"
+    import: "optional:file:./.env[.properties],optional:file:./backend/.env[.properties]"
   application:
     name: donddok
   datasource:
@@ -10,6 +10,13 @@ spring:
     hikari:
       initialization-fail-timeout: -1
       connection-timeout: 3000
+
+donddok:
+  ai:
+    gemini-api-key: ${GEMINI_API_KEY:}
+    gemini-model: ${GEMINI_MODEL:gemini-3.5-flash-lite}
+  chat:
+    guest-mode: ${CHAT_GUEST_MODE:false}
 
 server:
   address: ${SERVER_ADDRESS:127.0.0.1}
