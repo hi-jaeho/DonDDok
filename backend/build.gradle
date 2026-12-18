@@ -18,28 +18,7 @@ repositories {
 
 dependencies {
     implementation platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES)
-
-    // REST API
     implementation 'org.springframework.boot:spring-boot-starter-web'
-<<<<<<< HEAD
-
-    // JPA
-    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
-
-    // MySQL 연결
-    runtimeOnly 'com.mysql:mysql-connector-j'
-
-    // 테스트 라이브러리
-    testImplementation 'org.springframework.boot:spring-boot-starter-test'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-}
-
-    // JUnit 5 테스트 실행 설정
-    tasks.named('test') {
-        useJUnitPlatform()
-}
-
-=======
     implementation 'org.springframework.boot:spring-boot-starter-jdbc'
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
     implementation 'org.springframework.security:spring-security-crypto'
@@ -49,5 +28,11 @@ dependencies {
     runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.12.6'
 
     runtimeOnly 'com.mysql:mysql-connector-j'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
->>>>>>> develop
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
