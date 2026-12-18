@@ -1,6 +1,24 @@
 spring:
   application:
     name: donddok
+  config:
+    import:
+      - "optional:file:../../DonDDok/backend/.env[.properties]"
+      - "optional:file:../DonDDok/backend/.env[.properties]"
+      - "optional:file:./backend/.env[.properties]"
+      - "optional:file:./.env[.properties]"
+      - "optional:file:./.env.local[.properties]"
+  datasource:
+    url: ${DB_URL:jdbc:mysql://127.0.0.1:3306/DonDDok}
+    username: ${DB_USERNAME:DON}
+    password: ${DB_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: true
+    properties:
+      hibernate:
+        'format_sql': true
 
   # MySQL 데이터베이스 연결
   datasource:
@@ -20,4 +38,12 @@ spring:
 
 server:
   address: ${SERVER_ADDRESS:127.0.0.1}
+<<<<<<< HEAD
   port: ${SERVER_PORT:8080}
+=======
+  port: ${SERVER_PORT:8080}
+
+jwt:
+  secret: ${JWT_SECRET:donddok-local-dev-secret-key-must-be-at-least-32-bytes-long}
+  expiration-ms: ${JWT_EXPIRATION_MS:3600000}
+>>>>>>> develop
