@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import Link from "next/link";
+import { LayoutIcon } from "@/shared/components/layout/LayoutIcon";
 import { useRouter } from "next/navigation";
 import { checkEmailDuplicateRequest, signupRequest } from "../api";
 
@@ -108,35 +109,38 @@ export default function SignupPage() {
   }
 
   return (
-    <div>
-      <div role="tablist" aria-label="인증 화면 전환">
-        <Link href="/login" role="tab" aria-selected="false">
+    <section className="auth-card" aria-label="회원가입">
+      <nav className="auth-tabs" aria-label="인증 화면 전환">
+        <Link href="/login">
           로그인
         </Link>
-        <Link href="/signup" role="tab" aria-selected="true">
+        <Link href="/signup" aria-current="page">
           회원가입
         </Link>
-      </div>
+      </nav>
 
-      <h1>회원가입</h1>
-
-      <form onSubmit={handleSubmit} noValidate>
-        <div>
+      <form className="auth-form" onSubmit={handleSubmit} noValidate>
+        <div className="auth-field">
           <label htmlFor="email">이메일</label>
-          <input
-            id="email"
-            type="email"
-            value={email}
-            onChange={(e) => handleEmailChange(e.target.value)}
-            placeholder="example@email.com"
-          />
-          <button
-            type="button"
-            onClick={handleCheckEmail}
-            disabled={isCheckingEmail}
-          >
-            {isCheckingEmail ? "확인 중..." : "중복 확인"}
-          </button>
+          <div className="auth-email-row">
+            <input
+              id="email"
+              type="email"
+              value={email}
+              disabled={isCheckingEmail}
+              onChange={(e) => handleEmailChange(e.target.value)}
+              autoComplete="email"
+              placeholder="name@example.com"
+            />
+            <button
+              type="button"
+              className="auth-secondary"
+              onClick={handleCheckEmail}
+              disabled={isCheckingEmail}
+            >
+              {isCheckingEmail ? "확인 중..." : "중복 확인"}
+            </button>
+          </div>
           {emailCheckMessage && (
             <p role={isEmailAvailable ? "status" : "alert"}>
               {emailCheckMessage}
@@ -144,39 +148,50 @@ export default function SignupPage() {
           )}
         </div>
 
-        <div>
-          <label htmlFor="password">비밀번호</label>
-          <input
-            id="password"
-            type={showPassword ? "text" : "password"}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-          <button
-            type="button"
-            onClick={() => setShowPassword((prev) => !prev)}
-          >
-            {showPassword ? "숨기기" : "보기"}
-          </button>
-        </div>
-
-        <div>
+        <div className="auth-field">
           <label htmlFor="nickname">닉네임</label>
           <input
             id="nickname"
             type="text"
             value={nickname}
             onChange={(e) => setNickname(e.target.value)}
-            placeholder="2~12자"
+            autoComplete="nickname"
+            placeholder="커뮤니티에서 사용할 닉네임 (2~12자)"
           />
+        </div>
+
+        <div className="auth-field">
+          <label htmlFor="password">비밀번호</label>
+          <div className="auth-password">
+            <input
+              id="password"
+              type={showPassword ? "text" : "password"}
+              autoComplete="new-password"
+              placeholder="8자 이상 영문, 숫자, 특수문자 조합"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+            <button
+              type="button"
+              aria-label={showPassword ? "비밀번호 숨기기" : "비밀번호 보기"}
+              onClick={() => setShowPassword((prev) => !prev)}
+            >
+              <LayoutIcon name={showPassword ? "visibility_off" : "visibility"} />
+            </button>
+          </div>
         </div>
 
         {errorMessage && <p role="alert">{errorMessage}</p>}
 
-        <button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? "가입 중..." : "회원가입"}
+        <button className="auth-submit" type="submit" disabled={isSubmitting}>
+          {isSubmitting ? "가입 중..." : "회원가입 완료하기"}
         </button>
       </form>
-    </div>
+
+      <p className="auth-footer">
+        이미 계정이 있으신가요?
+        <Link href="/login">로그인하기</Link>
+      </p>
+    </section>
   );
 }

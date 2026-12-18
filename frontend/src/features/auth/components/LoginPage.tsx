@@ -2,13 +2,16 @@
 
 import { FormEvent, useState } from "react";
 import Link from "next/link";
+import { LayoutIcon } from "@/shared/components/layout/LayoutIcon";
 import { useRouter } from "next/navigation";
 import { loginRequest } from "../api";
 
+const isDevelopment = process.env.NODE_ENV === "development";
+
 export default function LoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState(isDevelopment ? "review-dev@example.test" : "");
+  const [password, setPassword] = useState(isDevelopment ? "DonddokDev123!" : "");
   const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -52,52 +55,61 @@ export default function LoginPage() {
   }
 
   return (
-    <div>
-      <div role="tablist" aria-label="인증 화면 전환">
-        <Link href="/login" role="tab" aria-selected="true">
+    <section className="auth-card" aria-label="로그인">
+      <nav className="auth-tabs" aria-label="인증 화면 전환">
+        <Link href="/login" aria-current="page">
           로그인
         </Link>
-        <Link href="/signup" role="tab" aria-selected="false">
+        <Link href="/signup">
           회원가입
         </Link>
-      </div>
+      </nav>
 
-      <h1>로그인</h1>
-
-      <form onSubmit={handleSubmit} noValidate>
-        <div>
+      <form className="auth-form" onSubmit={handleSubmit} noValidate>
+        <div className="auth-field">
           <label htmlFor="email">이메일</label>
           <input
             id="email"
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="example@email.com"
+            autoComplete="email"
+            placeholder="name@example.com"
           />
         </div>
 
-        <div>
+        <div className="auth-field">
           <label htmlFor="password">비밀번호</label>
-          <input
-            id="password"
-            type={showPassword ? "text" : "password"}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-          <button
-            type="button"
-            onClick={() => setShowPassword((prev) => !prev)}
-          >
-            {showPassword ? "숨기기" : "보기"}
-          </button>
+          <div className="auth-password">
+            <input
+              id="password"
+              type={showPassword ? "text" : "password"}
+              autoComplete="current-password"
+              placeholder="비밀번호를 입력하세요"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+            <button
+              type="button"
+              aria-label={showPassword ? "비밀번호 숨기기" : "비밀번호 보기"}
+              onClick={() => setShowPassword((prev) => !prev)}
+            >
+              <LayoutIcon name={showPassword ? "visibility_off" : "visibility"} />
+            </button>
+          </div>
         </div>
 
         {errorMessage && <p role="alert">{errorMessage}</p>}
 
-        <button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? "로그인 중..." : "로그인"}
+        <button className="auth-submit" type="submit" disabled={isSubmitting}>
+          {isSubmitting ? "로그인 중..." : "로그인하기"}
         </button>
       </form>
-    </div>
+
+      <p className="auth-footer">
+        아직 계정이 없으신가요?
+        <Link href="/signup">회원가입하기</Link>
+      </p>
+    </section>
   );
 }

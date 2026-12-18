@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getAccessToken } from "@/shared/lib/auth-token";
 import LogoutButton from "@/features/auth/components/LogoutButton";
-import { BasicUserInfo, getMyBasicInfoRequest } from "../api";
+import { getMyBasicInfoRequest } from "@/features/settings/api";
+import type { BasicUserInfo } from "@/features/settings/types";
 
 function formatJoinedDate(dateValue?: string): string {
   if (!dateValue) {

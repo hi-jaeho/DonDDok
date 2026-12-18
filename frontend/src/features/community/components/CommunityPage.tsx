@@ -1,5 +1,9 @@
 "use client";
 
+import { apiFetch } from "@/shared/api/client";
+import { getAccessToken } from "@/shared/lib/auth-token";
+import { getMyBasicInfoRequest } from "@/features/settings/api";
+
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 
@@ -13,48 +17,6 @@ interface PostItem {
   likeCount?: number;
   commentCount?: number;
   createdAt?: string;
-}
-
-interface CurrentUser {
-  id: number;
-  username?: string;
-  nickname?: string;
-  name?: string;
-}
-
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8080";
-
-async function requestCommunity(path: string, init?: RequestInit) {
-  const token =
-    typeof window !== "undefined" ? localStorage.getItem("donddok_access_token") : null;
-  const headers = new Headers(init?.headers);
-  if (!headers.has("Content-Type") && init?.body) {
-    headers.set("Content-Type", "application/json");
-  }
-  if (token && !headers.has("Authorization")) {
-    headers.set("Authorization", `Bearer ${token}`);
-  }
-  return fetch(`${API_BASE_URL}${path}`, {
-    ...init,
-    headers,
-  });
-}
-
-function decodeUserIdFromToken(): number | null {
-  if (typeof window === "undefined") return null;
-  const token = localStorage.getItem("donddok_access_token");
-  if (!token) return null;
-  try {
-    const payloadBase64 = token.split(".")[1];
-    if (!payloadBase64) return null;
-    const normalized = payloadBase64.replace(/-/g, "+").replace(/_/g, "/");
-    const decoded = JSON.parse(atob(normalized));
-    const rawId = decoded.userId ?? decoded.id ?? decoded.sub;
-    const parsed = Number(rawId);
-    return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
-  } catch {
-    return null;
-  }
 }
 
 export default function CommunityPage() {
@@ -71,27 +33,29 @@ export default function CommunityPage() {
   const [error, setError] = useState<string | null>(null);
 
   const loadCurrentUser = async () => {
-    const fallbackId = decodeUserIdFromToken();
+    const token = getAccessToken();
+    if (!token) {
+      setCurrentUserId(null);
+      return;
+    }
+
     try {
-      const res = await requestCommunity("/api/users/me");
-      if (res.ok) {
-        const me: CurrentUser = await res.json();
-        if (typeof me.id === "number") {
-          setCurrentUserId(me.id);
-          return;
-        }
+      const me = await getMyBasicInfoRequest();
+      if (getAccessToken() === token) {
+        setCurrentUserId(typeof me.id === "number" ? me.id : null);
       }
     } catch {
-      // fallback to token payload if /api/users/me is unavailable
+      if (!getAccessToken() || getAccessToken() === token) {
+        setCurrentUserId(null);
+      }
     }
-    setCurrentUserId(fallbackId);
   };
 
   const loadPosts = async () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await requestCommunity("/api/community/posts");
+      const res = await apiFetch("/api/v1/community/posts");
       if (!res.ok) {
         throw new Error(`목록 조회 실패 (${res.status})`);
       }
@@ -120,7 +84,7 @@ export default function CommunityPage() {
     setError(null);
     setMessage(null);
     try {
-      const res = await requestCommunity("/api/community/posts", {
+      const res = await apiFetch("/api/v1/community/posts", {
         method: "POST",
         body: JSON.stringify({ title: title.trim(), content: content.trim() }),
       });
@@ -154,7 +118,7 @@ export default function CommunityPage() {
     setError(null);
     setMessage(null);
     try {
-      const res = await requestCommunity(`/api/community/posts/${id}`, {
+      const res = await apiFetch(`/api/v1/community/posts/${id}`, {
         method: "PUT",
         body: JSON.stringify({ title: editTitle.trim(), content: editContent.trim() }),
       });
@@ -173,7 +137,7 @@ export default function CommunityPage() {
     setError(null);
     setMessage(null);
     try {
-      const res = await requestCommunity(`/api/community/posts/${id}`, {
+      const res = await apiFetch(`/api/v1/community/posts/${id}`, {
         method: "DELETE",
       });
       if (!res.ok) {

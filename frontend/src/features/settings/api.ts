@@ -7,7 +7,7 @@ import type {
 } from "./types";
 
 export async function getMyBasicInfoRequest(): Promise<BasicUserInfo> {
-  const response = await apiFetch("/api/users/me", {
+  const response = await apiFetch("/api/v1/users/me", {
     method: "GET",
   });
 
@@ -28,7 +28,7 @@ export async function getMyBasicInfoRequest(): Promise<BasicUserInfo> {
 export async function changePasswordRequest(
   payload: PasswordChangePayload
 ): Promise<string> {
-  const response = await apiFetch("/api/users/me/password", {
+  const response = await apiFetch("/api/v1/users/me/password", {
     method: "PATCH",
     body: JSON.stringify(payload),
   });
@@ -43,7 +43,7 @@ export async function changePasswordRequest(
 }
 
 export async function getUserSettingsRequest(): Promise<UserSettings> {
-  const response = await apiFetch("/api/users/me/settings", {
+  const response = await apiFetch("/api/v1/users/me/settings", {
     method: "GET",
   });
 
@@ -64,7 +64,7 @@ export async function getUserSettingsRequest(): Promise<UserSettings> {
 export async function updateUserSettingsRequest(
   patch: UserSettingsPatch
 ): Promise<UserSettings> {
-  const response = await apiFetch("/api/users/me/settings", {
+  const response = await apiFetch("/api/v1/users/me/settings", {
     method: "PATCH",
     body: JSON.stringify(patch),
   });

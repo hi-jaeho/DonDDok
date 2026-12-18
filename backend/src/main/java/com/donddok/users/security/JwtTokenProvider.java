@@ -13,6 +13,8 @@ import org.springframework.stereotype.Component;
 @Component
 public class JwtTokenProvider {
 
+    private static final String ISSUER = "donddok-review-mysql";
+
     private final SecretKey secretKey;
     private final long expirationMs;
 
@@ -29,6 +31,7 @@ public class JwtTokenProvider {
         Date expiry = new Date(now.getTime() + expirationMs);
 
         return Jwts.builder()
+                .issuer(ISSUER)
                 .subject(String.valueOf(userId))
                 .claim("email", email)
                 .issuedAt(now)
@@ -40,6 +43,7 @@ public class JwtTokenProvider {
     public Long parseUserId(String token) {
         try {
             Claims claims = Jwts.parser()
+                    .requireIssuer(ISSUER)
                     .verifyWith(secretKey)
                     .build()
                     .parseSignedClaims(token)

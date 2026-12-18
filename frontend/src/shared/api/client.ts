@@ -1,27 +1,29 @@
-    import { clearAccessToken, getAccessToken } from "../lib/auth-token";
+import { clearAccessToken, getAccessToken } from "../lib/auth-token";
 
-    const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8080";
+export async function apiFetch(
+  path: string,
+  init: RequestInit = {},
+  { auth = true }: { auth?: boolean } = {},
+): Promise<Response> {
+  const headers = new Headers(init.headers);
+  const token = auth && !headers.has("Authorization") ? getAccessToken() : null;
 
-    export async function apiFetch(path: string, init: RequestInit = {}): Promise<Response> {
-    const token = getAccessToken();
-    const headers = new Headers(init.headers);
+  if (!headers.has("Content-Type") && init.body && !(init.body instanceof FormData)) {
+    headers.set("Content-Type", "application/json");
+  }
 
-    if (!headers.has("Content-Type") && init.body && !(init.body instanceof FormData)) {
-        headers.set("Content-Type", "application/json");
-    }
+  if (token) {
+    headers.set("Authorization", `Bearer ${token}`);
+  }
 
-    if (token) {
-        headers.set("Authorization", `Bearer ${token}`);
-    }
+  const response = await fetch(path, {
+    ...init,
+    headers,
+  });
 
-    const response = await fetch(`${BASE_URL}${path}`, {
-        ...init,
-        headers,
-    });
+  if (response.status === 401 && token && getAccessToken() === token) {
+    clearAccessToken();
+  }
 
-    if (response.status === 401) {
-        clearAccessToken();
-    }
-
-    return response;
-    }
+  return response;
+}
