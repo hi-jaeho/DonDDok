@@ -7,6 +7,7 @@ spring:
       - "optional:file:../DonDDok/backend/.env[.properties]"
       - "optional:file:./backend/.env[.properties]"
       - "optional:file:./.env[.properties]"
+      - "optional:file:./.env.local[.properties]"
   datasource:
     url: ${DB_URL:jdbc:mysql://127.0.0.1:3306/DonDDok}
     username: ${DB_USERNAME:DON}
@@ -18,6 +19,13 @@ spring:
     properties:
       hibernate:
         'format_sql': true
+
+donddok:
+  ai:
+    gemini-api-key: ${GEMINI_API_KEY:}
+    gemini-model: ${GEMINI_MODEL:gemini-3.5-flash-lite}
+  chat:
+    guest-mode: ${CHAT_GUEST_MODE:false}
 
 server:
   address: ${SERVER_ADDRESS:127.0.0.1}
