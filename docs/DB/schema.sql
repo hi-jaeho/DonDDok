@@ -1,12 +1,19 @@
--- Donddok MySQL 8.0 | 신규 설치용 | 총 22개 테이블
+-- Donddok MySQL 8.0 | 신규 설치용 | 총 23개 테이블
 CREATE DATABASE IF NOT EXISTS donddok
   DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE donddok;
+
+CREATE USER 'DON'@'localhost' IDENTIFIED BY '1234';
+GRANT ALL PRIVILEGES ON DonDDok.* TO 'DON'@'localhost';
 
 CREATE TABLE users (
   user_id BIGINT NOT NULL AUTO_INCREMENT,
   email VARCHAR(255) NOT NULL,
   password_hash VARCHAR(255) NOT NULL,
+  report_notification_enabled TINYINT(1) NOT NULL DEFAULT 0
+    COMMENT '데일리 리포트 알림 수신 여부',
+  stock_notification_enabled TINYINT(1) NOT NULL DEFAULT 0
+    COMMENT '보유 종목 공시 및 급등락 알림 수신 여부',
   nickname VARCHAR(50) NOT NULL,
   is_deleted TINYINT(1) NOT NULL DEFAULT 0,
   deleted_at DATETIME NULL,
@@ -363,3 +370,29 @@ CREATE TABLE post_comments (
   CONSTRAINT fk_post_comments_post_id FOREIGN KEY (post_id) REFERENCES community_posts (post_id) ON DELETE RESTRICT ON UPDATE RESTRICT,
   CONSTRAINT fk_post_comments_user_id FOREIGN KEY (user_id) REFERENCES users (user_id) ON DELETE RESTRICT ON UPDATE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE notification_logs (
+  log_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  user_id BIGINT NOT NULL,
+  notification_type VARCHAR(30) NOT NULL COMMENT 'DAILY_REPORT 또는 STOCK_ALERT',
+  status VARCHAR(10) NOT NULL COMMENT 'SENT 또는 FAILED',
+  sent_at DATETIME NOT NULL,
+  error_message VARCHAR(500) NULL,
+  INDEX idx_user_type_sent (user_id, notification_type, sent_at),
+  CONSTRAINT fk_notification_logs_user
+    FOREIGN KEY (user_id) REFERENCES users (user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 개발 DB 전용. 기존 DB에서는 아래 SET과 INSERT만 따로 실행할 수 있다.
+-- 개발 계정이 필요하면 다음 SET 앞의 주석을 제거한다.
+-- SET @seed_dev_account = 1;
+-- 로그인: review-dev@example.test / DonddokDev123!
+
+SET @seed_dev_account = 1;
+
+INSERT INTO users (email, password_hash, nickname)
+SELECT 'review-dev@example.test', '{bcrypt}$2a$10$Fce3KJe1gXkrFs.3xEmPIeOWzDR9HJPRAI3ylYG.e642ykgL/ETCS', '리뷰개발계정'
+WHERE COALESCE(@seed_dev_account, 0) = 1
+  AND NOT EXISTS (
+    SELECT 1 FROM users WHERE active_email = 'review-dev@example.test'
+  );

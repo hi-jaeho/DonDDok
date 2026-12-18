@@ -1,6 +1,7 @@
 import type {
   DailyReportBundle,
   DailyReportCalendarResponse,
+  MarketReportDetail,
 } from "./types";
 
 export const MOCK_AVAILABLE_DATES = [
@@ -16,7 +17,7 @@ export const MOCK_AVAILABLE_DATES = [
 
 export const LATEST_REPORT_DATE = "2026-12-15";
 
-const REPORT_1215: DailyReportBundle = {
+const REPORT_1215: DailyReportBundle & { marketReport: MarketReportDetail } = {
   reportDate: "2026-12-15",
   dayOfWeekLabel: "화",
   isWeekdayReport: true,
@@ -220,7 +221,7 @@ function buildHistoricalReport(
   date: string,
   dayOfWeekLabel: string,
   title: string,
-  sentiment: DailyReportBundle["marketReport"]["marketSentiment"],
+  sentiment: MarketReportDetail["marketSentiment"],
   sentimentLabel: string,
   kospiValue: number,
   kospiDiff: number,
