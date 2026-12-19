@@ -16,7 +16,7 @@ const config: NextConfig = {
   async rewrites() {
     return [
       { source: "/api/market-data/history/:symbol", destination: `${marketDataUrl}/prices/:symbol` },
-      { source: "/api/market-data/:kind(quotes|valuations)", destination: `${marketDataUrl}/prices/:kind` },
+      { source: "/api/market-data/:kind(quotes|valuations|analysis)", destination: `${marketDataUrl}/prices/:kind` },
       { source: "/ai/v1/:path*", destination: `${backendUrl}/ai/v1/:path*` },
       // The browser follows the documented prefix while these controllers use /api.
       ...["auth", "users", "community"].map((resource) => ({

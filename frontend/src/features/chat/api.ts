@@ -1,7 +1,8 @@
+import { apiFetch } from "@/shared/api/client";
 import type { ApiEnvelope, ChatMessage, ChatSession } from "./types";
 
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, {
+  const response = await apiFetch(url, {
     ...init,
     credentials: "include",
     headers: { "Content-Type": "application/json", ...init?.headers },
@@ -24,7 +25,7 @@ export const chatApi = {
       body: JSON.stringify({ title }),
     }),
   deleteSession: async (sessionId: number) => {
-    const response = await fetch(`/api/v1/chat/sessions/${sessionId}`, {
+    const response = await apiFetch(`/api/v1/chat/sessions/${sessionId}`, {
       method: "DELETE",
       credentials: "include",
       cache: "no-store",
@@ -37,7 +38,7 @@ export const chatApi = {
     onMeta: (sessionId: number, title: string) => void,
     onToken: (delta: string) => void,
   ) => {
-    const response = await fetch("/ai/v1/chat/stream", {
+    const response = await apiFetch("/ai/v1/chat/stream", {
       method: "POST",
       credentials: "include",
       headers: { "Content-Type": "application/json", Accept: "text/event-stream" },

@@ -1,26 +1,29 @@
 package com.donddok.chat;
 
+import com.donddok.users.security.JwtTokenProvider;
+import com.donddok.users.security.JwtTokenProvider.UnauthorizedTokenException;
 import java.io.IOException;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
 
 import org.springframework.beans.factory.annotation.Value;
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpSession;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
@@ -29,14 +32,19 @@ public class ChatController {
     private static final Logger log = LoggerFactory.getLogger(ChatController.class);
     private final ChatRepository chats;
     private final GeminiClient gemini;
+    private final ChatMarketData marketData;
     private final GuestChatStore guestChats;
+    private final JwtTokenProvider jwtTokenProvider;
     private final boolean guestMode;
 
-    public ChatController(ChatRepository chats, GeminiClient gemini, GuestChatStore guestChats,
+    public ChatController(ChatRepository chats, GeminiClient gemini, ChatMarketData marketData, GuestChatStore guestChats,
+                          JwtTokenProvider jwtTokenProvider,
                           @Value("${donddok.chat.guest-mode:false}") boolean guestMode) {
         this.chats = chats;
         this.gemini = gemini;
+        this.marketData = marketData;
         this.guestChats = guestChats;
+        this.jwtTokenProvider = jwtTokenProvider;
         this.guestMode = guestMode;
     }
 
@@ -131,20 +139,27 @@ public class ChatController {
                     "userMessageId", userMessageId,
                     "title", sessionTitle
                 )));
-                gemini.stream(history, delta -> {
-                    answer.append(delta);
+                ChatMarketData.Context market = marketData.lookup(message);
+                Consumer<String> sendText = delta -> {
                     try {
                         emitter.send(SseEmitter.event().name("token").data(Map.of("delta", delta)));
+                        answer.append(delta);
                     } catch (IOException exception) {
                         throw new RuntimeException(exception);
                     }
-                });
+                };
+                if (market.text().isBlank() || market.hasData()) {
+                    gemini.stream(history, market.text(), sendText);
+                }
+                if (!market.text().isBlank()) {
+                    sendText.accept(answer.isEmpty() ? market.text() : "\n\n" + market.text());
+                }
                 long assistantMessageId = guestKey != null
                     ? guestChats.addMessage(guestKey, sessionId, "ASSISTANT", answer.toString())
                     : chats.addMessage(sessionId, "ASSISTANT", answer.toString());
                 emitter.send(SseEmitter.event().name("done").data(Map.of(
                     "assistantMessageId", assistantMessageId,
-                    "sources", List.of(),
+                    "sources", market.sources(),
                     "disclaimer", "투자 판단의 참고 정보이며 투자 권유가 아닙니다."
                 )));
                 emitter.complete();
@@ -175,15 +190,18 @@ public class ChatController {
         return title.length() <= 120 ? title : title.substring(0, 117) + "...";
     }
 
-    private static Long authenticatedUserId(HttpServletRequest request) {
-        HttpSession session = request.getSession(false);
-        if (session == null) return null;
-        Object value = session.getAttribute("userId");
-        if (value instanceof Number number) return number.longValue();
-        if (value instanceof String text) {
-            try { return Long.parseLong(text); } catch (NumberFormatException ignored) { return null; }
+    private Long authenticatedUserId(HttpServletRequest request) {
+        String authorization = request.getHeader(HttpHeaders.AUTHORIZATION);
+        if (authorization == null) return null;
+        if (!authorization.regionMatches(true, 0, "Bearer ", 0, 7)) {
+            throw new UnauthorizedTokenException("유효한 로그인 토큰이 필요합니다.");
         }
-        return null;
+        return jwtTokenProvider.parseUserId(authorization.substring(7).trim());
+    }
+
+    @ExceptionHandler(UnauthorizedTokenException.class)
+    public ResponseEntity<?> handleUnauthorized(UnauthorizedTokenException exception) {
+        return error(HttpStatus.UNAUTHORIZED, "AUTH_UNAUTHORIZED", exception.getMessage());
     }
 
     private String guestKey(Long userId, HttpServletRequest request) {
@@ -204,7 +222,7 @@ public class ChatController {
     }
 
     private static ResponseEntity<?> error(HttpStatus status, String code, String message) {
-        return ResponseEntity.status(status).body(Map.of(
+        return ResponseEntity.status(status).contentType(MediaType.APPLICATION_JSON).body(Map.of(
             "success", false,
             "error", Map.of("code", code, "message", message),
             "timestamp", OffsetDateTime.now()

@@ -30,7 +30,7 @@ public class GeminiClient {
         this.mapper = mapper;
     }
 
-    public void stream(List<Map<String, Object>> history, Consumer<String> onText) throws Exception {
+    public void stream(List<Map<String, Object>> history, String marketContext, Consumer<String> onText) throws Exception {
         if (apiKey.isBlank()) throw new IllegalStateException("GEMINI_API_KEY가 설정되지 않았습니다.");
 
         List<Map<String, Object>> contents = new ArrayList<>();
@@ -38,7 +38,16 @@ public class GeminiClient {
             String role = "ASSISTANT".equals(message.get("role")) ? "model" : "user";
             contents.add(Map.of("role", role, "parts", List.of(Map.of("text", message.get("content")))));
         }
-        byte[] body = mapper.writeValueAsBytes(Map.of("contents", contents));
+        Map<String, Object> payload = marketContext.isBlank()
+            ? Map.of("contents", contents)
+            : Map.of("contents", contents, "systemInstruction", Map.of("parts", List.of(Map.of("text", """
+                For this turn, use only the market data below for prices, PER and PBR.
+                If a requested value is missing, say it is unavailable. Never estimate it or reuse
+                a value from earlier messages. Keep each value tied to its stock and currency.
+                The app will append the data with its source and retrieval time after your answer.
+                Market data:
+                """ + marketContext))));
+        byte[] body = mapper.writeValueAsBytes(payload);
         HttpRequest request = HttpRequest.newBuilder()
             .uri(URI.create("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":streamGenerateContent?alt=sse"))
             .timeout(Duration.ofMinutes(2))

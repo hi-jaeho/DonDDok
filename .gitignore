@@ -9,4 +9,6 @@ next-env.d.ts
 *.tsbuildinfo
 .gradle/
 build/
-.vscode
+.vscode/
+__pycache__/
+*.pyc

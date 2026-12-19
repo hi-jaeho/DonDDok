@@ -1,10 +1,12 @@
 package com.donddok.chat;
 
+import java.sql.Statement;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.stereotype.Repository;
 
 @Repository
@@ -52,13 +54,23 @@ public class ChatRepository {
     }
 
     public long createSession(long userId, String title) {
-        jdbc.update("INSERT INTO chat_sessions (user_id, title) VALUES (?, ?)", userId, title);
-        return jdbc.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
+        return insert("INSERT INTO chat_sessions (user_id, title) VALUES (?, ?)", userId, title);
     }
 
     public long addMessage(long sessionId, String role, String content) {
-        jdbc.update("INSERT INTO chat_messages (session_id, role, content) VALUES (?, ?, ?)", sessionId, role, content);
-        return jdbc.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
+        return insert("INSERT INTO chat_messages (session_id, role, content) VALUES (?, ?, ?)", sessionId, role, content);
+    }
+
+    private long insert(String sql, Object... values) {
+        var keyHolder = new GeneratedKeyHolder();
+        jdbc.update(connection -> {
+            var statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+            for (int i = 0; i < values.length; i++) {
+                statement.setObject(i + 1, values[i]);
+            }
+            return statement;
+        }, keyHolder);
+        return keyHolder.getKey().longValue();
     }
 
     public List<Map<String, Object>> findRecentMessages(long sessionId, int limit) {
