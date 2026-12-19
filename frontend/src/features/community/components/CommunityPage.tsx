@@ -299,4 +299,4 @@ export default function CommunityPage() {
       </section>
     </div>
   );
-} 
+}

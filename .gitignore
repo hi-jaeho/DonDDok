@@ -9,4 +9,11 @@ next-env.d.ts
 *.tsbuildinfo
 .gradle/
 build/
+<<<<<<< HEAD
 frontend/public/audio
+=======
+/backend/bin/
+.vscode/
+__pycache__/
+*.pyc
+>>>>>>> develop

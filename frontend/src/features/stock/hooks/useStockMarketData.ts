@@ -22,9 +22,38 @@ export type StockValuation = MarketDataMetadata & {
   dividendYieldPercent: number | null;
 };
 
+type AnalysisSection<T> = MarketDataMetadata & { data: T };
+
+export type StockEstimate = {
+  period: string;
+  average: number;
+  currency: string | null;
+  analysts: number | null;
+};
+
+export type StockAnalysis = {
+  targets: AnalysisSection<{ low: number | null; mean: number | null; high: number | null }> | null;
+  recommendations: AnalysisSection<{
+    strongBuy: number | null;
+    buy: number | null;
+    hold: number | null;
+    sell: number | null;
+    strongSell: number | null;
+  }> | null;
+  earnings: AnalysisSection<StockEstimate[]> | null;
+  revenue: AnalysisSection<StockEstimate[]> | null;
+  holders: AnalysisSection<{
+    name: string;
+    shares: number | null;
+    ownershipFraction: number | null;
+    reportedOn: string | null;
+  }[]> | null;
+};
+
 type StockData = {
   quotes: StockQuote;
   valuations: StockValuation;
+  analysis: StockAnalysis;
 };
 
 export function yahooSymbol(stock: StockSummary) {
@@ -57,7 +86,7 @@ export function useStockMarketData<Kind extends keyof StockData>(
         const query = new URLSearchParams(batch.map((symbol) => ["symbols", symbol]));
         try {
           const response = await fetch(`/api/market-data/${kind}?${query}`, {
-            signal: AbortSignal.any([controller.signal, AbortSignal.timeout(kind === "valuations" ? 25000 : 12000)]),
+            signal: AbortSignal.any([controller.signal, AbortSignal.timeout(kind === "quotes" ? 12000 : 25000)]),
           });
           if (!response.ok) throw new Error("시세 조회 실패");
           Object.assign(values, await response.json() as Values);

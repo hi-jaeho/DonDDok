@@ -1,6 +1,16 @@
 # DonDDok
 부자되기 위한 주식 투자 지원 서비스
 
+## 파이썬 코드 부분 실행
+cd backend/market-data
+
+### 최초 1회
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+### 서버 실행
+.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+
+
 ## 프로젝트 구조
 
 - `frontend/`은 Next.js 15, React 19, TypeScript 화면입니다.

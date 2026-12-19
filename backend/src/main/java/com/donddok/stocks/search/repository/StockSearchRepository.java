@@ -53,6 +53,16 @@ public class StockSearchRepository {
             """, STOCK);
     }
 
+    public List<StockSummary> findMentionedCandidates(String question) {
+        return jdbc.query("""
+            SELECT stock_id, ticker, name, name_ko, country, market, sector, currency
+            FROM stocks
+            WHERE is_active = 1
+              AND (LOCATE(ticker, ?) > 0 OR LOCATE(name, ?) > 0 OR LOCATE(name_ko, ?) > 0)
+            ORDER BY stock_id
+            """, STOCK, question, question, question);
+    }
+
     public Optional<StockSummary> findActive(long stockId) {
         return jdbc.query("""
             SELECT stock_id, ticker, name, name_ko, country, market, sector, currency
