@@ -4,6 +4,7 @@
 from collections.abc import Callable
 from datetime import datetime
 from math import isfinite
+from numbers import Real
 from typing import TypedDict
 from zoneinfo import ZoneInfo
 
@@ -147,7 +148,7 @@ def fetch_valuation(symbol: str, quote_lookup: Callable[[str], Quote | None]) ->
 
 
 def finite_number(value: object) -> float | None:
-    if isinstance(value, (int, float)) and isfinite(value):
+    if isinstance(value, Real) and isfinite(value):
         return float(value)
     return None
 

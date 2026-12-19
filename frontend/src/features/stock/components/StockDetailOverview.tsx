@@ -4,6 +4,7 @@ import { stockCountryName } from "../country";
 import { useStockMarketData, yahooSymbol } from "../hooks/useStockMarketData";
 import type { StockSummary } from "../types";
 import { CachedMarketDataNote } from "./CachedMarketDataNote";
+import { StockAnalystOverview } from "./StockAnalystOverview";
 import { StockPriceChart } from "./StockPriceChart";
 
 const capFormat = new Intl.NumberFormat("ko-KR", { notation: "compact", maximumFractionDigits: 2 });
@@ -80,6 +81,7 @@ export function StockDetailOverview({ stock }: { stock: StockSummary }) {
           <CachedMarketDataNote data={valuation} />
         </section>
       </div>
+      <StockAnalystOverview stock={stock} />
     </>
   );
 }

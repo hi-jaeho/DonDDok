@@ -8,6 +8,7 @@ from fastapi import APIRouter, HTTPException, Path, Query
 from pydantic import StringConstraints
 
 from app.services.market_data import get_closing_prices, get_quote, get_valuation
+from app.services.stock_analysis import get_analysis
 from app.services.yfinance import PriceProviderError
 
 # prefix는 이 라우터의 공통 주소이고, tags는 /docs에서 API를 묶는 이름입니다.
@@ -18,6 +19,7 @@ SYMBOL_PATTERN = r"^[A-Za-z0-9^][A-Za-z0-9.^=\-]{0,31}$"
 QuoteSymbol = Annotated[str, StringConstraints(pattern=SYMBOL_PATTERN)]
 quote_workers = ThreadPoolExecutor(max_workers=8)
 valuation_workers = ThreadPoolExecutor(max_workers=4)
+analysis_workers = ThreadPoolExecutor(max_workers=4)
 
 
 def fetch_quote(symbol: str) -> dict | None:
@@ -50,6 +52,14 @@ def read_valuations(
 ) -> dict[str, dict | None]:
     unique_symbols = list(dict.fromkeys(symbol.upper() for symbol in symbols))
     return dict(zip(unique_symbols, valuation_workers.map(fetch_valuation, unique_symbols)))
+
+
+@router.get("/analysis")
+def read_analysis(
+    symbols: Annotated[list[QuoteSymbol], Query(min_length=1, max_length=16)],
+) -> dict[str, dict]:
+    unique_symbols = list(dict.fromkeys(symbol.upper() for symbol in symbols))
+    return dict(zip(unique_symbols, analysis_workers.map(get_analysis, unique_symbols)))
 
 
 # /prices와 /{symbol}이 합쳐져 GET /prices/{symbol}이 됩니다.
