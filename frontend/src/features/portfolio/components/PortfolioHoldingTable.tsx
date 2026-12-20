@@ -1,10 +1,7 @@
-import type { Holding } from "../types";
+import type { HoldingResponse } from "../types";
 
-// 1. 보유 종목 조회 및 분석 정보
-// TODO: 백엔드 API 연동 시 실제 응답 형식에 맞춰
-// types.ts의 공통 조회 타입으로 분리
-interface HoldingDetail extends Holding {
-  holdingId: number;
+// 1. 보유 종목 조회 및 자산 분석 정보
+interface HoldingDetail extends HoldingResponse {
   currentPrice: number | null;
   evaluationAmount: number | null;
   profitLoss: number | null;
@@ -210,26 +207,63 @@ export default function PortfolioHoldingTable({
                     {formatPercent(holding.weight)}
                   </td>
 
-                  {/* 보유 종목 수정 및 삭제 버튼 */}
-                  <td className="px-4 py-5">
-                    <div className="flex items-center justify-center gap-3">
-                      <button
+                  {/* 보유 종목 수정 및 삭제 아이콘 */}
+                    <td className="px-4 py-5">
+                    <div className="flex items-center justify-center gap-2">
+
+                        {/* 보유 종목 수정 */}
+                        <button
                         type="button"
                         onClick={() => onEdit(holding)}
-                        className="font-medium text-blue-600 hover:text-blue-800"
-                      >
-                        수정
-                      </button>
+                        aria-label={`${holding.stockName} 수정`}
+                        title="수정"
+                        className="rounded-lg p-2 text-gray-500 transition hover:bg-blue-50 hover:text-blue-600"
+                        >
+                        <svg
+                            width="18"
+                            height="18"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                        >
+                            <path d="M12 20h9" />
+                            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                        </svg>
+                        </button>
 
-                      <button
+                        {/* 보유 종목 삭제 */}
+                        <button
                         type="button"
                         onClick={() => onDelete(holding.holdingId)}
-                        className="font-medium text-red-500 hover:text-red-700"
-                      >
-                        삭제
-                      </button>
+                        aria-label={`${holding.stockName} 삭제`}
+                        title="삭제"
+                        className="rounded-lg p-2 text-gray-500 transition hover:bg-red-50 hover:text-red-500"
+                        >
+                        <svg
+                            width="18"
+                            height="18"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                        >
+                            <path d="M3 6h18" />
+                            <path d="M9 6V4h6v2" />
+                            <path d="M5 6l1 14h12l1-14" />
+                            <path d="M10 10v6" />
+                            <path d="M14 10v6" />
+                        </svg>
+                        </button>
+
                     </div>
-                  </td>
+                    </td>
                 </tr>
               ))}
             </tbody>

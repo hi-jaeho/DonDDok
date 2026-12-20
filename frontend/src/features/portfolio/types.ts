@@ -41,3 +41,25 @@ export interface HoldingUpdateRequest {
     quantity: number;    // 수정할 보유 수량
     avgBuyPrice: number; // 수정할 평균 매입 단가
 }
+// 8. 보유 종목 조회 응답 데이터
+export interface HoldingResponse {
+  holdingId: number;   // 보유 종목 등록 ID
+  stockId: number;     // 종목 고유 ID
+  stockName: string;   // 종목명
+  ticker: string;      // 종목코드
+  market: string;      // 거래 시장
+  currency: string;    // 거래 통화
+  quantity: number;    // 보유 수량
+  avgBuyPrice: number; // 평균 매입 단가
+}
+
+// 9. 포트폴리오 조회 응답 데이터
+export interface PortfolioResponse {
+  hasPortfolio: boolean;         // 포트폴리오 등록 여부
+  hasHoldings: boolean;          // 보유 종목 존재 여부
+  portfolioId: number | null;    // 포트폴리오 ID
+  portfolioName: string | null;  // 포트폴리오 이름
+  description: string | null;    // 투자 목적 메모
+  baseCurrency: Currency | null; // 기준 통화
+  holdings: HoldingResponse[];   // 보유 종목 목록
+}

@@ -1,5 +1,8 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+import { createPortfolio } from "../api";
+import { useStockSearch } from "@/features/stock/hooks/useStockSearch";
 import { useState } from "react";
 import Link from "next/link";
 
@@ -7,9 +10,15 @@ import PortfolioBasicForm from "./PortfolioBasicForm";
 import HoldingForm from "./HoldingForm";
 import HoldingList from "./HoldingList";
 
-import type { PortfolioBasicInfo, Holding } from "../types";
+import type { PortfolioBasicInfo, Holding, PortfolioCreateRequest, } from "../types";
 
 export default function PortfolioCreatePage() {
+    // 페이지 이동 관리
+    const router = useRouter();
+
+    // 포트폴리오 생성 요청 중복 방지
+    const [isSubmitting, setIsSubmitting] = useState(false);
+
   // 1. 포트폴리오 기본 정보 관리
   const [basicInfo, setBasicInfo] = useState<PortfolioBasicInfo>({
     portfolioName: "",
@@ -26,14 +35,21 @@ export default function PortfolioCreatePage() {
   // 4. 오류 안내 문구 관리
   const [error, setError] = useState("");
 
-  // TODO [종목 검색 API 연동]
-  // 팀원의 종목 검색 API가 완성되면 검색어를 서버에 전달
-  // 검색 결과를 받아 HoldingForm의 stocks 속성으로 전달
-  // 기존에 추가한 종목은 검색 결과에서 제외
+    // 4.1 종목 검색 API를 통해 실제 DB 종목 조회
+    const searchResult = useStockSearch(keyword.trim());
 
-  // TODO [현재가 API 연동]
-  // 선택한 종목의 현재가를 조회
-  // 조회한 현재가를 HoldingForm의 currentPrice 속성으로 전달
+    // 4.2 검색 결과를 포트폴리오에서 사용하는 데이터 형식으로 변환
+    const stocks =
+    searchResult?.status === "success"
+        ? searchResult.stocks.map((stock) => ({
+            stockId: stock.stockId,
+            stockName: stock.nameKo?.trim() || stock.name,
+            ticker: stock.ticker,
+            country: stock.country,
+            market: stock.market,
+            currency: stock.currency,
+        }))
+        : undefined;
 
   // 5. 보유 종목 목록에 추가
   const handleAddHolding = (holding: Holding) => {
@@ -57,32 +73,55 @@ export default function PortfolioCreatePage() {
   };
 
   // 7. 포트폴리오 생성 요청
-  const handleSubmit = () => {
-    // 포트폴리오 이름 필수 입력 확인
+  const handleSubmit = async () => {
+    // 7.1 중복 요청 방지
+    if (isSubmitting) return;
+
+    // 7.2 포트폴리오 이름 필수 입력 확인
     if (!basicInfo.portfolioName.trim()) {
       setError("포트폴리오 이름을 입력해주세요.");
       return;
     }
 
-    // 보유 종목 최소 1개 이상 등록 여부 확인
+    // 7.3 보유 종목 최소 1개 이상 등록 여부 확인
     if (holdings.length === 0) {
       setError("보유 종목을 1개 이상 추가해주세요.");
       return;
     }
 
-    setError("");
+    // 7.4 백엔드 요청 형식에 맞게 데이터 변환
+    const request: PortfolioCreateRequest = {
+      portfolioName: basicInfo.portfolioName.trim(),
+      description: basicInfo.description.trim(),
+      baseCurrency: basicInfo.baseCurrency,
 
-    // TODO [포트폴리오 생성 API 연동]
-    // 1. PortfolioCreateRequest 타입을 import
-    // 2. 포트폴리오 기본 정보와 보유 종목 데이터를 요청 형식으로 변환
-    // 3. 보유 종목은 stockId, quantity, avgBuyPrice만 전달
-    // 4. POST /api/v1/portfolios 요청
-    // 5. 등록 성공 시 포트폴리오 메인 페이지로 이동
-    // 6. 등록 실패 시 백엔드에서 전달한 오류 메시지 표시
-    // 7. 요청 처리 중 생성 버튼 중복 클릭 방지
-    // 8. 아래 임시 안내 문구 삭제
+      holdings: holdings.map((holding) => ({
+        stockId: holding.stockId,
+        quantity: holding.quantity,
+        avgBuyPrice: holding.avgBuyPrice,
+      })),
+    };
 
-    setError("포트폴리오 생성 API 연동 예정입니다.");
+    // 7.5 포트폴리오 생성 API 호출
+    try {
+      setIsSubmitting(true);
+      setError("");
+
+      await createPortfolio(request);
+
+      // 7.6 등록 성공 시 포트폴리오 조회 화면으로 이동
+      router.replace("/portfolio");
+
+    } catch (error) {
+      // 7.7 등록 실패 시 오류 메시지 표시
+      setError(
+        error instanceof Error
+          ? error.message
+          : "포트폴리오 등록에 실패했습니다."
+      );
+
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -115,13 +154,16 @@ export default function PortfolioCreatePage() {
       />
 
       {/* 3. 보유 종목 검색 및 입력 */}
-      {/* TODO: API 연동 후 stocks 및 currentPrice 속성 추가 */}
+      {/* TODO: 현재가 API 연동 후 currentPrice 전달 */}
       <HoldingForm
+        stocks={stocks}
+        searchLoading={!!keyword.trim() && !searchResult}
+        searchError={searchResult?.status === "error"}
         holdings={holdings}
         keyword={keyword}
         onKeywordChange={setKeyword}
         onAdd={handleAddHolding}
-      />
+        />
 
       {/* 4. 추가한 보유 종목 목록 */}
       <HoldingList
@@ -161,11 +203,12 @@ export default function PortfolioCreatePage() {
         </Link>
 
         <button
-          type="button"
-          onClick={handleSubmit}
-          className="rounded-lg bg-blue-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-blue-700"
-        >
-          포트폴리오 생성 완료
+            type="button"
+            onClick={handleSubmit}
+            disabled={isSubmitting}
+            className="rounded-lg bg-blue-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+            {isSubmitting ? "등록 중..." : "포트폴리오 생성 완료"}
         </button>
       </div>
     </div>

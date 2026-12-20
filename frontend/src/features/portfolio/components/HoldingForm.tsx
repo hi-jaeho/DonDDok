@@ -1,8 +1,10 @@
+"use client";
+
 import { useState } from "react";
 import type { Stock, Holding } from "../types";
 
 // 1. 종목 검색 결과 및 시세 정보
-// TODO: 종목 검색 및 현재가 API 응답 형식 확정 후 타입 정리
+// TODO: 현재가 API 응답 형식 확정 후 시세 정보 타입 확인
 interface StockSearchResult extends Stock {
   currentPrice?: number | null;
   changeRate?: number | null;
@@ -12,6 +14,11 @@ interface StockSearchResult extends Stock {
 interface HoldingFormProps {
   mode?: "create" | "add";
   stocks?: StockSearchResult[];
+
+  // 종목 검색 진행 및 실패 여부
+  searchLoading?: boolean;
+  searchError?: boolean;
+
   holdings: Pick<Holding, "stockId">[];
   keyword: string;
   onKeywordChange: (keyword: string) => void;
@@ -25,6 +32,8 @@ interface HoldingFormProps {
 export default function HoldingForm({
   mode = "create",
   stocks,
+  searchLoading = false,
+  searchError = false,
   holdings,
   keyword,
   onKeywordChange,
@@ -71,6 +80,7 @@ export default function HoldingForm({
     setSelectedStock(stock);
     setError("");
 
+    // 최초 등록 화면에서는 선택한 종목명을 검색창에 표시
     if (!isAddMode) {
       onKeywordChange(stock.stockName);
     }
@@ -103,6 +113,7 @@ export default function HoldingForm({
   };
 
   // 11. 평균 매입 단가 최종 유효성 검사
+  // 0보다 큰 숫자만 등록 가능
   const isValidPrice = (value: string) => {
     return (
       /^\d{1,14}(\.\d{1,4})?$/.test(value) &&
@@ -125,7 +136,9 @@ export default function HoldingForm({
     const price = String(selectedPrice);
 
     if (!isValidPrice(price)) {
-      setError("현재가가 평균 매입 단가 입력 범위를 벗어났습니다.");
+      setError(
+        "현재가가 평균 매입 단가 입력 범위를 벗어났습니다."
+      );
       return;
     }
 
@@ -190,6 +203,7 @@ export default function HoldingForm({
 
   // 19. 보유 종목 추가
   const handleAddHolding = () => {
+    // 중복 요청 방지
     if (isSubmitting) return;
 
     // 종목 선택 여부 확인
@@ -295,6 +309,7 @@ export default function HoldingForm({
         </div>
 
         <div className="relative">
+          {/* 검색 아이콘 */}
           <svg
             className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400"
             fill="none"
@@ -310,6 +325,7 @@ export default function HoldingForm({
             />
           </svg>
 
+          {/* 종목 검색어 입력 */}
           <input
             id="stockSearch"
             type="search"
@@ -322,24 +338,38 @@ export default function HoldingForm({
           />
         </div>
 
-        {/* 3. 종목 검색 결과 */}
-        {/* TODO [종목 검색 API 연동] */}
+        {/* 3. 종목 검색 결과 및 검색 상태 처리 */}
         {/* 최초 등록 화면은 팀원의 종목 검색 API 사용 */}
-        {/* 추가 팝업은 기존 보유 종목 제외 검색 API 사용 */}
+        {/* TODO: 추가 팝업에서 기존 보유 종목 제외 검색 API 연결 */}
         {/* GET /api/v1/portfolios/me/searchable-stocks */}
-        {/* 현재가 및 등락률은 시세 API 연동 후 표시 */}
 
         {keyword.trim() && (isAddMode || !selectedStock) && (
-          <div className="mt-3 max-h-60 overflow-y-auto rounded-lg border border-gray-200 bg-white">
-            {availableStocks === undefined ? (
+          <div
+            className="mt-3 max-h-60 overflow-y-auto rounded-lg border border-gray-200 bg-white"
+            aria-live="polite"
+          >
+            {searchLoading ? (
+              // 3-1. 종목 검색 중
+              <p className="p-4 text-sm text-gray-500">
+                종목을 검색하고 있습니다.
+              </p>
+            ) : searchError ? (
+              // 3-2. 종목 검색 실패
+              <p role="alert" className="p-4 text-sm text-red-500">
+                종목 검색에 실패했습니다. 다시 시도해주세요.
+              </p>
+            ) : availableStocks === undefined ? (
+              // 3-3. 종목 검색 API가 아직 연결되지 않은 화면
               <p className="p-4 text-sm text-gray-500">
                 종목 검색 기능 연동 예정입니다.
               </p>
             ) : availableStocks.length === 0 ? (
+              // 3-4. 검색 결과가 없거나 이미 추가한 종목인 경우
               <p className="p-4 text-sm text-gray-500">
                 추가 가능한 종목이 없습니다.
               </p>
             ) : (
+              // 3-5. 검색에 성공한 종목 목록 출력
               availableStocks.map((stock) => {
                 const isSelected =
                   selectedStock?.stockId === stock.stockId;
@@ -358,7 +388,7 @@ export default function HoldingForm({
                     }`}
                   >
                     <div className="flex items-center gap-3">
-                      {/* 선택 여부 표시 */}
+                      {/* 종목 선택 여부 표시 */}
                       <span
                         className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
                           isSelected
@@ -395,7 +425,7 @@ export default function HoldingForm({
                       </div>
                     </div>
 
-                    {/* 종목 현재가 및 등락률 */}
+                    {/* TODO: 시세 API 연동 후 현재가 및 등락률 표시 */}
                     <div className="shrink-0 text-right">
                       <p className="text-sm font-semibold text-gray-900">
                         {formatCurrency(
@@ -436,7 +466,7 @@ export default function HoldingForm({
 
       {/* 5. 보유 수량 및 평균 매입 단가 입력 */}
       <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-        {/* 보유 수량 */}
+        {/* 5-1. 보유 수량 */}
         <div>
           <label
             htmlFor="quantity"
@@ -457,7 +487,7 @@ export default function HoldingForm({
           />
         </div>
 
-        {/* 평균 매입 단가 */}
+        {/* 5-2. 평균 매입 단가 */}
         <div>
           <div className="mb-2 flex flex-wrap items-center justify-between gap-1">
             <label
