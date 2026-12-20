@@ -81,7 +81,6 @@ export default function PortfolioChart({
     return `conic-gradient(${sections.join(", ")})`;
   };
 
-  // TODO [포트폴리오 조회 API 연동]
   // 1. 백엔드에서 계산한 종목별 투자 비중 전달
   // 2. 기준 통화로 환산된 종목별 평가금액 전달
   // 3. 사용자가 설정한 기준 통화 전달

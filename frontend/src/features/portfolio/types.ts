@@ -47,6 +47,7 @@ export interface HoldingResponse {
   stockId: number;     // 종목 고유 ID
   stockName: string;   // 종목명
   ticker: string;      // 종목코드
+  country: string;     // 국가 코드
   market: string;      // 거래 시장
   currency: string;    // 거래 통화
   quantity: number;    // 보유 수량
@@ -62,4 +63,35 @@ export interface PortfolioResponse {
   description: string | null;    // 투자 목적 메모
   baseCurrency: Currency | null; // 기준 통화
   holdings: HoldingResponse[];   // 보유 종목 목록
+}
+
+
+// 자산 분석 요청 데이터
+export interface PortfolioAnalysisRequest {
+    currentPrices: Record<number, number>; // 종목 ID별 현재가
+    exchangeRates: Record<string, number>; // 통화별 원화 환율
+}
+
+// 개별 보유 종목 자산 분석 결과
+export interface HoldingAnalysisResponse {
+    holdingId: number;
+    stockId: number;
+    currentPrice: number;
+    currency: string;
+    purchaseAmount: number;   // 매입금액
+    evaluationAmount: number; // 평가금액
+    profitLoss: number;       // 평가손익
+    returnRate: number;       // 수익률
+    assetWeight: number;      // 투자 비중
+}
+
+// 포트폴리오 전체 자산 분석 결과
+export interface PortfolioAnalysisResponse {
+    portfolioId: number;
+    baseCurrency: Currency;
+    totalPurchaseAmount: number;   // 총 매입금액
+    totalEvaluationAmount: number; // 총 평가금액
+    totalProfitLoss: number;       // 총 평가손익
+    totalReturnRate: number;       // 전체 수익률
+    holdings: HoldingAnalysisResponse[];
 }

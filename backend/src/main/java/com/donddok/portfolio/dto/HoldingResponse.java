@@ -10,10 +10,11 @@ public record HoldingResponse(
     Long stockId,          // 종목 고유 ID
 
     // 2. 종목 기본 정보
-    String stockName,      // 종목명
-    String ticker,         // 종목코드
-    String market,         // 거래 시장
-    String currency,       // 거래 통화
+    String stockName,     // 종목명
+    String ticker,        // 종목코드
+    String country,       // 국가 코드
+    String market,        // 거래 시장
+    String currency,      // 거래 통화
 
     // 3. 보유 정보
     BigDecimal quantity,   // 보유 수량

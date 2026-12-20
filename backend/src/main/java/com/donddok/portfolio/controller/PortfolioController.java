@@ -19,10 +19,13 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.donddok.portfolio.dto.HoldingCreateRequest;
 import com.donddok.portfolio.dto.HoldingUpdateRequest;
+import com.donddok.portfolio.dto.PortfolioAnalysisRequest;
+import com.donddok.portfolio.dto.PortfolioAnalysisResponse;
 import com.donddok.portfolio.dto.PortfolioCreateRequest;
 import com.donddok.portfolio.dto.PortfolioResponse;
 import com.donddok.portfolio.dto.SearchableStockResponse;
 import com.donddok.portfolio.exception.PortfolioException;
+import com.donddok.portfolio.service.PortfolioAnalysisService;
 import com.donddok.portfolio.service.PortfolioHoldingService;
 import com.donddok.portfolio.service.PortfolioService;
 import com.donddok.users.security.JwtTokenProvider;
@@ -37,17 +40,21 @@ public class PortfolioController {
     // 1. 포트폴리오 및 사용자 인증 서비스 연결
     private final PortfolioService portfolioService;
     private final PortfolioHoldingService holdingService;
+    private final PortfolioAnalysisService analysisService;
     private final JwtTokenProvider jwtTokenProvider;
     private final AuthService authService;
 
+    // 생성자를 통한 서비스 연결
     public PortfolioController(
             PortfolioService portfolioService,
             PortfolioHoldingService holdingService,
+            PortfolioAnalysisService analysisService,
             JwtTokenProvider jwtTokenProvider,
             AuthService authService) {
 
         this.portfolioService = portfolioService;
         this.holdingService = holdingService;
+        this.analysisService = analysisService;
         this.jwtTokenProvider = jwtTokenProvider;
         this.authService = authService;
     }
@@ -154,5 +161,49 @@ public class PortfolioController {
 
         holdingService.deleteHolding(
                 currentUserId(header), holdingId);
+    }
+
+    // 9. 로그인한 사용자의 포트폴리오 자산 분석
+    @PostMapping("/me/analysis")
+    public PortfolioAnalysisResponse analyzePortfolio(
+            @RequestHeader(
+                    value = HttpHeaders.AUTHORIZATION,
+                    required = false) String header,
+            @RequestBody PortfolioAnalysisRequest request) {
+
+        // 9-1. 로그인 사용자 인증
+        Long userId = currentUserId(header);
+
+        // 9-2. 사용자의 포트폴리오 및 보유 종목 조회
+        PortfolioResponse portfolio =
+                portfolioService.getPortfolio(userId);
+
+        // 9-3. 포트폴리오 등록 여부 확인
+        if (!portfolio.hasPortfolio()) {
+            throw PortfolioException.portfolioNotFound();
+        }
+
+        // 9-4. 현재가 및 환율 정보 확인
+        if (request.currentPrices() == null
+                || request.exchangeRates() == null) {
+
+            throw PortfolioException.invalidInput(
+                    "현재가 및 환율 정보가 필요합니다."
+            );
+        }
+
+        // 9-5. 자산 분석 실행 및 결과 반환
+        try {
+            return analysisService.analyzePortfolio(
+                    portfolio,
+                    request.currentPrices(),
+                    request.exchangeRates()
+            );
+
+        } catch (IllegalArgumentException e) {
+            throw PortfolioException.invalidInput(
+                    e.getMessage()
+            );
+        }
     }
 }

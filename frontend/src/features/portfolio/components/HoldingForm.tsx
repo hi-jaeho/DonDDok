@@ -1,10 +1,14 @@
 "use client";
 
+import {
+    useStockMarketData,
+    yahooSymbol,
+} from "@/features/stock/hooks/useStockMarketData";
+
 import { useState } from "react";
 import type { Stock, Holding } from "../types";
 
 // 1. 종목 검색 결과 및 시세 정보
-// TODO: 현재가 API 응답 형식 확정 후 시세 정보 타입 확인
 interface StockSearchResult extends Stock {
   currentPrice?: number | null;
   changeRate?: number | null;
@@ -24,7 +28,6 @@ interface HoldingFormProps {
   onKeywordChange: (keyword: string) => void;
   onAdd: (holding: Holding) => void;
   onCancel?: () => void;
-  currentPrice?: number;
   isSubmitting?: boolean;
 }
 
@@ -39,7 +42,6 @@ export default function HoldingForm({
   onKeywordChange,
   onAdd,
   onCancel,
-  currentPrice,
   isSubmitting = false,
 }: HoldingFormProps) {
   // 3. 현재 화면 구분
@@ -121,30 +123,77 @@ export default function HoldingForm({
     );
   };
 
-  // 12. 선택한 종목의 현재가
-  // TODO: 현재가 API 연동 후 선택한 종목과 일치하는 시세 전달
-  const selectedPrice = selectedStock
-    ? selectedStock.currentPrice ?? currentPrice
-    : undefined;
+  // 12. 검색 결과 및 선택 종목의 시세 조회
 
+    // 12-1. 검색 종목을 공통 시세 조회 형식으로 변환
+    const toMarketStock = (stock: Stock) => ({
+        stockId: stock.stockId,
+        ticker: stock.ticker,
+        name: stock.stockName,
+        nameKo: null,
+        country: stock.country,
+        market: stock.market,
+        sector: null,
+        currency: stock.currency,
+    });
+
+    // 12-2. 검색 결과 및 선택 종목 목록 구성
+    const marketStocks = (availableStocks ?? []).map(toMarketStock);
+
+    // 선택한 종목이 검색 결과에서 사라져도 시세 조회 유지
+    if (
+        selectedStock &&
+        !marketStocks.some(
+            (stock) => stock.stockId === selectedStock.stockId
+        )
+    ) {
+        marketStocks.push(toMarketStock(selectedStock));
+    }
+
+    // 12-3. 공통 시세 API를 통한 현재가 및 등락률 조회
+    const quotes = useStockMarketData(marketStocks, "quotes");
+
+    // 12-4. 선택한 종목의 현재가 확인
+    const selectedPrice = selectedStock
+        ? quotes[yahooSymbol(toMarketStock(selectedStock))]?.price
+        : undefined;
+
+    // 12-5. 검색 결과에 현재가 및 등락률 연결
+    const stocksWithPrices = availableStocks?.map((stock) => {
+        const symbol = yahooSymbol(toMarketStock(stock));
+        const quote = quotes[symbol];
+
+        return {
+            ...stock,
+            currentPrice: quote?.price ?? null,
+            changeRate: quote?.changePercent ?? null,
+        };
+    });
   // 13. 현재가를 평균 매입 단가에 적용
-  const handleApplyCurrentPrice = () => {
-    if (selectedPrice == null || selectedPrice <= 0) {
-      return;
-    }
+    const handleApplyCurrentPrice = () => {
+        // 현재가 조회 여부 확인
+        if (
+            selectedPrice == null ||
+            !Number.isFinite(selectedPrice) ||
+            selectedPrice <= 0
+        ) {
+            setError("현재가를 불러올 수 없습니다.");
+            return;
+        }
 
-    const price = String(selectedPrice);
+        // 소수점 이하 최대 4자리로 정리
+        const price = String(Number(selectedPrice.toFixed(4)));
 
-    if (!isValidPrice(price)) {
-      setError(
-        "현재가가 평균 매입 단가 입력 범위를 벗어났습니다."
-      );
-      return;
-    }
+        // 평균 매입 단가 유효성 검증
+        if (!isValidPrice(price)) {
+            setError("현재가가 입력 가능한 범위를 벗어났습니다.");
+            return;
+        }
 
-    setAvgBuyPrice(price);
-    setError("");
-  };
+        // 평균 매입 단가에 현재가 자동 입력
+        setAvgBuyPrice(price);
+        setError("");
+    };
 
   // 14. 예상 매입 총액 실시간 계산
   // 화면 표시용 계산이며 실제 자산 분석은 백엔드에서 처리
@@ -252,7 +301,6 @@ export default function HoldingForm({
       setError("");
     }
 
-    // TODO [보유 종목 추가 API 연동]
     // 추가 팝업에서는 부모 컴포넌트가 서버 저장 성공 여부 확인
     // 저장 성공 시 팝업 닫기 및 포트폴리오 재조회
     // 저장 실패 시 입력값 유지 및 오류 메시지 표시
@@ -340,7 +388,6 @@ export default function HoldingForm({
 
         {/* 3. 종목 검색 결과 및 검색 상태 처리 */}
         {/* 최초 등록 화면은 팀원의 종목 검색 API 사용 */}
-        {/* TODO: 추가 팝업에서 기존 보유 종목 제외 검색 API 연결 */}
         {/* GET /api/v1/portfolios/me/searchable-stocks */}
 
         {keyword.trim() && (isAddMode || !selectedStock) && (
@@ -370,7 +417,7 @@ export default function HoldingForm({
               </p>
             ) : (
               // 3-5. 검색에 성공한 종목 목록 출력
-              availableStocks.map((stock) => {
+              stocksWithPrices?.map((stock) => {
                 const isSelected =
                   selectedStock?.stockId === stock.stockId;
 
@@ -425,7 +472,7 @@ export default function HoldingForm({
                       </div>
                     </div>
 
-                    {/* TODO: 시세 API 연동 후 현재가 및 등락률 표시 */}
+                    
                     <div className="shrink-0 text-right">
                       <p className="text-sm font-semibold text-gray-900">
                         {formatCurrency(
@@ -499,7 +546,6 @@ export default function HoldingForm({
                 ` (${getCurrencyLabel(selectedStock.currency)})`}
             </label>
 
-            {/* TODO: 현재가 API 연동 후 사용 */}
             <button
               type="button"
               onClick={handleApplyCurrentPrice}

@@ -154,7 +154,6 @@ export default function PortfolioCreatePage() {
       />
 
       {/* 3. 보유 종목 검색 및 입력 */}
-      {/* TODO: 현재가 API 연동 후 currentPrice 전달 */}
       <HoldingForm
         stocks={stocks}
         searchLoading={!!keyword.trim() && !searchResult}

@@ -2,11 +2,16 @@ package com.donddok.portfolio.service;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.UUID;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.donddok.portfolio.dto.HoldingCreateRequest;
@@ -15,9 +20,6 @@ import com.donddok.portfolio.dto.PortfolioCreateRequest;
 import com.donddok.portfolio.dto.PortfolioResponse;
 import com.donddok.portfolio.entity.PortfolioHolding;
 import com.donddok.portfolio.exception.PortfolioException;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 // 포트폴리오 기능 통합 테스트
 @SpringBootTest
@@ -31,10 +33,60 @@ class PortfolioServiceTest {
     @Autowired
     private PortfolioHoldingService holdingService;
 
-    // 2. 테스트용 사용자 및 종목 ID
-    private static final Long USER_ID = 1L;
-    private static final Long KIA_ID = 103L;
-    private static final Long SK_HYNIX_ID = 104L;
+    // 2. 테스트용 사용자 및 종목 ID 관리
+@Autowired
+private JdbcTemplate jdbcTemplate;
+
+private Long USER_ID;
+private Long KIA_ID;
+private Long SK_HYNIX_ID;
+
+// 2-1. 각 테스트 실행 전 독립적인 테스트 데이터 준비
+@BeforeEach
+void prepareTestData() {
+
+    // 테스트용 임시 사용자 생성
+    String email = "portfolio-" + UUID.randomUUID() + "@example.com";
+
+        jdbcTemplate.update(
+                """
+                INSERT INTO users (email, password_hash, nickname)
+                VALUES (?, ?, ?)
+                """,
+                email,
+                "!TEST_ACCOUNT_DISABLED!",
+                "포트폴리오테스트"
+        );
+
+        // 생성된 테스트 사용자 ID 조회
+        USER_ID = jdbcTemplate.queryForObject(
+                "SELECT user_id FROM users WHERE active_email = ?",
+                Long.class,
+                email
+        );
+
+        // 기아 종목 ID 조회
+        KIA_ID = jdbcTemplate.queryForObject(
+                """
+                SELECT stock_id FROM stocks
+                WHERE ticker = '000270'
+                AND country = 'KR'
+                AND is_active = 1
+                """,
+                Long.class
+        );
+
+        // SK하이닉스 종목 ID 조회
+        SK_HYNIX_ID = jdbcTemplate.queryForObject(
+                """
+                SELECT stock_id FROM stocks
+                WHERE ticker = '000660'
+                AND country = 'KR'
+                AND is_active = 1
+                """,
+                Long.class
+        );
+    }
 
     // 3. 테스트용 포트폴리오 생성 요청 데이터
     private PortfolioCreateRequest createTestRequest() {

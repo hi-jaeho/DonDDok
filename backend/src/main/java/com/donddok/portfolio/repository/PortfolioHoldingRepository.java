@@ -30,7 +30,8 @@ public interface PortfolioHoldingRepository
     // 4. 보유 종목과 종목 기본 정보 통합 조회
     @Query(value = """
             SELECT h.holding_id, h.stock_id, COALESCE(s.name_ko, s.name),
-                   s.ticker, s.market, s.currency, h.quantity, h.avg_buy_price
+                   s.ticker, s.country, s.market, s.currency,
+                   h.quantity, h.avg_buy_price
             FROM portfolio_holdings h
             JOIN stocks s ON h.stock_id = s.stock_id
             WHERE h.portfolio_id = :portfolioId

@@ -248,7 +248,6 @@ export default function EditHoldingModal({
               </p>
             </div>
 
-            {/* TODO: 현재가 및 등락률 API 연동 */}
             <div className="text-right">
               <p className="font-bold text-gray-900">
                 {formatCurrency(holding.currentPrice)}

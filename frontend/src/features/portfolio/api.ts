@@ -5,6 +5,8 @@ import type {
 	Stock,
 	HoldingCreateRequest,
 	HoldingUpdateRequest,
+    PortfolioAnalysisRequest,
+    PortfolioAnalysisResponse,
 } from "./types";
 
 // 1. 포트폴리오 생성 성공 시 반환받는 데이터
@@ -183,3 +185,82 @@ export async function addHolding(
 					);
 			}
 	}
+
+    // 8. 포트폴리오 자산 분석 요청
+    export async function analyzePortfolio(
+        request: PortfolioAnalysisRequest,
+        signal?: AbortSignal
+    ): Promise<PortfolioAnalysisResponse> {
+
+        const response = await apiFetch(
+            "/api/v1/portfolios/me/analysis",
+            {
+                method: "POST",
+                body: JSON.stringify(request),
+                signal,
+            }
+        );
+
+        // 로그인 인증 실패 처리
+        if (response.status === 401) {
+            throw new Error("로그인이 필요합니다.");
+        }
+
+        // 자산 분석 실패 처리
+        if (!response.ok) {
+            const error = await response.json().catch(() => null);
+
+            throw new Error(
+                error?.message ?? "포트폴리오 자산 분석에 실패했습니다."
+            );
+        }
+
+        // 자산 분석 결과 반환
+        return response.json();
+    }
+
+    // 9. 달러 및 엔화의 원화 기준 환율 조회
+    export async function getExchangeRates(
+        signal?: AbortSignal
+    ): Promise<Record<string, number>> {
+
+        // 팀원의 공통 시세 API 활용
+        const params = new URLSearchParams();
+
+        params.append("symbols", "USDKRW=X");
+        params.append("symbols", "JPYKRW=X");
+
+        const response = await fetch(
+            `/api/market-data/quotes?${params}`,
+            {
+                cache: "no-store",
+                signal,
+            }
+        );
+
+        // 환율 조회 실패 처리
+        if (!response.ok) {
+            throw new Error("환율 조회에 실패했습니다.");
+        }
+
+        const data = await response.json();
+
+        // 원화는 기준 환율 1 적용
+        const rates: Record<string, number> = {
+            KRW: 1,
+        };
+
+        // 달러 및 엔화 환율 정보 저장
+        const usd = data["USDKRW=X"]?.price;
+        const jpy = data["JPYKRW=X"]?.price;
+
+        if (Number.isFinite(usd) && usd > 0) {
+            rates.USD = usd;
+        }
+
+        if (Number.isFinite(jpy) && jpy > 0) {
+            rates.JPY = jpy;
+        }
+
+        return rates;
+    }

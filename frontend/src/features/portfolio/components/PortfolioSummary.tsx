@@ -58,7 +58,6 @@ export default function PortfolioSummary({
     return value > 0 ? "text-green-600" : "text-red-500";
   };
 
-  // TODO [포트폴리오 자산 분석 API 연동]
   // 1. 백엔드에서 계산한 총 매입 금액 및 총 평가 금액 전달
   // 2. 총 평가 손익 및 현재 보유 종목 기준 누적 수익률 전달
   // 3. 전일 종가와 현재가 기준 일간 변동 금액 전달

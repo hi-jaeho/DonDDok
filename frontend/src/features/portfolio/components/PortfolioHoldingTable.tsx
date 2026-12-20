@@ -14,13 +14,15 @@ interface PortfolioHoldingTableProps {
   holdings: HoldingDetail[];
   onEdit: (holding: HoldingDetail) => void;
   onDelete: (holdingId: number) => void;
+  baseCurrency: string; // 포트폴리오 기준 통화
 }
 
 // 등록된 보유 종목의 상세 정보 및 관리 버튼 표시
 export default function PortfolioHoldingTable({
-  holdings,
-  onEdit,
-  onDelete,
+    holdings,
+    baseCurrency,
+    onEdit,
+    onDelete,
 }: PortfolioHoldingTableProps) {
   // 3. 숫자에 천 단위 구분 기호 적용
   const formatNumber = (value: number | null) => {
@@ -176,8 +178,8 @@ export default function PortfolioHoldingTable({
                   {/* 평가금액 */}
                   <td className="px-4 py-5 text-right font-semibold text-gray-900">
                     {formatCurrency(
-                      holding.evaluationAmount,
-                      holding.currency
+                    holding.evaluationAmount,
+                    baseCurrency
                     )}
                   </td>
 
@@ -188,8 +190,8 @@ export default function PortfolioHoldingTable({
                     )}`}
                   >
                     {formatCurrency(
-                      holding.profitLoss,
-                      holding.currency
+                    holding.profitLoss,
+                    baseCurrency
                     )}
                   </td>
 

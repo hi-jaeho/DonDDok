@@ -1,4 +1,13 @@
 "use client";
+import {
+    usePortfolioAnalysis,
+    calculateDailyChange,
+} from "../hooks/usePortfolioAnalysis";
+
+import {
+    useStockMarketData,
+    yahooSymbol,
+} from "@/features/stock/hooks/useStockMarketData";
 
 import { useEffect, useState, type ComponentProps } from "react";
 import Link from "next/link";
@@ -70,7 +79,6 @@ export default function PortfolioPage() {
                 setPortfolio({
                     portfolioName: data.portfolioName,
 
-                    // TODO: 자산 분석 API 연동 후 실제 계산 결과 연결
                     summary: {
                         baseCurrency: data.baseCurrency,
                         totalInvestment: null,
@@ -81,7 +89,6 @@ export default function PortfolioPage() {
                         dailyChangeRate: null,
                     },
 
-                    // TODO: 종목별 투자 비중 계산 결과 연결
                     chart: {
                         stockWeights: null,
                     },
@@ -90,7 +97,6 @@ export default function PortfolioPage() {
                     holdings: data.holdings.map((holding) => ({
                         ...holding,
 
-                        // TODO: 현재가 및 자산 분석 결과 연결
                         currentPrice: null,
                         evaluationAmount: null,
                         profitLoss: null,
@@ -250,10 +256,104 @@ function RegisteredPortfolio({
     // 7-12. 보유 종목 수정 및 삭제 중 중복 요청 방지
     const [isEditing, setIsEditing] = useState(false);
 
-    // TODO [현재가 API 연동]
-    // 1. 팀원과 협의한 공통 현재가 API 사용
-    // 2. 검색 결과의 현재가 및 등락률 표시
-    // 3. 선택한 종목의 현재가를 평균 매입 단가에 적용
+    // 7-13. 보유 종목 정보를 공통 시세 조회 형식으로 변환
+    const marketStocks = portfolio.holdings.map((holding) => ({
+        stockId: holding.stockId,
+        ticker: holding.ticker,
+        name: holding.stockName,
+        nameKo: null,
+        country: holding.country,
+        market: holding.market,
+        sector: null,
+        currency: holding.currency,
+    }));
+
+    // 7-14. 보유 종목 현재가 및 등락률 조회
+    const quotes = useStockMarketData(marketStocks, "quotes");
+
+        // 7-15. 기존 보유 종목 정보에 시세 데이터 연결
+    const holdingsWithPrices = portfolio.holdings.map(
+        (holding, index) => {
+            const symbol = yahooSymbol(marketStocks[index]);
+            const quote = quotes[symbol];
+
+            return {
+                ...holding,
+                currentPrice: quote?.price ?? null,
+                changeRate: quote?.changePercent ?? null,
+                changeAmount: quote?.changeAmount ?? null,
+            };
+        }
+    );
+
+    // 7-16. 현재가 및 환율을 활용한 자산 분석
+    const { analysis, analysisError } = usePortfolioAnalysis(
+        holdingsWithPrices,
+        portfolio.summary.baseCurrency
+    );
+
+    // 7-17. 종목별 자산 분석 결과 연결
+    const analysisMap = new Map(
+        analysis?.holdings.map((item) => [
+            item.holdingId,
+            item,
+        ] as const)
+    );
+
+    const analyzedHoldings = holdingsWithPrices.map((holding) => {
+        const data = analysisMap.get(holding.holdingId);
+
+        return {
+            ...holding,
+            evaluationAmount: data?.evaluationAmount ?? null,
+            profitLoss: data?.profitLoss ?? null,
+            returnRate: data?.returnRate ?? null,
+            weight: data?.assetWeight ?? null,
+        };
+    });
+
+    // 7-18. 전체 자산 요약 정보 연결
+
+    // 전일 대비 자산 변동 금액 및 변동률 계산
+    const { dailyChange, dailyChangeRate } =
+        calculateDailyChange(analyzedHoldings);
+
+    const summary = {
+        ...portfolio.summary,
+
+        // 전체 투자 및 평가 정보
+        totalInvestment: analysis?.totalPurchaseAmount ?? null,
+        totalEvaluation: analysis?.totalEvaluationAmount ?? null,
+        totalProfitLoss: analysis?.totalProfitLoss ?? null,
+
+        // 현재 보유 종목 기준 누적 수익률
+        totalReturnRate: analysis?.totalReturnRate ?? null,
+
+        // 전일 대비 자산 변동 정보
+        dailyChange,
+        dailyChangeRate,
+    };
+
+        // 7-19. 종목별 투자 비중 차트 데이터 생성
+        const stockWeights = analysis
+            ? analyzedHoldings.map((holding) => ({
+                name: holding.stockName,
+                weight: holding.weight ?? 0,
+                evaluationAmount: holding.evaluationAmount,
+            }))
+            : portfolio.holdings.length === 0
+                ? []
+                : null;
+
+            // 7-20. 현재가 조회 실패 여부 확인
+        const hasPriceError = marketStocks.some(
+            (stock) => quotes[yahooSymbol(stock)] === null
+        );
+
+        // 7-21. 이전에 저장된 시세 사용 여부 확인
+        const hasStalePrice = marketStocks.some(
+            (stock) => quotes[yahooSymbol(stock)]?.stale === true
+        );
 
     // 8. 보유 종목 추가 팝업 열기
     const handleOpenAddModal = () => {
@@ -328,7 +428,7 @@ function RegisteredPortfolio({
     // 12. 보유 종목 삭제 확인 팝업 열기
     const handleDeleteHolding = (holdingId: number) => {
         // 삭제 대상 종목 정보 조회
-        const holding = portfolio.holdings.find(
+        const holding = holdingsWithPrices.find(
             (item) => item.holdingId === holdingId
         );
 
@@ -444,13 +544,44 @@ function RegisteredPortfolio({
                     {notice}
                 </p>
             )}
+            {/* 현재가 조회 실패 안내 */}
+            {hasPriceError && (
+                <p
+                    role="alert"
+                    className="rounded-lg bg-red-50 p-4 text-sm text-red-600"
+                >
+                    일부 종목의 현재가를 불러오지 못했습니다.
+                    잠시 후 다시 시도해주세요.
+                </p>
+            )}
+
+            {/* 이전 시세 사용 안내 */}
+            {hasStalePrice && (
+                <p
+                    role="status"
+                    className="rounded-lg bg-yellow-50 p-4 text-sm text-yellow-700"
+                >
+                    일부 종목은 최신 시세를 불러오지 못해
+                    이전에 저장된 시세로 표시됩니다.
+                </p>
+            )}
+
+            {/* 자산 분석 오류 안내 */}
+            {analysisError && (
+                <p
+                    role="alert"
+                    className="rounded-lg bg-red-50 p-4 text-sm text-red-600"
+                >
+                    {analysisError}
+                </p>
+            )}
 
             {/* 3. 전체 자산 요약 정보 */}
-            <PortfolioSummary {...portfolio.summary} />
+            <PortfolioSummary {...summary} />
 
             {/* 4. 종목별 투자 비중 도넛 차트 */}
             <PortfolioChart
-                stockWeights={portfolio.chart.stockWeights}
+                stockWeights={stockWeights}
                 baseCurrency={portfolio.summary.baseCurrency}
             />
 
@@ -464,10 +595,12 @@ function RegisteredPortfolio({
 
             {/* 6. 보유 종목 상세 목록 */}
             <PortfolioHoldingTable
-                holdings={portfolio.holdings}
-                onEdit={handleEditHolding}
-                onDelete={handleDeleteHolding}
+            holdings={analyzedHoldings}
+            baseCurrency={portfolio.summary.baseCurrency}
+            onEdit={handleEditHolding}
+            onDelete={handleDeleteHolding}
             />
+            
 
             {/* 7. 보유 종목 추가 팝업 */}
             <AddHoldingModal
@@ -479,7 +612,6 @@ function RegisteredPortfolio({
                 }}
             >
                 {/* 종목 검색 및 매입 정보 입력 */}
-                {/* TODO: 현재가 API 연동 후 시세 정보 전달 */}
                 <HoldingForm
                     mode="add"
                     isSubmitting={isAdding}
