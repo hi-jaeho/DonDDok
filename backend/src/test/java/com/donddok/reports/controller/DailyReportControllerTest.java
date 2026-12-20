@@ -3,6 +3,7 @@ package com.donddok.reports.controller;
 import com.donddok.common.GlobalExceptionHandler;
 import com.donddok.reports.dto.DailyReportDtos.*;
 import com.donddok.reports.service.DailyReportService;
+import com.donddok.users.security.JwtTokenProvider;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -28,6 +29,9 @@ class DailyReportControllerTest {
 
     @MockitoBean
     private DailyReportService dailyReportService;
+
+    @MockitoBean
+    private JwtTokenProvider jwtTokenProvider;
 
     @Test
     void getDailyReport_returnsSuccessBundle() throws Exception {

@@ -1,5 +1,6 @@
 package com.donddok.common;
 
+import com.donddok.users.security.JwtTokenProvider.UnauthorizedTokenException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -10,6 +11,12 @@ import java.util.List;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler(UnauthorizedTokenException.class)
+    public ResponseEntity<ApiResponse<Void>> handleUnauthorized(UnauthorizedTokenException ex) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(ApiResponse.fail("AUTH_UNAUTHORIZED", ex.getMessage(), List.of()));
+    }
 
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ApiResponse<Void>> handleBadRequest(IllegalArgumentException ex) {

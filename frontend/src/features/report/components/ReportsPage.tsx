@@ -65,7 +65,7 @@ export default function ReportsPage() {
       })
       .catch((err: unknown) => {
         setNotificationEnabled(prev);
-        if (err instanceof ApiRequestError && err.status === 400) {
+        if (err instanceof ApiRequestError && err.status === 400 && err.message.includes("이메일")) {
           setNotificationError("이메일이 등록되어 있지 않아요");
         } else {
           setNotificationError(

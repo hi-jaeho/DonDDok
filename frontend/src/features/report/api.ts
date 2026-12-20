@@ -1,3 +1,4 @@
+import { getAccessToken } from "@/shared/lib/auth-token";
 import type {
   ApiResponse,
   DailyReportBundle,
@@ -18,11 +19,13 @@ export class ApiRequestError extends Error {
 }
 
 async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
+  const token = getAccessToken();
   const response = await fetch(`${API_BASE_URL}${path}`, {
     credentials: "include",
     ...init,
     headers: {
       Accept: "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(init?.body ? { "Content-Type": "application/json" } : {}),
       ...init?.headers,
     },

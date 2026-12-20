@@ -3,6 +3,7 @@ package com.donddok.reports.controller;
 import com.donddok.common.ApiResponse;
 import com.donddok.reports.dto.DailyReportDtos.*;
 import com.donddok.reports.service.DailyReportService;
+import org.springframework.http.HttpHeaders;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -24,9 +25,9 @@ public class DailyReportController {
     @GetMapping
     public ApiResponse<DailyReportBundle> getDailyReport(
             @RequestParam(required = false) String date,
-            @RequestHeader(value = "X-User-Id", required = false) Long userId
+            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader
     ) {
-        Long resolvedUserId = userResolver.resolveUserId(userId);
+        Long resolvedUserId = userResolver.extractOptionalUserId(authHeader);
         return ApiResponse.ok(dailyReportService.getDailyReport(date, resolvedUserId));
     }
 
@@ -59,9 +60,9 @@ public class DailyReportController {
     @GetMapping("/{reportDate}/portfolio")
     public ApiResponse<PortfolioReportDetail> getPortfolioReport(
             @PathVariable String reportDate,
-            @RequestHeader(value = "X-User-Id", required = false) Long userId
+            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader
     ) {
-        Long resolvedUserId = userResolver.resolveUserId(userId);
+        Long resolvedUserId = userResolver.extractOptionalUserId(authHeader);
         return ApiResponse.ok(dailyReportService.getPortfolioReportDetail(reportDate, resolvedUserId));
     }
 }

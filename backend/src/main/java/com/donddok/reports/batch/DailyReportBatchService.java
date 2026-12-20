@@ -140,6 +140,14 @@ for (ActivePortfolioRow portfolio : portfolios) {
             }
         }
 
+        notificationService.ifPresent(svc -> {
+            for (Long userId : svc.findNotificationEnabledUserIds()) {
+                if (notifiedUserIds.add(userId)) {
+                    svc.sendDailyReportNotificationAsync(userId, reportDate);
+                }
+            }
+        });
+
         log.info("데일리 리포트 배치 완료: date={}, marketReportId={}, portfolios={}",
                 reportDate, marketReportId, portfolios.size());
     }

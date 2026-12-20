@@ -10,7 +10,7 @@ spring:
       - "optional:file:./.env.local[.properties]"
   datasource:
     url: ${DB_URL:jdbc:mysql://127.0.0.1:3306/DonDDok}
-    username: ${DB_USERNAME:DON}
+    username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
   jpa:
     hibernate:
@@ -38,16 +38,6 @@ donddok:
   chat:
     guest-mode: ${CHAT_GUEST_MODE:false}
     market-data-url: ${MARKET_DATA_URL:http://127.0.0.1:8000}
-
-server:
-  address: ${SERVER_ADDRESS:127.0.0.1}
-  port: ${SERVER_PORT:8080}
-
-jwt:
-  secret: ${JWT_SECRET:donddok-local-dev-secret-key-must-be-at-least-32-bytes-long}
-  expiration-ms: ${JWT_EXPIRATION_MS:3600000}
-
-donddok:
   report:
     base-url: ${REPORT_BASE_URL:http://localhost:3000}
     mail:
@@ -57,12 +47,17 @@ donddok:
   news:
     marketaux:
       api-token: ${MARKETAUX_API_TOKEN:}
-  ai:
-    gemini:
-      api-key: ${GEMINI_API_KEY:}
-      model: ${GEMINI_MODEL:gemini-3.1-flash-lite}
   tts:
     google:
       api-key: ${GOOGLE_TTS_API_KEY:}
       voice-name: ${GOOGLE_TTS_VOICE:ko-KR-Neural2-C}
     output-dir: ${REPORT_AUDIO_DIR:../frontend/public/audio}
+
+server:
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  port: ${SERVER_PORT:8080}
+
+jwt:
+  secret: ${JWT_SECRET:donddok-local-dev-secret-key-must-be-at-least-32-bytes-long}
+  expiration-ms: ${JWT_EXPIRATION_MS:3600000}
+

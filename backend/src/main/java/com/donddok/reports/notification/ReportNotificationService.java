@@ -1,17 +1,19 @@
 package com.donddok.reports.notification;
 
+import jakarta.mail.internet.MimeMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
@@ -20,7 +22,6 @@ public class ReportNotificationService {
 
     private static final Logger log = LoggerFactory.getLogger(ReportNotificationService.class);
     private static final ZoneId KST = ZoneId.of("Asia/Seoul");
-    private static final DateTimeFormatter SUBJECT_DATE_FORMAT = DateTimeFormatter.ofPattern("M월 d일");
     private static final Pattern EMAIL_PATTERN = Pattern.compile("[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}");
 
     private final ReportNotificationRepository repository;
@@ -62,6 +63,10 @@ public class ReportNotificationService {
         return enabled;
     }
 
+    public List<Long> findNotificationEnabledUserIds() {
+        return repository.findNotificationEnabledUserIds();
+    }
+
     @Async
     public void sendDailyReportNotificationAsync(Long userId, LocalDate reportDate) {
         try {
@@ -89,19 +94,19 @@ public class ReportNotificationService {
                 return;
             }
 
-            String subject = String.format("[돈독] %s 데일리 리포트가 생성되었습니다", reportDate.format(SUBJECT_DATE_FORMAT));
+            String subject = ReportNotificationEmailTemplate.buildSubject(reportDate);
             String reportUrl = buildReportUrl(reportDate);
-            String body = "데일리 리포트가 생성되었습니다.\n\n"
-                    + reportUrl + "\n\n"
-                    + "알림은 리포트 화면의 종 모양 버튼에서 끌 수 있습니다.";
+            String plainBody = ReportNotificationEmailTemplate.buildPlainText(reportDate, reportUrl);
+            String htmlBody = ReportNotificationEmailTemplate.buildHtml(reportDate, reportUrl);
 
-            SimpleMailMessage message = new SimpleMailMessage();
-            message.setFrom(fromAddress);
-            message.setTo(user.email().trim());
-            message.setSubject(subject);
-            message.setText(body);
+            MimeMessage mimeMessage = mailSender.get().createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, StandardCharsets.UTF_8.name());
+            helper.setFrom(fromAddress, "돈독 DonDDok");
+            helper.setTo(user.email().trim());
+            helper.setSubject(subject);
+            helper.setText(plainBody, htmlBody);
 
-            mailSender.get().send(message);
+            mailSender.get().send(mimeMessage);
             repository.insertNotificationLog(
                     userId,
                     NotificationType.DAILY_REPORT,

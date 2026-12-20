@@ -10,6 +10,7 @@ const backendUrl = (
 const marketDataUrl = process.env.MARKET_DATA_URL ?? "http://127.0.0.1:8000";
 
 const config: NextConfig = {
+  output: "standalone",
   async redirects() {
     return [{ source: "/account", destination: "/settings", permanent: false }];
   },

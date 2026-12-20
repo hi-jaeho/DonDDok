@@ -6,6 +6,7 @@ import org.springframework.stereotype.Repository;
 import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -41,6 +42,18 @@ public class ReportNotificationRepository {
                 WHERE user_id = ? AND is_deleted = 0
                 """;
         jdbcTemplate.update(sql, enabled ? 1 : 0, userId);
+    }
+
+    public List<Long> findNotificationEnabledUserIds() {
+        String sql = """
+                SELECT user_id
+                FROM users
+                WHERE is_deleted = 0
+                  AND report_notification_enabled = 1
+                  AND email IS NOT NULL
+                  AND TRIM(email) <> ''
+                """;
+        return jdbcTemplate.queryForList(sql, Long.class);
     }
 
     public boolean existsSentLogOnDate(Long userId, NotificationType type, LocalDate dateKst) {

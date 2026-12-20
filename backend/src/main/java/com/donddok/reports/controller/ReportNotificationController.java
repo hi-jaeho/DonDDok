@@ -2,6 +2,7 @@ package com.donddok.reports.controller;
 
 import com.donddok.common.ApiResponse;
 import com.donddok.reports.notification.ReportNotificationService;
+import org.springframework.http.HttpHeaders;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -25,21 +26,21 @@ public class ReportNotificationController {
 
     @GetMapping
     public ApiResponse<NotificationSettingResponse> getNotificationSetting(
-            @RequestHeader(value = "X-User-Id", required = false) Long userId
+            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader
     ) {
-        Long resolvedUserId = userResolver.resolveUserId(userId);
+        Long resolvedUserId = userResolver.extractRequiredUserId(authHeader);
         return ApiResponse.ok(new NotificationSettingResponse(notificationService.getNotificationEnabled(resolvedUserId)));
     }
 
     @PutMapping
     public ApiResponse<NotificationSettingResponse> updateNotificationSetting(
-            @RequestHeader(value = "X-User-Id", required = false) Long userId,
+            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader,
             @RequestBody NotificationSettingRequest request
     ) {
         if (request == null || request.enabled() == null) {
             throw new IllegalArgumentException("알림 설정값(enabled)이 필요합니다.");
         }
-        Long resolvedUserId = userResolver.resolveUserId(userId);
+        Long resolvedUserId = userResolver.extractRequiredUserId(authHeader);
         boolean saved = notificationService.updateNotificationEnabled(resolvedUserId, request.enabled());
         return ApiResponse.ok(new NotificationSettingResponse(saved));
     }
