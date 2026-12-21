@@ -12,10 +12,14 @@ from redis.exceptions import RedisError
 from app.cache.redis import client
 from app.services.yfinance import (
     ClosingPrice,
+    CompanyProfile,
+    IncomeStatement,
     PriceProviderError,
     Quote,
     Valuation,
     fetch_closing_prices,
+    fetch_company_profile,
+    fetch_income_statement,
     fetch_quote,
     fetch_valuation,
 )
@@ -146,6 +150,20 @@ def get_valuation(symbol: str) -> CacheEntry[Valuation | None]:
     return cached(
         "valuation", symbol, 900, 86400 * 7,
         lambda: fetch_valuation(symbol, lambda forex: get_quote(forex).value),
+    )
+
+
+def get_income_statement(symbol: str) -> CacheEntry[IncomeStatement | None]:
+    return cached(
+        "income-statement:v2", symbol, 86400, 86400 * 7,
+        lambda: fetch_income_statement(symbol),
+    )
+
+
+def get_company_profile(symbol: str) -> CacheEntry[CompanyProfile | None]:
+    return cached(
+        "company-profile", symbol, 21600, 86400 * 7,
+        lambda: fetch_company_profile(symbol),
     )
 
 
