@@ -47,19 +47,22 @@ public class DailyReportService {
     private final DailyPortfolioReportHoldingRepository holdingRepository;
     private final ReportJdbcLookup jdbcLookup;
     private final ObjectMapper objectMapper;
+    private final Optional<S3AudioStorageService> s3AudioStorageService;
 
     public DailyReportService(
             DailyMarketReportRepository marketReportRepository,
             DailyPortfolioReportRepository portfolioReportRepository,
             DailyPortfolioReportHoldingRepository holdingRepository,
             ReportJdbcLookup jdbcLookup,
-            ObjectMapper objectMapper
+            ObjectMapper objectMapper,
+            Optional<S3AudioStorageService> s3AudioStorageService
     ) {
         this.marketReportRepository = marketReportRepository;
         this.portfolioReportRepository = portfolioReportRepository;
         this.holdingRepository = holdingRepository;
         this.jdbcLookup = jdbcLookup;
         this.objectMapper = objectMapper;
+        this.s3AudioStorageService = s3AudioStorageService != null ? s3AudioStorageService : Optional.empty();
     }
 
     public DailyReportBundle getDailyReport(String dateParam, Long userId) {
@@ -147,6 +150,13 @@ public class DailyReportService {
         return null;
     }
 
+    private String resolveAudioUrl(String storedAudioUrl) {
+        return s3AudioStorageService
+                .filter(S3AudioStorageService::isEnabled)
+                .map(s3 -> s3.generatePresignedUrl(storedAudioUrl))
+                .orElse(storedAudioUrl);
+    }
+
     private MarketReportDetail toMarketDetailFromEntity(DailyMarketReportEntity entity) {
         LocalDate date = entity.getReportDate();
         List<String> summaryLines = splitLines(entity.getMarketSummary());
@@ -164,7 +174,9 @@ public class DailyReportService {
         String audioTitle = entity.getAudioTitle() != null
                 ? entity.getAudioTitle()
                 : String.format("%d년 %d월 %d일 시황 오디오 브리핑", date.getYear(), date.getMonthValue(), date.getDayOfMonth());
-        String audioUrl = entity.getAudioUrl() != null ? entity.getAudioUrl() : "/audio/market-briefing.wav";
+        String audioUrl = entity.getAudioUrl() != null
+                ? resolveAudioUrl(entity.getAudioUrl())
+                : "/audio/market-briefing.wav";
         int durationSec = entity.getAudioDurationSec() != null ? entity.getAudioDurationSec() : 28;
         String sourceLabel = entity.getSourceLabel() != null ? entity.getSourceLabel() : "금융 데이터 API";
 
@@ -310,7 +322,7 @@ public class DailyReportService {
                     "PORTFOLIO",
                     portfolioAudioTitle,
                     "2. 내 포트폴리오 맞춤 오디오 (개인화)",
-                    entity.getAudioUrl(),
+                    resolveAudioUrl(entity.getAudioUrl()),
                     entity.getAudioDurationSec()
             );
         }

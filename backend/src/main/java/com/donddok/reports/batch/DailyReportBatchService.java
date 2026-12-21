@@ -77,18 +77,27 @@ public class DailyReportBatchService {
         List<CollectedSector> sectors = marketDataCollector.get().collectSectors(reportDate);
         GeneratedMarketReport generatedMarket = aiGenerator.get().generateMarketReport(reportDate, rawNews, indices, sectors);
 
-        AudioSynthesisResult audio = audioGenerator
-                .map(gen -> gen.synthesizeMarketBriefing(reportDate, generatedMarket))
-                .orElse(null);
-
         LocalDateTime publishedAt = LocalDateTime.now(KST);
 
         // 2. [트랜잭션 1] 공통 시황 리포트 + 뉴스 + 지수 + 업종 원자적 저장
         Long marketReportId = transactionTemplate.execute(status ->
-                saveMarketReportTransaction(reportDate, publishedAt, generatedMarket, indices, audio)
+                saveMarketReportTransaction(reportDate, publishedAt, generatedMarket, indices, null)
         );
-        if (marketReportId == null) {
+        if (marketReportId == null || marketReportId <= 0) {
             throw new IllegalStateException("공통 시황 리포트 저장에 실패했습니다. date=" + reportDate);
+        }
+
+        AudioSynthesisResult audio = audioGenerator
+                .map(gen -> gen.synthesizeMarketBriefing(reportDate, marketReportId, generatedMarket))
+                .orElse(null);
+        if (audio != null) {
+            jdbcTemplate.update(
+                    "UPDATE daily_market_reports SET audio_title = ?, audio_url = ?, audio_duration_sec = ? WHERE market_report_id = ?",
+                    audio.audioTitle(),
+                    audio.audioUrl(),
+                    audio.durationSec(),
+                    marketReportId
+            );
         }
 
         // 3. 활성 포트폴리오별 개인 리포트 생성 (공통 리포트·뉴스 재사용으로 AI 비용 절감)
@@ -123,15 +132,26 @@ for (ActivePortfolioRow portfolio : portfolios) {
                         generatedPortfolio.impactAnalysis(),
                         generatedPortfolio.contributionSummaries()
                 );
-                AudioSynthesisResult portfolioAudio = audioGenerator
-                        .map(gen -> gen.synthesizePortfolioBriefing(reportDate, portfolio.portfolioId(), enrichedPortfolio))
-                        .orElse(null);
                 LocalDateTime generatedAt = LocalDateTime.now(KST);
 
                 // [트랜잭션 2] 개인 리포트 + 보유 사본 + 기여도 원자적 저장
-                transactionTemplate.executeWithoutResult(status ->
-                        savePortfolioReportTransaction(marketReportId, portfolio, generatedAt, holdingInputs, enrichedPortfolio, portfolioAudio, stockNewsByStockId)
+                Long portfolioReportId = transactionTemplate.execute(status ->
+                        savePortfolioReportTransaction(marketReportId, portfolio, generatedAt, holdingInputs, enrichedPortfolio, null, stockNewsByStockId)
                 );
+                if (portfolioReportId != null && portfolioReportId > 0) {
+                    AudioSynthesisResult portfolioAudio = audioGenerator
+                            .map(gen -> gen.synthesizePortfolioBriefing(reportDate, portfolioReportId, portfolio.portfolioId(), enrichedPortfolio))
+                            .orElse(null);
+                    if (portfolioAudio != null) {
+                        jdbcTemplate.update(
+                                "UPDATE daily_portfolio_reports SET audio_title = ?, audio_url = ?, audio_duration_sec = ? WHERE portfolio_report_id = ?",
+                                portfolioAudio.audioTitle(),
+                                portfolioAudio.audioUrl(),
+                                portfolioAudio.durationSec(),
+                                portfolioReportId
+                        );
+                    }
+                }
                 if (notifiedUserIds.add(portfolio.userId())) {
                     notificationService.ifPresent(svc -> svc.sendDailyReportNotificationAsync(portfolio.userId(), reportDate));
                 }
@@ -272,7 +292,7 @@ for (ActivePortfolioRow portfolio : portfolios) {
         return marketReportId;
     }
 
-    private void savePortfolioReportTransaction(
+    private Long savePortfolioReportTransaction(
             Long marketReportId,
             ActivePortfolioRow portfolio,
             LocalDateTime generatedAt,
@@ -385,6 +405,7 @@ for (ActivePortfolioRow portfolio : portfolios) {
             jdbcTemplate.update(insertContributionSql, portfolioReportId, h.stockId(), h.companyName(),
                     h.weightPercent(), h.changeAmount(), h.changePercent(), summary);
         }
+        return portfolioReportId;
     }
 
     private List<ActivePortfolioRow> findActivePortfolios() {

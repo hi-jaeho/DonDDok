@@ -4,10 +4,12 @@ import com.donddok.reports.batch.ReportBatchContracts.AudioSynthesisResult;
 import com.donddok.reports.batch.ReportBatchContracts.GeneratedMarketReport;
 import com.donddok.reports.batch.ReportBatchContracts.GeneratedPortfolioReport;
 import com.donddok.reports.batch.ReportBatchContracts.ReportAudioGenerator;
+import com.donddok.reports.service.S3AudioStorageService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
@@ -32,6 +34,7 @@ public class GoogleTtsAudioGenerator implements ReportAudioGenerator {
     private final String apiKey;
     private final String voiceName;
     private final Path outputDir;
+    private final S3AudioStorageService s3AudioStorageService;
 
     public GoogleTtsAudioGenerator(
             ObjectMapper objectMapper,
@@ -39,20 +42,44 @@ public class GoogleTtsAudioGenerator implements ReportAudioGenerator {
             @Value("${donddok.tts.google.voice-name:ko-KR-Neural2-C}") String voiceName,
             @Value("${donddok.tts.output-dir:audio}") String outputDir
     ) {
+        this(objectMapper, apiKey, voiceName, outputDir, null);
+    }
+
+    @Autowired
+    public GoogleTtsAudioGenerator(
+            ObjectMapper objectMapper,
+            @Value("${donddok.tts.google.api-key:}") String apiKey,
+            @Value("${donddok.tts.google.voice-name:ko-KR-Neural2-C}") String voiceName,
+            @Value("${donddok.tts.output-dir:audio}") String outputDir,
+            S3AudioStorageService s3AudioStorageService
+    ) {
         this.restClient = RestClient.create();
         this.objectMapper = objectMapper;
         this.apiKey = apiKey;
         this.voiceName = voiceName;
         this.outputDir = Path.of(outputDir);
+        this.s3AudioStorageService = s3AudioStorageService;
     }
 
     @Override
     public AudioSynthesisResult synthesizeMarketBriefing(LocalDate reportDate, GeneratedMarketReport marketReport) {
+        return synthesizeMarketBriefing(reportDate, null, marketReport);
+    }
+
+    @Override
+    public AudioSynthesisResult synthesizeMarketBriefing(
+            LocalDate reportDate,
+            Long marketReportId,
+            GeneratedMarketReport marketReport
+    ) {
         String script = buildSpeechScript(reportDate, marketReport);
         String fileName = "market-" + reportDate + ".mp3";
+        String s3Key = (marketReportId != null && marketReportId > 0)
+                ? "audio/report-" + marketReportId + ".mp3"
+                : "audio/" + fileName;
         String audioTitle = String.format("%d년 %d월 %d일 시황 오디오 브리핑",
                 reportDate.getYear(), reportDate.getMonthValue(), reportDate.getDayOfMonth());
-        return synthesizeToFile(reportDate, script, fileName, audioTitle);
+        return synthesizeAndStore(reportDate, script, fileName, s3Key, audioTitle);
     }
 
     @Override
@@ -61,17 +88,31 @@ public class GoogleTtsAudioGenerator implements ReportAudioGenerator {
             Long portfolioId,
             GeneratedPortfolioReport portfolioReport
     ) {
-        String script = buildPortfolioSpeechScript(reportDate, portfolioReport);
-        String fileName = "portfolio-" + portfolioId + "-" + reportDate + ".mp3";
-        String audioTitle = String.format("%d년 %d월 %d일 내 포트폴리오 맞춤 브리핑",
-                reportDate.getYear(), reportDate.getMonthValue(), reportDate.getDayOfMonth());
-        return synthesizeToFile(reportDate, script, fileName, audioTitle);
+        return synthesizePortfolioBriefing(reportDate, null, portfolioId, portfolioReport);
     }
 
-    private AudioSynthesisResult synthesizeToFile(
+    @Override
+    public AudioSynthesisResult synthesizePortfolioBriefing(
+            LocalDate reportDate,
+            Long portfolioReportId,
+            Long portfolioId,
+            GeneratedPortfolioReport portfolioReport
+    ) {
+        String script = buildPortfolioSpeechScript(reportDate, portfolioReport);
+        String fileName = "portfolio-" + portfolioId + "-" + reportDate + ".mp3";
+        String s3Key = (portfolioReportId != null && portfolioReportId > 0)
+                ? "audio/report-portfolio-" + portfolioReportId + ".mp3"
+                : "audio/" + fileName;
+        String audioTitle = String.format("%d년 %d월 %d일 내 포트폴리오 맞춤 브리핑",
+                reportDate.getYear(), reportDate.getMonthValue(), reportDate.getDayOfMonth());
+        return synthesizeAndStore(reportDate, script, fileName, s3Key, audioTitle);
+    }
+
+    private AudioSynthesisResult synthesizeAndStore(
             LocalDate reportDate,
             String script,
-            String fileName,
+            String localFileName,
+            String s3Key,
             String audioTitle
     ) {
         if (apiKey.isBlank()) {
@@ -99,14 +140,20 @@ public class GoogleTtsAudioGenerator implements ReportAudioGenerator {
             }
 
             byte[] audioBytes = Base64.getDecoder().decode(base64Audio);
-            Files.createDirectories(outputDir);
-            Files.write(outputDir.resolve(fileName), audioBytes);
+            String storedAudioLocation;
+            if (s3AudioStorageService != null && s3AudioStorageService.isEnabled()) {
+                storedAudioLocation = s3AudioStorageService.uploadMp3(s3Key, audioBytes);
+            } else {
+                Files.createDirectories(outputDir);
+                Files.write(outputDir.resolve(localFileName), audioBytes);
+                storedAudioLocation = "/audio/" + localFileName;
+            }
 
             int fallbackSec = Math.max(15, script.length() / 5);
             int actualDurationSec = computeMp3DurationSec(audioBytes, fallbackSec);
-            return new AudioSynthesisResult(audioTitle, "/audio/" + fileName, actualDurationSec);
+            return new AudioSynthesisResult(audioTitle, storedAudioLocation, actualDurationSec);
         } catch (Exception ex) {
-            log.warn("Google TTS 오디오 생성 실패(date={}, file={}): {}", reportDate, fileName, ex.getMessage());
+            log.warn("Google TTS 오디오 생성 실패(date={}, file={}): {}", reportDate, localFileName, ex.getMessage());
             return null;
         }
     }
