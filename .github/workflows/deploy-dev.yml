@@ -1,0 +1,66 @@
+name: deploy-dev
+on:
+  push:
+    branches: [develop]
+  workflow_dispatch:
+concurrency:
+  group: deploy-develop
+  cancel-in-progress: false
+permissions:
+  id-token: write
+  contents: read
+env:
+  AWS_REGION: ap-southeast-2
+  ECR_REGISTRY: ${{ vars.ECR_REGISTRY }}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - uses: aws-actions/amazon-ecr-login@v2
+      - name: Build & push all images
+        run: |
+          docker build --build-arg BACKEND_URL=http://backend:8080 --build-arg MARKET_DATA_URL=http://market-data:8000 -t $ECR_REGISTRY/donddok-frontend:${{ github.sha }} frontend
+          docker push $ECR_REGISTRY/donddok-frontend:${{ github.sha }}
+          docker build -t $ECR_REGISTRY/donddok-backend:${{ github.sha }} backend
+          docker push $ECR_REGISTRY/donddok-backend:${{ github.sha }}
+          docker build -t $ECR_REGISTRY/donddok-market-data:${{ github.sha }} backend/market-data
+          docker push $ECR_REGISTRY/donddok-market-data:${{ github.sha }}
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Deploy via SSM
+        env:
+          INSTANCE_ID: ${{ vars.EC2_INSTANCE_ID }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          CMD_ID=$(aws ssm send-command --instance-ids "$INSTANCE_ID" --document-name "AWS-RunShellScript" --parameters commands="[\"cd /opt/donddok && AWS_REGION=ap-southeast-2 ./deploy-manual.sh $IMAGE_TAG\"]" --query "Command.CommandId" --output text)
+          echo "SSM CommandId: $CMD_ID"
+          for i in $(seq 1 90); do
+            STATUS=$(aws ssm get-command-invocation --command-id "$CMD_ID" --instance-id "$INSTANCE_ID" --query "Status" --output text 2>/dev/null || echo "Pending")
+            echo "[$i] deploy status: $STATUS"
+            case "$STATUS" in
+              Success)
+                aws ssm get-command-invocation --command-id "$CMD_ID" --instance-id "$INSTANCE_ID" --query "StandardOutputContent" --output text
+                exit 0
+                ;;
+              Failed|TimedOut|Cancelled|Cancelling)
+                aws ssm get-command-invocation --command-id "$INSTANCE_ID" --query "StandardOutputContent" --output text || true
+                aws ssm get-command-invocation --command-id "$CMD_ID" --instance-id "$INSTANCE_ID" --query "StandardOutputContent" --output text
+                aws ssm get-command-invocation --command-id "$CMD_ID" --instance-id "$INSTANCE_ID" --query "StandardErrorContent" --output text >&2
+                exit 1
+                ;;
+            esac
+            sleep 10
+          done
+          echo "15분 안에 배포가 끝나지 않았습니다." >&2
+          exit 1
