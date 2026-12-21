@@ -7,7 +7,13 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, HTTPException, Path, Query
 from pydantic import StringConstraints
 
-from app.services.market_data import get_closing_prices, get_quote, get_valuation
+from app.services.market_data import (
+    get_closing_prices,
+    get_company_profile,
+    get_income_statement,
+    get_quote,
+    get_valuation,
+)
 from app.services.stock_analysis import get_analysis
 from app.services.yfinance import PriceProviderError
 
@@ -60,6 +66,34 @@ def read_analysis(
 ) -> dict[str, dict]:
     unique_symbols = list(dict.fromkeys(symbol.upper() for symbol in symbols))
     return dict(zip(unique_symbols, analysis_workers.map(get_analysis, unique_symbols)))
+
+
+@router.get("/income-statement/{symbol}")
+def read_income_statement(
+    symbol: Annotated[str, Path(pattern=SYMBOL_PATTERN)],
+):
+    symbol = symbol.upper()
+    try:
+        entry = get_income_statement(symbol)
+    except PriceProviderError as exc:
+        raise HTTPException(status_code=502, detail="재무 서비스에 연결할 수 없습니다.") from exc
+    if entry.value is None:
+        raise HTTPException(status_code=404, detail="조회할 수 있는 손익 데이터가 없습니다.")
+    return {"symbol": symbol, **entry.value, **entry.metadata()}
+
+
+@router.get("/company-profile/{symbol}")
+def read_company_profile(
+    symbol: Annotated[str, Path(pattern=SYMBOL_PATTERN)],
+):
+    symbol = symbol.upper()
+    try:
+        entry = get_company_profile(symbol)
+    except PriceProviderError as exc:
+        raise HTTPException(status_code=502, detail="기업 정보 서비스에 연결할 수 없습니다.") from exc
+    if entry.value is None:
+        raise HTTPException(status_code=404, detail="조회할 수 있는 기업 개요가 없습니다.")
+    return {"symbol": symbol, **entry.value, **entry.metadata()}
 
 
 # /prices와 /{symbol}이 합쳐져 GET /prices/{symbol}이 됩니다.

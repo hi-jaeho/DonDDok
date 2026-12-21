@@ -156,3 +156,221 @@ def finite_number(value: object) -> float | None:
 def positive_number(value: object) -> float | None:
     number = finite_number(value)
     return number if number is not None and number > 0 else None
+
+
+class IncomeQuarter(TypedDict):
+    periodEnd: str
+    revenue: float | None
+    grossProfit: float | None
+    operatingIncome: float | None
+    netIncome: float | None
+
+
+class IncomeStatement(TypedDict):
+    periodEnd: str
+    periodType: str
+    currency: str | None
+    revenue: float
+    costOfRevenue: float | None
+    grossProfit: float | None
+    operatingExpense: float | None
+    sellingGeneralAdministrative: float | None
+    researchDevelopment: float | None
+    otherOperatingExpense: float | None
+    operatingIncome: float | None
+    nonOperatingIncome: float | None
+    pretaxIncome: float | None
+    taxProvision: float | None
+    netIncome: float | None
+    revenueYoyPercent: float | None
+    operatingIncomeYoyPercent: float | None
+    quarters: list[IncomeQuarter]
+
+
+def fetch_income_statement(symbol: str) -> IncomeStatement | None:
+    ticker = yf.Ticker(symbol)
+    try:
+        statement = ticker.quarterly_income_stmt
+        period_type = "quarterly"
+        if statement is None or statement.empty:
+            statement = ticker.income_stmt
+            period_type = "annual"
+        if statement is None or statement.empty:
+            return None
+
+        columns = sorted(statement.columns, reverse=True)
+
+        def amount(row: str, column: object) -> float | None:
+            if row not in statement.index:
+                return None
+            return finite_number(statement.at[row, column])
+
+        def first_amount(rows: tuple[str, ...], column: object) -> float | None:
+            for row in rows:
+                value = amount(row, column)
+                if value is not None:
+                    return value
+            return None
+
+        selected_index = None
+        revenue = None
+        for index, column in enumerate(columns):
+            candidate = first_amount(("Total Revenue", "Operating Revenue"), column)
+            if candidate is not None and candidate > 0:
+                selected_index = index
+                revenue = candidate
+                break
+        if selected_index is None or revenue is None:
+            return None
+        column = columns[selected_index]
+
+        cost_of_revenue = amount("Cost Of Revenue", column)
+        gross_profit = amount("Gross Profit", column)
+        if gross_profit is None and cost_of_revenue is not None:
+            gross_profit = revenue - cost_of_revenue
+        if cost_of_revenue is None and gross_profit is not None:
+            cost_of_revenue = revenue - gross_profit
+
+        operating_income = first_amount(("Operating Income", "EBIT"), column)
+        pretax_income = amount("Pretax Income", column)
+        if operating_income is None and pretax_income is not None:
+            other_non_operating = amount("Other Non Operating Income Expenses", column)
+            if other_non_operating is not None:
+                operating_income = pretax_income - other_non_operating
+
+        operating_expense = amount("Operating Expense", column)
+        if operating_expense is None and gross_profit is not None and operating_income is not None:
+            operating_expense = gross_profit - operating_income
+
+        sga = amount("Selling General And Administration", column)
+        research_development = amount("Research And Development", column)
+        other_operating_expense = None
+        if operating_expense is not None and (sga is not None or research_development is not None):
+            other_operating_expense = operating_expense - (sga or 0) - (research_development or 0)
+            if abs(other_operating_expense) < 1:
+                other_operating_expense = 0.0
+
+        non_operating_income = None
+        if pretax_income is not None and operating_income is not None:
+            non_operating_income = pretax_income - operating_income
+
+        def yoy_percent(rows: tuple[str, ...], current: float | None) -> float | None:
+            offset = 4 if period_type == "quarterly" else 1
+            prior_index = selected_index + offset
+            if current is None or prior_index >= len(columns):
+                return None
+            prior = first_amount(rows, columns[prior_index])
+            if prior is None or prior == 0:
+                return None
+            return (current - prior) / abs(prior) * 100
+
+        currency = None
+        try:
+            currency = ticker.get_info().get("financialCurrency")
+        except Exception:
+            currency = None
+
+        period_end = column.date().isoformat() if hasattr(column, "date") else str(column)[:10]
+        quarters: list[IncomeQuarter] = [
+            {
+                "periodEnd": (
+                    quarter_column.date().isoformat()
+                    if hasattr(quarter_column, "date")
+                    else str(quarter_column)[:10]
+                ),
+                "revenue": first_amount(("Total Revenue", "Operating Revenue"), quarter_column),
+                "grossProfit": amount("Gross Profit", quarter_column),
+                "operatingIncome": first_amount(
+                    ("Operating Income", "EBIT"), quarter_column
+                ),
+                "netIncome": amount("Net Income", quarter_column),
+            }
+            for quarter_column in columns[selected_index:selected_index + 8]
+            if first_amount(("Total Revenue", "Operating Revenue"), quarter_column) is not None
+        ]
+        return {
+            "periodEnd": period_end,
+            "periodType": period_type,
+            "currency": currency,
+            "revenue": revenue,
+            "costOfRevenue": cost_of_revenue,
+            "grossProfit": gross_profit,
+            "operatingExpense": operating_expense,
+            "sellingGeneralAdministrative": sga,
+            "researchDevelopment": research_development,
+            "otherOperatingExpense": other_operating_expense,
+            "operatingIncome": operating_income,
+            "nonOperatingIncome": non_operating_income,
+            "pretaxIncome": pretax_income,
+            "taxProvision": amount("Tax Provision", column),
+            "netIncome": amount("Net Income", column),
+            "revenueYoyPercent": yoy_percent(("Total Revenue", "Operating Revenue"), revenue),
+            "operatingIncomeYoyPercent": yoy_percent(
+                ("Operating Income", "EBIT"), operating_income
+            ),
+            "quarters": quarters,
+        }
+    except YFTickerMissingError:
+        return None
+    except Exception as exc:
+        raise PriceProviderError("Could not retrieve Yahoo Finance income statement.") from exc
+
+
+class CompanyNews(TypedDict):
+    title: str
+    publisher: str | None
+    publishedAt: str | None
+
+
+class CompanyProfile(TypedDict):
+    sector: str | None
+    industry: str | None
+    businessSummary: str | None
+    employees: float | None
+    website: str | None
+    news: list[CompanyNews]
+
+
+def fetch_company_profile(symbol: str) -> CompanyProfile | None:
+    ticker = yf.Ticker(symbol)
+    try:
+        info = ticker.get_info()
+    except YFTickerMissingError:
+        return None
+    except Exception as exc:
+        raise PriceProviderError("Could not retrieve Yahoo Finance company profile.") from exc
+    if not info or not (info.get("longBusinessSummary") or info.get("sector")):
+        return None
+
+    news: list[CompanyNews] = []
+    try:
+        for item in ticker.news or []:
+            content = item.get("content", item) if isinstance(item, dict) else {}
+            title = content.get("title")
+            if not isinstance(title, str) or not title.strip():
+                continue
+            provider = content.get("provider") or {}
+            publisher = provider.get("displayName") if isinstance(provider, dict) else None
+            published = content.get("pubDate") or content.get("displayTime")
+            news.append({
+                "title": title.strip(),
+                "publisher": publisher if isinstance(publisher, str) else None,
+                "publishedAt": published if isinstance(published, str) else None,
+            })
+            if len(news) >= 8:
+                break
+    except Exception:
+        news = []
+
+    def text(key: str) -> str | None:
+        value = info.get(key)
+        return value.strip() if isinstance(value, str) and value.strip() else None
+
+    return {
+        "sector": text("sector"),
+        "industry": text("industry"),
+        "businessSummary": text("longBusinessSummary"),
+        "employees": finite_number(info.get("fullTimeEmployees")),
+        "website": text("website"),
+        "news": news,
+    }
