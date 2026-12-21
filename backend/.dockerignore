@@ -1,0 +1,14 @@
+market-data
+.gradle
+build
+bin
+.env
+.env.*
+.git
+.gitignore
+.idea
+.vscode
+*.iml
+gradlew.bat
+Dockerfile
+.dockerignore
