@@ -52,6 +52,10 @@ donddok:
       api-key: ${GOOGLE_TTS_API_KEY:}
       voice-name: ${GOOGLE_TTS_VOICE:ko-KR-Neural2-C}
     output-dir: ${REPORT_AUDIO_DIR:../frontend/public/audio}
+    s3:
+      region: ${AWS_REGION:}
+      bucket: ${S3_AUDIO_BUCKET:}
+      presign-expiration-minutes: ${S3_AUDIO_PRESIGN_MINUTES:60}
 
 server:
   address: ${SERVER_ADDRESS:127.0.0.1}

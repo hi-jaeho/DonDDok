@@ -163,12 +163,29 @@ public final class ReportBatchContracts {
                 GeneratedMarketReport marketReport
         );
 
+        default AudioSynthesisResult synthesizeMarketBriefing(
+                LocalDate reportDate,
+                Long marketReportId,
+                GeneratedMarketReport marketReport
+        ) {
+            return synthesizeMarketBriefing(reportDate, marketReport);
+        }
+
         default AudioSynthesisResult synthesizePortfolioBriefing(
                 LocalDate reportDate,
                 Long portfolioId,
                 GeneratedPortfolioReport portfolioReport
         ) {
             return null;
+        }
+
+        default AudioSynthesisResult synthesizePortfolioBriefing(
+                LocalDate reportDate,
+                Long portfolioReportId,
+                Long portfolioId,
+                GeneratedPortfolioReport portfolioReport
+        ) {
+            return synthesizePortfolioBriefing(reportDate, portfolioId, portfolioReport);
         }
     }
 }
