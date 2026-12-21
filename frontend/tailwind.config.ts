@@ -2,7 +2,7 @@ import type { Config } from "tailwindcss";
 
 // Color palette from docs/design.md.
 export default {
-  content: ["./src/**/*.{ts,tsx}"],
+  content: ["./src/**/*.{js,ts,jsx,tsx,mdx}"],
   theme: {
     extend: {
       colors: {

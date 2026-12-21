@@ -10,8 +10,8 @@ spring:
       - "optional:file:./.env.local[.properties]"
   datasource:
     url: ${DB_URL:jdbc:mysql://127.0.0.1:3306/DonDDok}
-    username: ${DB_USERNAME:DON}
-    password: ${DB_PASSWORD}
+    username: DON
+    password: 1234
   jpa:
     hibernate:
       ddl-auto: none

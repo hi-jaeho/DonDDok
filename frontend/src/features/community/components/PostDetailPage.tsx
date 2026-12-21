@@ -1,54 +1,57 @@
 "use client";
 
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { apiFetch } from "@/shared/api/client";
 import { getAccessToken } from "@/shared/lib/auth-token";
 import { getMyBasicInfoRequest } from "@/features/settings/api";
 
-import React, { useEffect, useState } from "react";
-import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
-
 interface CommentItem {
-  id: number;
+  id: number | string;
   content: string;
   authorName?: string;
   authorId?: number;
-  likeCount?: number;
-  liked?: boolean;
-  isMine?: boolean;
   createdAt?: string;
 }
 
 interface PostDetail {
-  id: number;
+  id: number | string;
   title: string;
   content: string;
+  category?: string;
+  tags?: string[];
   authorName?: string;
   authorId?: number;
   viewCount?: number;
   likeCount?: number;
   liked?: boolean;
-  isMine?: boolean;
   createdAt?: string;
   comments?: CommentItem[];
 }
 
-export default function PostDetailPage() {
-  const params = useParams<{ postId: string }>();
-  const router = useRouter();
-  const postId = Number(params?.postId);
+interface Props {
+  postId?: string;
+}
 
+export default function PostDetailPage({ postId }: Props) {
+  const router = useRouter();
   const [post, setPost] = useState<PostDetail | null>(null);
   const [comments, setComments] = useState<CommentItem[]>([]);
   const [currentUserId, setCurrentUserId] = useState<number | null>(null);
-  const [commentText, setCommentText] = useState("");
-  const [isEditing, setIsEditing] = useState(false);
+
+  const [editingPost, setEditingPost] = useState(false);
   const [editTitle, setEditTitle] = useState("");
   const [editContent, setEditContent] = useState("");
+
+  const [commentInput, setCommentInput] = useState("");
+  const [editingCommentId, setEditingCommentId] = useState<number | string | null>(null);
+  const [editingCommentText, setEditingCommentText] = useState("");
+
   const [loading, setLoading] = useState(true);
-  const [submittingComment, setSubmittingComment] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
 
   const loadCurrentUser = async () => {
     const token = getAccessToken();
@@ -56,25 +59,25 @@ export default function PostDetailPage() {
       setCurrentUserId(null);
       return;
     }
-
     try {
       const me = await getMyBasicInfoRequest();
       if (getAccessToken() === token) {
         setCurrentUserId(typeof me.id === "number" ? me.id : null);
       }
     } catch {
-      if (!getAccessToken() || getAccessToken() === token) {
-        setCurrentUserId(null);
-      }
+      setCurrentUserId(null);
     }
   };
 
-  const loadPost = async () => {
-    if (!Number.isFinite(postId) || postId <= 0) {
-      setError("잘못된 게시글 ID입니다.");
+  const loadDetail = async () => {
+    if (!postId || postId === "undefined") {
+      setPost(null);
+      setComments([]);
       setLoading(false);
+      setError("잘못된 게시글 경로입니다.");
       return;
     }
+
     setLoading(true);
     setError(null);
     try {
@@ -84,10 +87,22 @@ export default function PostDetailPage() {
       }
       const data: PostDetail = await res.json();
       setPost(data);
-      setEditTitle(data.title);
-      setEditContent(data.content);
-      setComments(Array.isArray(data.comments) ? data.comments : []);
+      setEditTitle(data.title ?? "");
+      setEditContent(data.content ?? "");
+
+      if (Array.isArray(data.comments)) {
+        setComments(data.comments);
+      } else {
+        const cRes = await apiFetch(`/api/v1/community/posts/${postId}/comments`);
+        if (cRes.ok) {
+          const cData = await cRes.json();
+          setComments(Array.isArray(cData) ? cData : cData.content ?? cData.items ?? []);
+        } else {
+          setComments([]);
+        }
+      }
     } catch (err) {
+      setPost(null);
       setError(err instanceof Error ? err.message : "게시글을 불러오지 못했습니다.");
     } finally {
       setLoading(false);
@@ -95,9 +110,21 @@ export default function PostDetailPage() {
   };
 
   useEffect(() => {
+    if (!postId || postId === "undefined") {
+      setPost(null);
+      setComments([]);
+      setLoading(false);
+      setError("잘못된 게시글 경로입니다.");
+      return;
+    }
     loadCurrentUser();
-    loadPost();
+    loadDetail();
   }, [postId]);
+
+  const isPostOwner =
+    currentUserId !== null &&
+    typeof post?.authorId === "number" &&
+    currentUserId === post.authorId;
 
   const handleToggleLike = async () => {
     if (!post) return;
@@ -107,72 +134,35 @@ export default function PostDetailPage() {
         method: "POST",
       });
       if (!res.ok) {
-        throw new Error(`좋아요 처리 실패 (${res.status})`);
+        throw new Error(`추천 처리 실패 (${res.status})`);
       }
-      const updated = await res.json();
-      setPost((prev) =>
-        prev
-          ? {
-              ...prev,
-              likeCount: typeof updated.likeCount === "number" ? updated.likeCount : prev.likeCount,
-              liked: typeof updated.liked === "boolean" ? updated.liked : !prev.liked,
-            }
-          : prev
-      );
+      await loadDetail();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "좋아요 처리 중 오류가 발생했습니다.");
+      setError(err instanceof Error ? err.message : "추천 처리 중 오류가 발생했습니다.");
     }
   };
 
-  const handleToggleCommentLike = async (commentId: number) => {
-    if (!post) return;
-    setError(null);
-    try {
-      const res = await apiFetch(
-        `/api/v1/community/posts/${post.id}/comments/${commentId}/like`,
-        { method: "POST" }
-      );
-      if (!res.ok) {
-        throw new Error(`댓글 좋아요 처리 실패 (${res.status})`);
-      }
-      const updated = await res.json();
-      setComments((prev) =>
-        prev.map((c) =>
-          c.id === commentId
-            ? {
-                ...c,
-                likeCount: typeof updated.likeCount === "number" ? updated.likeCount : c.likeCount,
-                liked: typeof updated.liked === "boolean" ? updated.liked : !c.liked,
-              }
-            : c
-        )
-      );
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "댓글 좋아요 처리 중 오류가 발생했습니다.");
-    }
-  };
-
-  const handleUpdatePost = async () => {
-    if (!post) return;
-    if (!editTitle.trim() || !editContent.trim()) {
-      setError("제목과 내용을 모두 입력해 주세요.");
-      return;
-    }
+  const handleUpdatePost = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!post || !editTitle.trim() || !editContent.trim()) return;
+    setSubmitting(true);
     setError(null);
     setMessage(null);
     try {
       const res = await apiFetch(`/api/v1/community/posts/${post.id}`, {
-        method: "PATCH",
+        method: "PUT",
         body: JSON.stringify({ title: editTitle.trim(), content: editContent.trim() }),
       });
       if (!res.ok) {
-        throw new Error(`게시글 수정 실패 (${res.status})`);
+        throw new Error(`수정 실패 (${res.status})`);
       }
-      setIsEditing(false);
+      setEditingPost(false);
       setMessage("게시글이 수정되었습니다.");
-      await loadPost();
+      await loadDetail();
     } catch (err) {
       setError(err instanceof Error ? err.message : "수정 중 오류가 발생했습니다.");
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -184,7 +174,7 @@ export default function PostDetailPage() {
         method: "DELETE",
       });
       if (!res.ok) {
-        throw new Error(`게시글 삭제 실패 (${res.status})`);
+        throw new Error(`삭제 실패 (${res.status})`);
       }
       router.push("/community");
     } catch (err) {
@@ -194,240 +184,308 @@ export default function PostDetailPage() {
 
   const handleAddComment = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!post || !commentText.trim()) {
-      setError("댓글 내용을 입력해 주세요.");
-      return;
-    }
-    setSubmittingComment(true);
+    if (!post || !commentInput.trim()) return;
+    setSubmitting(true);
     setError(null);
-    setMessage(null);
     try {
       const res = await apiFetch(`/api/v1/community/posts/${post.id}/comments`, {
         method: "POST",
-        body: JSON.stringify({ content: commentText.trim() }),
+        body: JSON.stringify({ content: commentInput.trim() }),
       });
       if (!res.ok) {
         throw new Error(`댓글 등록 실패 (${res.status})`);
       }
-      setCommentText("");
-      setMessage("댓글이 등록되었습니다.");
-      await loadPost();
+      setCommentInput("");
+      await loadDetail();
     } catch (err) {
       setError(err instanceof Error ? err.message : "댓글 등록 중 오류가 발생했습니다.");
     } finally {
-      setSubmittingComment(false);
+      setSubmitting(false);
     }
   };
 
-  const handleDeleteComment = async (commentId: number) => {
-    if (!post) return;
+  const handleSaveCommentEdit = async (commentId: number | string) => {
+    if (!post || !editingCommentText.trim()) return;
     setError(null);
-    setMessage(null);
     try {
       const res = await apiFetch(
         `/api/v1/community/posts/${post.id}/comments/${commentId}`,
-        { method: "DELETE" }
+        {
+          method: "PUT",
+          body: JSON.stringify({ content: editingCommentText.trim() }),
+        }
+      );
+      if (!res.ok) {
+        throw new Error(`댓글 수정 실패 (${res.status})`);
+      }
+      setEditingCommentId(null);
+      setEditingCommentText("");
+      await loadDetail();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "댓글 수정 중 오류가 발생했습니다.");
+    }
+  };
+
+  const handleDeleteComment = async (commentId: number | string) => {
+    if (!post) return;
+    setError(null);
+    try {
+      const res = await apiFetch(
+        `/api/v1/community/posts/${post.id}/comments/${commentId}`,
+        {
+          method: "DELETE",
+        }
       );
       if (!res.ok) {
         throw new Error(`댓글 삭제 실패 (${res.status})`);
       }
-      setMessage("댓글이 삭제되었습니다.");
-      await loadPost();
+      await loadDetail();
     } catch (err) {
       setError(err instanceof Error ? err.message : "댓글 삭제 중 오류가 발생했습니다.");
     }
   };
 
-  const isPostOwner =
-    post && currentUserId !== null && typeof post.authorId === "number"
-      ? currentUserId === post.authorId
-      : Boolean(post?.isMine);
+  if (loading) {
+    return (
+      <div className="mx-auto max-w-5xl px-4 py-10 text-sm text-slate-500">
+        불러오는 중...
+      </div>
+    );
+  }
+
+  if (!post) {
+    return (
+      <div className="mx-auto max-w-5xl space-y-4 px-4 py-10">
+        {error && (
+          <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+            {error}
+          </div>
+        )}
+        <Link
+          href="/community"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+        >
+          ← 커뮤니티 목록으로
+        </Link>
+      </div>
+    );
+  }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 p-6">
-      <div className="flex items-center justify-between">
-        <Link href="/community" className="text-sm text-blue-600 hover:underline">
-          ← 목록으로 돌아가기
-        </Link>
-        <button
-          type="button"
-          onClick={loadPost}
-          className="rounded border px-3 py-1.5 text-sm hover:bg-gray-50"
+    <div className="mx-auto max-w-5xl space-y-5 px-4 py-6 sm:px-6">
+      <div className="flex items-center justify-between gap-3">
+        <Link
+          href="/community"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900"
         >
-          새로고침
-        </button>
+          <span className="material-symbols-outlined text-[18px]">arrow_back</span>
+          커뮤니티 목록으로
+        </Link>
+
+        {isPostOwner && (
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setEditingPost((prev) => !prev)}
+              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              수정
+            </button>
+            <button
+              type="button"
+              onClick={handleDeletePost}
+              className="rounded-lg border border-rose-200 bg-white px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50"
+            >
+              삭제
+            </button>
+          </div>
+        )}
       </div>
 
       {message && (
-        <div className="rounded border border-green-300 bg-green-50 p-3 text-sm text-green-800">
+        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-800">
           {message}
         </div>
       )}
       {error && (
-        <div className="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-800">
+        <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-800">
           {error}
         </div>
       )}
 
-      {loading ? (
-        <p className="text-sm text-gray-500">불러오는 중...</p>
-      ) : !post ? (
-        <div className="rounded-xl border bg-white p-6 text-sm text-gray-500">
-          게시글을 찾을 수 없습니다.
-        </div>
-      ) : (
-        <>
-          <article className="space-y-4 rounded-xl border bg-white p-6 shadow-sm">
-            {isEditing ? (
-              <div className="space-y-3">
-                <input
-                  type="text"
-                  value={editTitle}
-                  onChange={(e) => setEditTitle(e.target.value)}
-                  className="w-full rounded border px-3 py-2 text-sm"
-                />
-                <textarea
-                  rows={6}
-                  value={editContent}
-                  onChange={(e) => setEditContent(e.target.value)}
-                  className="w-full rounded border px-3 py-2 text-sm"
-                />
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={handleUpdatePost}
-                    className="rounded bg-blue-600 px-3 py-1.5 text-xs text-white"
-                  >
-                    저장
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setIsEditing(false)}
-                    className="rounded border px-3 py-1.5 text-xs"
-                  >
-                    취소
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <>
-                <div className="flex items-start justify-between gap-4">
-                  <h1 className="text-2xl font-bold">{post.title}</h1>
-                  {isPostOwner && (
-                    <div className="flex shrink-0 gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setIsEditing(true)}
-                        className="rounded border px-3 py-1 text-xs hover:bg-gray-50"
-                      >
-                        수정
-                      </button>
-                      <button
-                        type="button"
-                        onClick={handleDeletePost}
-                        className="rounded border border-red-300 px-3 py-1 text-xs text-red-600 hover:bg-red-50"
-                      >
-                        삭제
-                      </button>
-                    </div>
-                  )}
-                </div>
-
-                <div className="flex flex-wrap gap-4 text-xs text-gray-500">
-                  {post.authorName && <span>작성자: {post.authorName}</span>}
-                  {typeof post.viewCount === "number" && <span>조회 {post.viewCount}</span>}
-                  <span>좋아요 {post.likeCount ?? 0}</span>
-                  <span>댓글 {comments.length}</span>
-                </div>
-
-                <div className="whitespace-pre-wrap border-t pt-4 text-sm leading-relaxed text-gray-800">
-                  {post.content}
-                </div>
-
-                <div className="pt-2">
-                  <button
-                    type="button"
-                    onClick={handleToggleLike}
-                    className={`rounded border px-4 py-1.5 text-sm ${
-                      post.liked
-                        ? "border-blue-600 bg-blue-50 font-medium text-blue-700"
-                        : "hover:bg-gray-50"
-                    }`}
-                  >
-                    좋아요 ({post.likeCount ?? 0})
-                  </button>
-                </div>
-              </>
-            )}
-          </article>
-
-          <section className="space-y-4 rounded-xl border bg-white p-6 shadow-sm">
-            <h2 className="text-lg font-semibold">댓글 ({comments.length})</h2>
-
-            <form onSubmit={handleAddComment} className="flex gap-2">
-              <input
-                type="text"
-                placeholder="댓글을 입력하세요"
-                value={commentText}
-                onChange={(e) => setCommentText(e.target.value)}
-                className="flex-1 rounded border px-3 py-2 text-sm"
-              />
+      <article className="space-y-5 rounded-xl border border-slate-200 bg-white p-6">
+        {editingPost ? (
+          <form onSubmit={handleUpdatePost} className="space-y-3">
+            <input
+              type="text"
+              value={editTitle}
+              onChange={(e) => setEditTitle(e.target.value)}
+              className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm"
+            />
+            <textarea
+              rows={8}
+              value={editContent}
+              onChange={(e) => setEditContent(e.target.value)}
+              className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm"
+            />
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setEditingPost(false)}
+                className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-medium"
+              >
+                취소
+              </button>
               <button
                 type="submit"
-                disabled={submittingComment}
-                className="rounded bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+                disabled={submitting}
+                className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white"
               >
-                {submittingComment ? "등록 중..." : "댓글 등록"}
+                저장
               </button>
-            </form>
+            </div>
+          </form>
+        ) : (
+          <>
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+              <div className="flex flex-wrap items-center gap-2">
+                {post.category && (
+                  <span className="rounded-md bg-blue-50 px-2.5 py-1 font-semibold text-blue-600">
+                    {post.category}
+                  </span>
+                )}
+                {(post.tags ?? []).map((tag) => (
+                  <span
+                    key={tag}
+                    className="rounded-md bg-slate-100 px-2.5 py-1 font-medium text-slate-600"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+              <span>
+                조회 {post.viewCount ?? 0}
+                {post.createdAt ? ` · ${post.createdAt}` : ""}
+              </span>
+            </div>
 
-            {comments.length === 0 ? (
-              <p className="text-sm text-gray-500">등록된 댓글이 없습니다.</p>
-            ) : (
-              <ul className="divide-y">
-                {comments.map((comment) => {
-                  const isCommentOwner =
-                    currentUserId !== null && typeof comment.authorId === "number"
-                      ? currentUserId === comment.authorId
-                      : Boolean(comment.isMine);
-                  return (
-                    <li key={comment.id} className="flex items-start justify-between gap-4 py-3">
-                      <div className="space-y-1">
-                        <div className="text-xs font-medium text-gray-600">
-                          {comment.authorName ?? "익명"}
-                        </div>
-                        <p className="text-sm text-gray-800">{comment.content}</p>
-                      </div>
-                      <div className="flex shrink-0 items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => handleToggleCommentLike(comment.id)}
-                          className={`rounded border px-2.5 py-1 text-xs ${
-                            comment.liked
-                              ? "border-blue-600 bg-blue-50 font-medium text-blue-700"
-                              : "hover:bg-gray-50"
-                          }`}
-                        >
-                          좋아요 ({comment.likeCount ?? 0})
-                        </button>
-                        {isCommentOwner && (
+            <h1 className="text-2xl font-bold text-slate-900">{post.title}</h1>
+
+            <div className="flex items-center justify-between border-y border-slate-100 py-3.5">
+              <div className="text-sm font-semibold text-slate-900">
+                {post.authorName ?? "작성자"}
+              </div>
+              <button
+                type="button"
+                onClick={handleToggleLike}
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-4 py-2 text-sm font-semibold transition ${
+                  post.liked
+                    ? "border-blue-600 bg-blue-600 text-white"
+                    : "border-blue-200 bg-blue-50/60 text-blue-600 hover:bg-blue-100"
+                }`}
+              >
+                <span className="material-symbols-outlined text-[18px]">thumb_up</span>
+                추천 {post.likeCount ?? 0}
+              </button>
+            </div>
+
+            <div className="whitespace-pre-line text-sm leading-7 text-slate-800">
+              {post.content}
+            </div>
+          </>
+        )}
+      </article>
+
+      <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-6">
+        <div className="flex items-center justify-between">
+          <h2 className="text-base font-bold text-slate-900">댓글 {comments.length}</h2>
+          <span className="text-xs text-slate-400">최신순</span>
+        </div>
+
+        <div className="divide-y divide-slate-100">
+          {comments.length === 0 ? (
+            <p className="py-4 text-sm text-slate-400">아직 댓글이 없습니다.</p>
+          ) : (
+            comments.map((comment) => {
+              const isCommentOwner =
+                currentUserId !== null &&
+                typeof comment.authorId === "number" &&
+                currentUserId === comment.authorId;
+
+              return (
+                <div key={comment.id} className="space-y-1.5 py-3.5">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-semibold text-slate-900">
+                      {comment.authorName ?? "회원"}
+                    </span>
+                    <div className="flex items-center gap-2 text-slate-400">
+                      {comment.createdAt && <span>{comment.createdAt}</span>}
+                      {isCommentOwner && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingCommentId(comment.id);
+                              setEditingCommentText(comment.content);
+                            }}
+                            className="text-slate-600 hover:underline"
+                          >
+                            수정
+                          </button>
                           <button
                             type="button"
                             onClick={() => handleDeleteComment(comment.id)}
-                            className="rounded border border-red-300 px-2 py-1 text-xs text-red-600 hover:bg-red-50"
+                            className="text-rose-500 hover:underline"
                           >
                             삭제
                           </button>
-                        )}
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </section>
-        </>
-      )}
+                        </>
+                      )}
+                    </div>
+                  </div>
+
+                  {editingCommentId === comment.id ? (
+                    <div className="flex gap-2 pt-1">
+                      <input
+                        type="text"
+                        value={editingCommentText}
+                        onChange={(e) => setEditingCommentText(e.target.value)}
+                        className="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => handleSaveCommentEdit(comment.id)}
+                        className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white"
+                      >
+                        저장
+                      </button>
+                    </div>
+                  ) : (
+                    <p className="text-sm text-slate-700">{comment.content}</p>
+                  )}
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        <form onSubmit={handleAddComment} className="flex gap-2.5 pt-2">
+          <input
+            type="text"
+            value={commentInput}
+            onChange={(e) => setCommentInput(e.target.value)}
+            placeholder="종목 분석에 대한 의견을 남겨보세요..."
+            className="flex-1 rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-blue-600"
+          />
+          <button
+            type="submit"
+            disabled={submitting}
+            className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+          >
+            댓글 등록
+          </button>
+        </form>
+      </section>
     </div>
   );
 }

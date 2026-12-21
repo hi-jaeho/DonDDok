@@ -22,11 +22,15 @@ export function HeaderAuthButton() {
 
   if (isLoggedIn) {
     return (
-      <button type="button" onClick={handleLogout}>
+      <button type="button" onClick={handleLogout} className="header-auth-btn">
         로그아웃
       </button>
     );
   }
 
-  return <Link href="/login">로그인</Link>;
+  return (
+    <Link href="/login" className="header-auth-btn header-auth-btn--primary">
+      로그인
+    </Link>
+  );
 }
