@@ -515,7 +515,9 @@ function ReportsWorkspace({
                   : "전체 공통 시황"
                 : hasPortfolio && portfolioReport
                   ? `보유 ${portfolioReport.holdingCount}종목 반영`
-                  : "포트폴리오 미등록"
+                  : hasPortfolio
+                        ? "오늘 리포트 생성 대기"
+                        : "포트폴리오 미등록"
             }
           />
 
