@@ -12,6 +12,7 @@ import {
 } from "@/features/community/components/StockTagSelector";
 
 type CommunityCategory =
+  | "일반"
   | "종목 분석"
   | "시장 전망"
   | "포트폴리오 공유"
@@ -32,6 +33,7 @@ interface PostItem {
 }
 
 const CATEGORIES: CommunityCategory[] = [
+  "일반",
   "종목 분석",
   "시장 전망",
   "포트폴리오 공유",
@@ -67,7 +69,7 @@ export default function CommunityPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [composerOpen, setComposerOpen] = useState(false);
 
-  const [category, setCategory] = useState<CommunityCategory>("포트폴리오 공유");
+  const [category, setCategory] = useState<CommunityCategory>("일반");
   const [selectedTags, setSelectedTags] = useState<string[]>([
     "삼성전자 005930",
     "SK하이닉스 000660",
@@ -76,6 +78,7 @@ export default function CommunityPage() {
   const [content, setContent] = useState("");
 
   const [editingId, setEditingId] = useState<number | string | null>(null);
+  const [editCategory, setEditCategory] = useState<CommunityCategory>("일반");
   const [editTitle, setEditTitle] = useState("");
   const [editContent, setEditContent] = useState("");
 
@@ -130,8 +133,8 @@ export default function CommunityPage() {
   };
 
   useEffect(() => {
-    loadCurrentUser();
-    loadPosts();
+    void loadCurrentUser();
+    void loadPosts();
   }, []);
 
   const insertFormat = (prefix: string, suffix = "") => {
@@ -155,6 +158,7 @@ export default function CommunityPage() {
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
     if (!title.trim() || !content.trim()) {
       setError("제목과 내용을 모두 입력해 주세요.");
       return;
@@ -177,9 +181,11 @@ export default function CommunityPage() {
       }
       setTitle("");
       setContent("");
+      setCategory("일반");
       setComposerOpen(false);
       setMessage("게시글이 등록되었습니다.");
       await loadPosts();
+      setCurrentPage(1);
     } catch (err) {
       setError(err instanceof Error ? err.message : "등록 중 오류가 발생했습니다.");
     } finally {
@@ -189,6 +195,7 @@ export default function CommunityPage() {
 
   const startEdit = (post: PostItem) => {
     setEditingId(post.id);
+    setEditCategory(post.category ?? "일반");
     setEditTitle(post.title);
     setEditContent(post.content);
     setMessage(null);
@@ -205,7 +212,11 @@ export default function CommunityPage() {
     try {
       const res = await apiFetch(`/api/v1/community/posts/${id}`, {
         method: "PUT",
-        body: JSON.stringify({ title: editTitle.trim(), content: editContent.trim() }),
+        body: JSON.stringify({
+          title: editTitle.trim(),
+          content: editContent.trim(),
+          category: editCategory,
+        }),
       });
       if (!res.ok) {
         throw new Error(`게시글 수정 실패 (${res.status})`);
@@ -254,6 +265,7 @@ export default function CommunityPage() {
       const haystack = [
         post.title,
         post.content,
+        post.category ?? "",
         post.authorName ?? "",
         ...(post.tags ?? []),
       ]
@@ -296,8 +308,8 @@ export default function CommunityPage() {
           <button
             type="button"
             onClick={() => {
-              loadCurrentUser();
-              loadPosts();
+              void loadCurrentUser();
+              void loadPosts();
             }}
             className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
           >
@@ -561,6 +573,17 @@ export default function CommunityPage() {
                 >
                   {editingId === post.id ? (
                     <div className="space-y-2" onClick={(e) => e.stopPropagation()}>
+                      <select
+                        value={editCategory}
+                        onChange={(e) => setEditCategory(e.target.value as CommunityCategory)}
+                        className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs"
+                      >
+                        {CATEGORIES.map((item) => (
+                          <option key={item} value={item}>
+                            {item}
+                          </option>
+                        ))}
+                      </select>
                       <input
                         type="text"
                         value={editTitle}
