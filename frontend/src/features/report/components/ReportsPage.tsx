@@ -15,6 +15,7 @@ import { ReportNotificationButton } from "./ReportNotificationButton";
 import { MarketReportDetailView } from "./MarketReportDetailView";
 import {
   PortfolioEmptyState,
+  PortfolioReportPendingState,
   PortfolioReportDetailView,
 } from "./PortfolioReportDetailView";
 
@@ -388,7 +389,9 @@ function ReportsWorkspace({
                   >
                     {hasPortfolio && portfolioReport
                       ? `보유 ${portfolioReport.holdingCount}종목 반영`
-                      : "보유 0종목"}
+                      : hasPortfolio
+                        ? "오늘 리포트 생성 대기"
+                        : "보유 0종목"}
                   </span>
                 </header>
 
@@ -417,6 +420,8 @@ function ReportsWorkspace({
                       </div>
                     </div>
                   </>
+                ) : hasPortfolio ? (
+                  <PortfolioReportPendingState compact />
                 ) : (
                   <PortfolioEmptyState compact />
                 )}
@@ -426,7 +431,7 @@ function ReportsWorkspace({
                 <span className="text-xs text-ink-secondary">
                   {hasPortfolio
                     ? "투자 판단 참고용 요약"
-                    : "포트폴리오 등록 시 매일 08:00 생성"}
+                    : "포트폴리오 등록 시 매일 오전 6시 생성"}
                 </span>
                 {hasPortfolio ? (
                   <button
