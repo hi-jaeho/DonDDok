@@ -46,6 +46,38 @@ export function PortfolioEmptyState({ compact = false }: PortfolioEmptyStateProp
   );
 }
 
+export function PortfolioReportPendingState({ compact = false }: PortfolioEmptyStateProps) {
+  return (
+    <div
+      className={`flex flex-col items-center justify-center text-center gap-4 ${
+        compact ? "py-6" : "py-14 bg-surface border border-border rounded-xl p-6 shadow-sm"
+      }`}
+    >
+      <div className="w-12 h-12 rounded-full bg-primary-tint text-primary flex items-center justify-center">
+        <svg
+          className="w-6 h-6"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2}
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="10" />
+          <polyline points="12 6 12 12 16 14" />
+        </svg>
+      </div>
+      <div className="flex flex-col gap-1 max-w-xs">
+        <h3 className="text-base font-semibold text-ink">
+          오전 6시에 내 포트폴리오 맞춤 요약이 생성됩니다
+        </h3>
+        <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed">
+          오늘 개인 리포트가 아직 생성되지 않았습니다. 생성되면 이곳에서 확인할 수 있습니다.
+        </p>
+      </div>
+    </div>
+  );
+}
+
 interface PortfolioReportDetailViewProps {
   report: PortfolioReportDetail | null;
   hasPortfolio: boolean;
@@ -86,8 +118,11 @@ export function PortfolioReportDetailView({
   report,
   hasPortfolio,
 }: PortfolioReportDetailViewProps) {
-  if (!hasPortfolio || !report) {
+  if (!hasPortfolio) {
     return <PortfolioEmptyState />;
+  }
+  if (!report) {
+    return <PortfolioReportPendingState />;
   }
 
   const isPositive = report.dailyProfitLoss >= 0;
