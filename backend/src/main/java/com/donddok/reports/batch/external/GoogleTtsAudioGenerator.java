@@ -108,6 +108,15 @@ public class GoogleTtsAudioGenerator implements ReportAudioGenerator {
         return synthesizeAndStore(reportDate, script, fileName, s3Key, audioTitle);
     }
 
+    /* TTS가 영문 약어를 자연스럽게 읽도록 발음을 치환한다. */
+    static String normalizeSpeechText(String text) {
+        if (text == null) {
+            return "";
+        }
+        return text.replaceAll("(?i)s[ ]*&[ ]*p[ ]*500", "에스앤피오백")
+                .replaceAll("(?i)s[ ]*&[ ]*p", "에스앤피");
+    }
+
     private AudioSynthesisResult synthesizeAndStore(
             LocalDate reportDate,
             String script,
@@ -119,9 +128,10 @@ public class GoogleTtsAudioGenerator implements ReportAudioGenerator {
             log.info("donddok.tts.google.api-key가 미설정되어 오디오 합성을 건너뜁니다.");
             return null;
         }
+        String normalizedScript = normalizeSpeechText(script);
         try {
             Map<String, Object> body = Map.of(
-                    "input", Map.of("text", script),
+                    "input", Map.of("text", normalizedScript),
                     "voice", Map.of("languageCode", "ko-KR", "name", voiceName),
                     "audioConfig", Map.of("audioEncoding", "MP3", "speakingRate", 1.0)
             );
