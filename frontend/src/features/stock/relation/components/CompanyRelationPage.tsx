@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
+import { useRelationImpact } from "../useRelationImpact";
 import { getCompanyRelations } from "../api";
 
 import CompanyRelationGraph from "./CompanyRelationGraph";
@@ -99,10 +100,13 @@ export default function CompanyRelationPage({
   }, [stockId, retryCount]);
 
   // 4. 관계 기업 선택 시 상세 패널 변경
+  const impact = useRelationImpact(stockId, selectedRelation);
+
   const handleSelectRelation = (
     relation: CompanyRelation
   ) => {
     setSelectedRelation(relation);
+    void impact.request(relation);
   };
 
   // 5. 기업 관계도 조회 재시도
@@ -208,9 +212,27 @@ export default function CompanyRelationPage({
 
         {/* 우측 선택 기업 상세 패널 */}
         <div className="min-w-0 xl:col-span-4">
+          {selectedRelation && !impact.relation?.aiImpactSummary?.trim()
+            && selectedRelation.verificationStatus === "VERIFIED" && (
+            <div className="mb-3 rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm">
+              {impact.status?.loading ? (
+                <p role="status">AI가 공시 자료를 분석하고 있어요…</p>
+              ) : (
+                <>
+                  {impact.status?.error && (
+                    <p role="alert" className="mb-2">{impact.status.error}</p>
+                  )}
+                  <button type="button" className="font-semibold text-blue-700 underline"
+                    onClick={() => void impact.request(selectedRelation)}>
+                    {impact.status?.error ? "AI 분석 다시 시도" : "AI 분석 보기"}
+                  </button>
+                </>
+              )}
+            </div>
+          )}
           <CompanyRelationPanel
             centerCompany={centerCompany}
-            selectedRelation={selectedRelation}
+            selectedRelation={impact.relation}
           />
         </div>
       </div>

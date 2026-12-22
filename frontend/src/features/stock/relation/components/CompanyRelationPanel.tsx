@@ -100,7 +100,27 @@ export default function CompanyRelationPanel({
   const isOwnership =
     relationType === "SHAREHOLDER" ||
     relationType === "INVESTMENT";
+            // 4-4-1. AI 거래 의존도 등급 추출
+            const dependencyMatch = aiImpactSummary?.match(
+                /^\[AI 추정 (높음|보통|낮음)\]\s*/
+            );
 
+            const dependencyLevel = dependencyMatch?.[1] ?? null;
+
+            // 4-4-2. AI 영향 분석에서 의존도 등급 문구 제거
+            const impactSummary = aiImpactSummary
+                ?.replace(/^\[AI 추정 (높음|보통|낮음)\]\s*/, "")
+                .trim();
+
+            // 4-4-3. 거래 의존도별 표시 색상
+            const dependencyColor =
+                dependencyLevel === "높음"
+                ? "text-red-600"
+                : dependencyLevel === "보통"
+                    ? "text-amber-600"
+                    : dependencyLevel === "낮음"
+                    ? "text-blue-600"
+                    : "text-gray-900";
   // 4-5. 기업 간 관계 방향 설정
   const isIncoming =
     relationType === "SHAREHOLDER" ||
@@ -187,34 +207,57 @@ export default function CompanyRelationPanel({
         </div>
       </div>
 
-      {/* 7. 기업 관계 주요 수치 */}
-      <div className="grid grid-cols-2 gap-3">
+        {/* 7. 기업 관계 주요 수치 */}
+        <div className="grid grid-cols-2 gap-3">
 
-        {/* 7-1. 지분율 또는 매출 비중 */}
-        <div className="rounded-xl bg-gray-50 p-4">
-          <p className="text-xs font-medium text-gray-500">
-            {isOwnership ? "지분율" : "매출 비중"}
-          </p>
+            {/* 7-1. 지분율 또는 매출 비중 */}
+            <div className="rounded-xl bg-gray-50 p-4">
+            <p className="text-xs font-medium text-gray-500">
+                {isOwnership ? "지분율" : "매출 비중"}
+            </p>
 
-          <p className="mt-2 text-lg font-bold text-gray-900">
-            {isOwnership
-              ? formatRatio(ownershipRatio)
-              : formatRatio(revenueRatio)}
-          </p>
+            <p className="mt-2 text-lg font-bold text-gray-900">
+                {isOwnership
+                ? formatRatio(ownershipRatio)
+                : formatRatio(revenueRatio)}
+            </p>
+            </div>
+
+            {/* 7-2. 거래 의존도 */}
+            <div className="rounded-xl bg-gray-50 p-4">
+            <p className="text-xs font-medium text-gray-500">
+                거래 의존도
+            </p>
+
+            {isOwnership ? (
+                <p className="mt-2 text-lg font-bold text-gray-900">
+                해당 없음
+                </p>
+            ) : dependencyLevel ? (
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                <span className={`text-lg font-bold ${dependencyColor}`}>
+                    {dependencyLevel}
+                </span>
+
+                <span className="rounded-md bg-indigo-100 px-2 py-1 text-xs font-semibold text-indigo-700">
+                    AI 추정
+                </span>
+                </div>
+            ) : (
+                <p className="mt-2 text-lg font-bold text-gray-900">
+                미공개
+                </p>
+            )}
+            </div>
         </div>
 
-        {/* 7-2. 거래 의존도 */}
-        <div className="rounded-xl bg-gray-50 p-4">
-          <p className="text-xs font-medium text-gray-500">
-            거래 의존도
-          </p>
-
-          <p className="mt-2 text-lg font-bold text-gray-900">
-            {isOwnership ? "해당 없음" : "미공개"}
-          </p>
-        </div>
-      </div>
-
+      {/* 7-3. AI 거래 의존도 추정 안내 */}
+      {!isOwnership && dependencyLevel && (
+        <p className="break-keep text-xs leading-6 text-gray-500">
+          ⓘ 거래 의존도는 AI가 공개 자료를 바탕으로 추정한
+          결과로, 실제 의존도와 다를 수 있습니다.
+        </p>
+      )}
       {/* 8. AI 거래 영향 요약 */}
       <section className="rounded-xl border border-blue-100 bg-blue-50 p-5">
 
@@ -244,7 +287,7 @@ export default function CompanyRelationPanel({
 
         {/* TODO: AI 기업 관계 영향 분석 결과 연동 */}
         <p className="mt-3 break-keep text-sm leading-7 text-blue-900">
-          {aiImpactSummary?.trim() ||
+          {impactSummary ||
             "현재 제공되는 AI 분석 정보가 없습니다."}
         </p>
       </section>

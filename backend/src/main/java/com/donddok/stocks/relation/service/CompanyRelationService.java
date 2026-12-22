@@ -1,11 +1,13 @@
 package com.donddok.stocks.relation.service;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -13,7 +15,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.donddok.stocks.relation.dto.CompanyRelationResponse;
-import com.donddok.stocks.relation.dto.CompanyRelationResponse.CenterCompany;
 import com.donddok.stocks.relation.dto.CompanyRelationResponse.Relation;
 import com.donddok.stocks.relation.repository.CompanyRelationRepository;
 
@@ -22,30 +23,27 @@ import com.donddok.stocks.relation.repository.CompanyRelationRepository;
 @Transactional(readOnly = true)
 public class CompanyRelationService {
 
-    // 1. 기업 관계도 Repository 연결
-    private final CompanyRelationRepository relationRepository;
-
-    public CompanyRelationService(
-            CompanyRelationRepository relationRepository) {
-
-        this.relationRepository = relationRepository;
-    }
-
-    // 2. 관계 유형별 최대 표시 개수
-    private static final int MAX_PER_TYPE = 2;
-
-    // 3. 관계도에 표시할 기업 관계 유형
-    private static final List<String> RELATION_TYPES = List.of(
+    // 1. 기업 관계 유형
+    private static final List<String> TYPES = List.of(
             "SHAREHOLDER",
             "INVESTMENT",
             "SUPPLIER",
             "CUSTOMER"
     );
 
-    // 4. 기업 관계도 전체 조회
+    // 2. 기업 관계 데이터 조회 Repository 연결
+    private final CompanyRelationRepository repository;
+
+    public CompanyRelationService(
+            CompanyRelationRepository repository) {
+
+        this.repository = repository;
+    }
+
+    // 3. 중심 기업과 기업 관계 목록 조회
     public CompanyRelationResponse getCompanyRelations(Long stockId) {
 
-        // 4-1. 종목 ID 유효성 확인
+        // 3-1. 종목 ID 유효성 확인
         if (stockId == null || stockId <= 0) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
@@ -53,103 +51,72 @@ public class CompanyRelationService {
             );
         }
 
-        // 4-2. 중심 기업 정보 조회
-        CenterCompany centerCompany = relationRepository
-                .findCenterCompany(stockId)
+        // 3-2. 중심 기업 정보 조회
+        var center = repository.findCenterCompany(stockId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "기업 정보를 찾을 수 없습니다."
                 ));
 
-        // 4-3. 전체 관계 기업 조회
-        List<Relation> relations = relationRepository
-                .findRelations(centerCompany.companyId());
-
-        // 4-4. 주요 관계 기업 선정
-        List<Relation> selectedRelations = selectRelations(
-                relations,
-                centerCompany.companyId()
+        // 3-3. 양방향 기업 관계 조회
+        var rows = repository.findRelations(
+                center.companyId()
         );
 
-        // 4-5. 중심 기업 및 관계 기업 목록 반환
+        // 3-4. 주요 관계 기업 선정 및 결과 반환
         return new CompanyRelationResponse(
-                centerCompany,
-                selectedRelations
+                center,
+                select(rows, center.companyId())
         );
     }
 
-    // 5. 관계 유형별 주요 기업 선정
-    private List<Relation> selectRelations(
-            List<Relation> relations,
-            Long centerCompanyId) {
+    // 4. 주요 관계 기업 선정
+    private List<Relation> select(
+            List<Relation> rows,
+            Long centerId) {
 
-        List<Relation> selected = new ArrayList<>();
+        // 4-1. 자기 자신 및 지원하지 않는 관계 유형 제외
+        var candidates = rows.stream()
+                .filter(r ->
+                        !centerId.equals(r.relatedCompanyId()))
+                .filter(r ->
+                        TYPES.contains(r.relationType()))
+                .toList();
 
-        // 동일 기업 중복 표시 방지
-        Set<Long> selectedCompanyIds = new HashSet<>();
+        // 4-2. 기업별 검증된 관계 유형 집계
+        var roles = candidates.stream()
+                .filter(r ->
+                        "VERIFIED".equals(r.verificationStatus()))
+                .collect(Collectors.groupingBy(
+                        Relation::relatedCompanyId,
+                        Collectors.mapping(
+                                Relation::relationType,
+                                Collectors.toSet()
+                        )
+                ));
 
-        // 중심 기업 자기 자신 제외
-        selectedCompanyIds.add(centerCompanyId);
+        // 4-3. 검증 여부, 기업 중요도, 최신성 기준 정렬
+        Comparator<Relation> order = Comparator
 
-        // 5-1. 관계 유형별 기업 분류
-        for (String type : RELATION_TYPES) {
-
-            List<Relation> candidates = relations.stream()
-
-                    // 현재 관계 유형에 해당하는 기업만 조회
-                    .filter(relation ->
-                            type.equals(relation.relationType()))
-
-                    // 실제 관계 및 영향력 우선 정렬
-                    .sorted(getRelationComparator())
-
-                    .toList();
-
-            int count = 0;
-
-            // 5-2. 유형별 최대 2개 기업 선정
-            for (Relation relation : candidates) {
-
-                if (count >= MAX_PER_TYPE) {
-                    break;
-                }
-
-                // 이미 선정된 기업 제외
-                if (!selectedCompanyIds.add(
-                        relation.relatedCompanyId())) {
-                    continue;
-                }
-
-                selected.add(relation);
-                count++;
-            }
-        }
-
-        return selected;
-    }
-
-    // 6. 주요 관계 기업 선정 기준
-    // TODO: AI 중요도 평가 연동 후 선정 기준 확장
-    private Comparator<Relation> getRelationComparator() {
-
-        return Comparator
-
-                // 6-1. 실제 확인된 관계 우선
-                .comparingInt((Relation relation) ->
+                // 공시를 통해 검증된 관계 우선
+                .comparingInt((Relation r) ->
                         "VERIFIED".equals(
-                                relation.verificationStatus()
+                                r.verificationStatus()
                         ) ? 0 : 1
                 )
 
-                // 6-2. 지분율 또는 매출 비중이 높은 기업 우선
-                .thenComparing(
-                        this::getInfluenceRatio,
-                        Comparator.nullsLast(
-                                Comparator.reverseOrder()
+                // 기업 관계 중요도 점수가 높은 순서
+                .thenComparingDouble(r ->
+                        -score(
+                                r,
+                                roles.getOrDefault(
+                                        r.relatedCompanyId(),
+                                        Set.of()
+                                ).size()
                         )
                 )
 
-                // 6-3. 최신 공시 정보 우선
+                // 동점인 경우 최신 공시 우선
                 .thenComparing(
                         Relation::referenceDate,
                         Comparator.nullsLast(
@@ -157,24 +124,119 @@ public class CompanyRelationService {
                         )
                 )
 
-                // 6-4. 동일 조건일 경우 기업 ID 순으로 정렬
-                .thenComparing(Relation::relatedCompanyId);
+                // 동일 점수 및 기준일인 경우 정렬 순서 고정
+                .thenComparing(Relation::relatedCompanyId)
+                .thenComparing(Relation::relationId);
+
+        // 4-4. 선정 기업 및 관계 유형별 개수 관리
+        List<Relation> selected = new ArrayList<>();
+
+        Set<Long> used = new HashSet<>();
+
+        Map<String, Integer> counts = new HashMap<>();
+
+        // 4-5. 관계 유형별 최대 2개, 전체 최대 8개 선정
+        for (Relation r : candidates.stream().sorted(order).toList()) {
+
+            String type = r.relationType();
+
+            // 관계 유형별 최대 표시 개수 확인
+            if (counts.getOrDefault(type, 0) >= 2) {
+                continue;
+            }
+
+            // 동일 기업 중복 표시 방지
+            if (!used.add(r.relatedCompanyId())) {
+                continue;
+            }
+
+            selected.add(r);
+
+            counts.merge(type, 1, Integer::sum);
+        }
+
+        // 4-6. 그래프 관계 유형 표시 순서 유지
+        selected.sort(
+                Comparator.comparingInt(
+                        r -> TYPES.indexOf(r.relationType())
+                )
+        );
+
+        return selected;
     }
 
-    // 7. 관계 유형별 영향력 수치 확인
-    private BigDecimal getInfluenceRatio(Relation relation) {
+    // 5. 기업 관계 중요도 점수 계산
+    // 화면 표시 기업 선정에만 사용하는 내부 점수
+    private double score(Relation r, int roleCount) {
 
-        return switch (relation.relationType()) {
+        // 5-1. 관계 유형별 영향 비율 확인
+        var ratio = switch (r.relationType()) {
 
-            // 주요 주주 및 출자 기업은 지분율 기준
             case "SHAREHOLDER", "INVESTMENT" ->
-                    relation.ownershipRatio();
+                    r.ownershipRatio();
 
-            // 공급사 및 고객사는 공개된 매출 비중 기준
-            case "SUPPLIER", "CUSTOMER" ->
-                    relation.revenueRatio();
+            case "CUSTOMER" ->
+                    r.revenueRatio();
 
             default -> null;
         };
+
+        // 5-2. 지분율 또는 매출 비중 반영
+        double points = ratio == null
+                ? 0
+                : Math.min(
+                        100,
+                        Math.max(0, ratio.doubleValue())
+                );
+
+        // 5-3. 복수의 기업 관계가 확인된 경우 가산점
+        if (roleCount > 1) {
+            points += 10;
+        }
+
+        // 5-4. 공급사 및 고객사 거래 관계 확인
+        boolean trade =
+                "CUSTOMER".equals(r.relationType())
+                || "SUPPLIER".equals(r.relationType());
+
+        // 5-5. 구체적인 거래 품목이 확인된 경우 가산점
+        if (trade && present(r.tradeItems())) {
+            points += 8;
+        }
+
+        // 5-6. 공시 근거 및 출처 확인 시 가산점
+        if (present(r.evidenceText())
+                && present(r.sourceUrl())) {
+
+            points += 3;
+        }
+
+        // 5-7. 경영 참여 목적의 출자 관계 가산점
+        if ("INVESTMENT".equals(r.relationType())
+                && r.evidenceText() != null) {
+
+            String evidence = r.evidenceText()
+                    .replaceAll("\\s+", "");
+
+            if (evidence.contains("경영참여")
+                    || evidence.contains("경영권참가")) {
+
+                points += 8;
+            }
+        }
+
+        return points;
+    }
+
+    // 6. 실제 데이터 등록 여부 확인
+    private boolean present(String value) {
+
+        return value != null
+                && !Set.of(
+                        "",
+                        "-",
+                        "미공개",
+                        "해당 없음"
+                ).contains(value.strip());
     }
 }
