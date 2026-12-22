@@ -1,8 +1,12 @@
 "use client";
 
 import { apiFetch } from "@/shared/api/client";
-import { getAccessToken } from "@/shared/lib/auth-token";
-import { getMyBasicInfoRequest } from "@/features/settings/api";
+import { LayoutIcon } from "@/shared/components/layout/LayoutIcon";
+import PostCategoryFields from "./PostCategoryFields";
+import RelatedStockTagsField from "./RelatedStockTagsField";
+import PortfolioSnapshotCard from "./PortfolioSnapshotCard";
+import { postCategories, type PortfolioScope, type PortfolioSnapshot, type PostCategory, type StockTag } from "../types";
+import { backLink, errorBanner, field, formatCommunityDate, panel, primaryButton, secondaryButton } from "./communityStyles";
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
@@ -11,24 +15,27 @@ import { useParams, useRouter } from "next/navigation";
 interface CommentItem {
   id: number;
   content: string;
-  authorName?: string;
+  authorNickname?: string;
   authorId?: number;
   likeCount?: number;
   liked?: boolean;
-  isMine?: boolean;
+  mine?: boolean;
   createdAt?: string;
 }
 
 interface PostDetail {
   id: number;
   title: string;
+  category: PostCategory;
+  portfolioSnapshot: PortfolioSnapshot | null;
+  stockTags?: StockTag[];
   content: string;
-  authorName?: string;
+  authorNickname?: string;
   authorId?: number;
   viewCount?: number;
   likeCount?: number;
-  liked?: boolean;
-  isMine?: boolean;
+  likedByMe?: boolean;
+  mine?: boolean;
   createdAt?: string;
   comments?: CommentItem[];
 }
@@ -40,34 +47,17 @@ export default function PostDetailPage() {
 
   const [post, setPost] = useState<PostDetail | null>(null);
   const [comments, setComments] = useState<CommentItem[]>([]);
-  const [currentUserId, setCurrentUserId] = useState<number | null>(null);
   const [commentText, setCommentText] = useState("");
   const [isEditing, setIsEditing] = useState(false);
+  const [category, setCategory] = useState<PostCategory>("GENERAL");
+  const [scope, setScope] = useState<PortfolioScope>("HOLDINGS");
+  const [stockTags, setStockTags] = useState<StockTag[]>([]);
   const [editTitle, setEditTitle] = useState("");
   const [editContent, setEditContent] = useState("");
   const [loading, setLoading] = useState(true);
   const [submittingComment, setSubmittingComment] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-
-  const loadCurrentUser = async () => {
-    const token = getAccessToken();
-    if (!token) {
-      setCurrentUserId(null);
-      return;
-    }
-
-    try {
-      const me = await getMyBasicInfoRequest();
-      if (getAccessToken() === token) {
-        setCurrentUserId(typeof me.id === "number" ? me.id : null);
-      }
-    } catch {
-      if (!getAccessToken() || getAccessToken() === token) {
-        setCurrentUserId(null);
-      }
-    }
-  };
 
   const loadPost = async () => {
     if (!Number.isFinite(postId) || postId <= 0) {
@@ -95,7 +85,6 @@ export default function PostDetailPage() {
   };
 
   useEffect(() => {
-    loadCurrentUser();
     loadPost();
   }, [postId]);
 
@@ -115,7 +104,7 @@ export default function PostDetailPage() {
           ? {
               ...prev,
               likeCount: typeof updated.likeCount === "number" ? updated.likeCount : prev.likeCount,
-              liked: typeof updated.liked === "boolean" ? updated.liked : !prev.liked,
+              likedByMe: updated.liked,
             }
           : prev
       );
@@ -163,10 +152,15 @@ export default function PostDetailPage() {
     try {
       const res = await apiFetch(`/api/v1/community/posts/${post.id}`, {
         method: "PATCH",
-        body: JSON.stringify({ title: editTitle.trim(), content: editContent.trim() }),
+        body: JSON.stringify({
+          title: editTitle.trim(), content: editContent.trim(), category,
+          stockTagIds: stockTags.map((tag) => tag.stockId),
+          portfolioScope: category === "PORTFOLIO_SHARE" ? scope : undefined,
+        }),
       });
       if (!res.ok) {
-        throw new Error(`게시글 수정 실패 (${res.status})`);
+        const payload = await res.json().catch(() => null);
+        throw new Error(payload?.message ?? "게시글을 수정하지 못했습니다.");
       }
       setIsEditing(false);
       setMessage("게시글이 수정되었습니다.");
@@ -238,193 +232,138 @@ export default function PostDetailPage() {
     }
   };
 
-  const isPostOwner =
-    post && currentUserId !== null && typeof post.authorId === "number"
-      ? currentUserId === post.authorId
-      : Boolean(post?.isMine);
-
   return (
-    <div className="mx-auto max-w-4xl space-y-6 p-6">
-      <div className="flex items-center justify-between">
-        <Link href="/community" className="text-sm text-blue-600 hover:underline">
-          ← 목록으로 돌아가기
-        </Link>
-        <button
-          type="button"
-          onClick={loadPost}
-          className="rounded border px-3 py-1.5 text-sm hover:bg-gray-50"
-        >
-          새로고침
-        </button>
+    <div className="max-w-[1000px] space-y-6 text-ink">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Link href="/community" className={backLink}><LayoutIcon name="arrow_back" /> 커뮤니티 목록으로</Link>
+        {post?.mine && !isEditing && (
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className={secondaryButton} onClick={() => {
+              setStockTags(post.stockTags ?? []);
+              setEditTitle(post.title);
+              setEditContent(post.content);
+              setCategory(Object.hasOwn(postCategories, post.category) ? post.category : "GENERAL");
+              setScope(post.portfolioSnapshot?.scope ?? "HOLDINGS");
+              setIsEditing(true);
+            }}>
+              <LayoutIcon name="edit" /> 수정
+            </button>
+            <button type="button" className={`${secondaryButton} hover:!text-danger`} onClick={handleDeletePost}>
+              <LayoutIcon name="delete" /> 삭제
+            </button>
+          </div>
+        )}
       </div>
 
-      {message && (
-        <div className="rounded border border-green-300 bg-green-50 p-3 text-sm text-green-800">
-          {message}
-        </div>
-      )}
-      {error && (
-        <div className="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-800">
-          {error}
-        </div>
-      )}
+      {message && <p role="status" className="rounded-[9px] bg-success-tint px-4 py-3 text-sm text-[#0F7A58]">{message}</p>}
+      {error && <p role="alert" className={errorBanner}>{error}</p>}
 
-      {loading ? (
-        <p className="text-sm text-gray-500">불러오는 중...</p>
-      ) : !post ? (
-        <div className="rounded-xl border bg-white p-6 text-sm text-gray-500">
-          게시글을 찾을 수 없습니다.
+      {loading ? <p className="text-sm text-ink-secondary" role="status">게시글을 불러오는 중...</p> : !post ? (
+        <div className={`${panel} p-6 text-sm text-ink-secondary`}>
+          게시글을 표시할 수 없습니다.
+          <button type="button" onClick={loadPost} className="ml-2 font-medium text-primary underline">다시 시도</button>
         </div>
       ) : (
         <>
-          <article className="space-y-4 rounded-xl border bg-white p-6 shadow-sm">
+          <article className={`${panel} space-y-6 p-5 sm:p-8`}>
             {isEditing ? (
-              <div className="space-y-3">
-                <input
-                  type="text"
-                  value={editTitle}
-                  onChange={(e) => setEditTitle(e.target.value)}
-                  className="w-full rounded border px-3 py-2 text-sm"
-                />
-                <textarea
-                  rows={6}
-                  value={editContent}
-                  onChange={(e) => setEditContent(e.target.value)}
-                  className="w-full rounded border px-3 py-2 text-sm"
-                />
+              <form onSubmit={(event) => { event.preventDefault(); void handleUpdatePost(); }} className="space-y-4">
+                <h1 className="text-xl font-bold">게시글 수정</h1>
+                <label className="flex flex-col gap-2 text-sm font-semibold">
+                  제목
+                  <input required maxLength={120} className={`${field} font-normal`} value={editTitle} onChange={(event) => setEditTitle(event.target.value)} />
+                </label>
+                <label className="flex flex-col gap-2 text-sm font-semibold">
+                  본문
+                  <textarea required rows={8} className={`${field} font-normal`} value={editContent} onChange={(event) => setEditContent(event.target.value)} />
+                </label>
+                <PostCategoryFields category={category} scope={scope}
+                  onCategoryChange={setCategory} onScopeChange={setScope} />
+                <RelatedStockTagsField tags={stockTags} onChange={setStockTags} />
                 <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={handleUpdatePost}
-                    className="rounded bg-blue-600 px-3 py-1.5 text-xs text-white"
-                  >
-                    저장
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setIsEditing(false)}
-                    className="rounded border px-3 py-1.5 text-xs"
-                  >
-                    취소
-                  </button>
+                  <button type="submit" className={primaryButton}>저장</button>
+                  <button type="button" className={secondaryButton} onClick={() => {
+                    setEditTitle(post.title);
+                    setEditContent(post.content);
+                    setIsEditing(false);
+                  }}>취소</button>
                 </div>
-              </div>
+              </form>
             ) : (
               <>
-                <div className="flex items-start justify-between gap-4">
-                  <h1 className="text-2xl font-bold">{post.title}</h1>
-                  {isPostOwner && (
-                    <div className="flex shrink-0 gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setIsEditing(true)}
-                        className="rounded border px-3 py-1 text-xs hover:bg-gray-50"
-                      >
-                        수정
-                      </button>
-                      <button
-                        type="button"
-                        onClick={handleDeletePost}
-                        className="rounded border border-red-300 px-3 py-1 text-xs text-red-600 hover:bg-red-50"
-                      >
-                        삭제
-                      </button>
+                <header className="space-y-4 border-b border-border pb-5">
+                  <p className="flex flex-wrap gap-3 text-xs tabular-nums text-ink-secondary sm:justify-end">
+                    <span>{postCategories[post.category] ?? postCategories.GENERAL}</span>
+                    <span>조회 {post.viewCount ?? 0}</span>
+                    {post.createdAt && <time dateTime={post.createdAt}>{formatCommunityDate(post.createdAt)}</time>}
+                  </p>
+                  <h1 className="break-words text-[28px] font-bold leading-9 tracking-tight">{post.title}</h1>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary-tint text-xs font-semibold text-primary">
+                        {post.authorNickname?.slice(0, 1) || "익"}
+                      </span>
+                      <span className="break-words text-sm font-semibold">
+                        {post.authorNickname || "익명"}{post.mine && " (나)"}
+                      </span>
                     </div>
+                    <button type="button" aria-pressed={Boolean(post.likedByMe)} onClick={handleToggleLike}
+                      className={`inline-flex min-h-10 items-center gap-2 rounded-full border border-border px-4 text-sm font-semibold hover:bg-primary-tint ${post.likedByMe ? "bg-primary-tint text-primary" : "text-ink-secondary"}`}>
+                      <LayoutIcon name="thumb_up" /> 추천 {post.likeCount ?? 0}
+                    </button>
+                  </div>
+                  {Boolean(post.stockTags?.length) && (
+                    <ul aria-label="관련 종목" className="flex flex-wrap gap-2">
+                      {post.stockTags?.map((tag) => (
+                        <li key={tag.stockId}>
+                          <Link href={`/stocks/${tag.stockId}`} className="inline-flex rounded-full border border-border bg-primary-tint px-3 py-1 text-xs font-medium text-primary hover:underline">
+                            {tag.name} {tag.ticker}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
                   )}
-                </div>
-
-                <div className="flex flex-wrap gap-4 text-xs text-gray-500">
-                  {post.authorName && <span>작성자: {post.authorName}</span>}
-                  {typeof post.viewCount === "number" && <span>조회 {post.viewCount}</span>}
-                  <span>좋아요 {post.likeCount ?? 0}</span>
-                  <span>댓글 {comments.length}</span>
-                </div>
-
-                <div className="whitespace-pre-wrap border-t pt-4 text-sm leading-relaxed text-gray-800">
-                  {post.content}
-                </div>
-
-                <div className="pt-2">
-                  <button
-                    type="button"
-                    onClick={handleToggleLike}
-                    className={`rounded border px-4 py-1.5 text-sm ${
-                      post.liked
-                        ? "border-blue-600 bg-blue-50 font-medium text-blue-700"
-                        : "hover:bg-gray-50"
-                    }`}
-                  >
-                    좋아요 ({post.likeCount ?? 0})
-                  </button>
-                </div>
+                </header>
+                <p className="whitespace-pre-wrap break-words text-[15px] leading-relaxed">{post.content}</p>
+                {post.portfolioSnapshot && <PortfolioSnapshotCard snapshot={post.portfolioSnapshot} />}
               </>
             )}
           </article>
 
-          <section className="space-y-4 rounded-xl border bg-white p-6 shadow-sm">
-            <h2 className="text-lg font-semibold">댓글 ({comments.length})</h2>
-
-            <form onSubmit={handleAddComment} className="flex gap-2">
-              <input
-                type="text"
-                placeholder="댓글을 입력하세요"
-                value={commentText}
-                onChange={(e) => setCommentText(e.target.value)}
-                className="flex-1 rounded border px-3 py-2 text-sm"
-              />
-              <button
-                type="submit"
-                disabled={submittingComment}
-                className="rounded bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
-              >
+          <section aria-labelledby="community-comments" className={`${panel} p-5 sm:p-6`}>
+            <h2 id="community-comments" className="font-semibold">댓글 <span className="tabular-nums text-primary">{comments.length}</span></h2>
+            {comments.length === 0 ? <p className="py-5 text-sm text-ink-secondary">등록된 댓글이 없습니다.</p> : (
+              <ul className="mt-3 divide-y divide-border">
+                {comments.map((comment) => (
+                  <li key={comment.id} className="flex flex-wrap items-start justify-between gap-3 py-4">
+                    <div className="min-w-0 flex-1 basis-full space-y-1 sm:basis-0">
+                      <div className="flex flex-wrap items-baseline gap-2">
+                        <span className="text-sm font-semibold">{comment.authorNickname || "익명"}{comment.mine && " (나)"}</span>
+                        {comment.createdAt && <time className="text-xs text-ink-secondary" dateTime={comment.createdAt}>{formatCommunityDate(comment.createdAt)}</time>}
+                      </div>
+                      <p className="whitespace-pre-wrap break-words text-sm">{comment.content}</p>
+                    </div>
+                    <div className="flex gap-2">
+                      <button type="button" aria-pressed={Boolean(comment.liked)} onClick={() => handleToggleCommentLike(comment.id)}
+                        className={`${secondaryButton} ${comment.liked ? "bg-primary-tint !text-primary" : ""}`}>
+                        추천 {comment.likeCount ?? 0}
+                      </button>
+                      {comment.mine && (
+                        <button type="button" onClick={() => handleDeleteComment(comment.id)} className={`${secondaryButton} hover:!text-danger`}>삭제</button>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <form onSubmit={handleAddComment} className="flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-start">
+              <textarea aria-label="댓글 내용" rows={2} maxLength={500} value={commentText}
+                onChange={(event) => setCommentText(event.target.value)} placeholder="댓글을 입력하세요"
+                className={field} />
+              <button type="submit" disabled={submittingComment || !commentText.trim()} className={`${primaryButton} shrink-0`}>
                 {submittingComment ? "등록 중..." : "댓글 등록"}
               </button>
             </form>
-
-            {comments.length === 0 ? (
-              <p className="text-sm text-gray-500">등록된 댓글이 없습니다.</p>
-            ) : (
-              <ul className="divide-y">
-                {comments.map((comment) => {
-                  const isCommentOwner =
-                    currentUserId !== null && typeof comment.authorId === "number"
-                      ? currentUserId === comment.authorId
-                      : Boolean(comment.isMine);
-                  return (
-                    <li key={comment.id} className="flex items-start justify-between gap-4 py-3">
-                      <div className="space-y-1">
-                        <div className="text-xs font-medium text-gray-600">
-                          {comment.authorName ?? "익명"}
-                        </div>
-                        <p className="text-sm text-gray-800">{comment.content}</p>
-                      </div>
-                      <div className="flex shrink-0 items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => handleToggleCommentLike(comment.id)}
-                          className={`rounded border px-2.5 py-1 text-xs ${
-                            comment.liked
-                              ? "border-blue-600 bg-blue-50 font-medium text-blue-700"
-                              : "hover:bg-gray-50"
-                          }`}
-                        >
-                          좋아요 ({comment.likeCount ?? 0})
-                        </button>
-                        {isCommentOwner && (
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteComment(comment.id)}
-                            className="rounded border border-red-300 px-2 py-1 text-xs text-red-600 hover:bg-red-50"
-                          >
-                            삭제
-                          </button>
-                        )}
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
           </section>
         </>
       )}

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { LayoutIcon } from "@/shared/components/layout/LayoutIcon";
 import { chatApi } from "../api";
+import MarkdownMessage from "./MarkdownMessage";
 import type { ChatMessage, ChatSession } from "../types";
 
 const suggestions = [
@@ -165,7 +166,13 @@ export default function ChatPage() {
               <article className={`chat-message ${message.role === "USER" ? "from-user" : "from-assistant"}`} key={message.messageId}>
                 {message.role === "ASSISTANT" && <div className="chat-avatar"><LayoutIcon name="smart_toy" /></div>}
                 <div className="chat-bubble">
-                  {message.content ? <p>{message.content}</p> : <p className="chat-thinking">답변을 작성하고 있어요…</p>}
+                  {!message.content ? (
+                    <p className="chat-thinking">답변을 작성하고 있어요…</p>
+                  ) : message.role === "ASSISTANT" ? (
+                    <MarkdownMessage content={message.content} />
+                  ) : (
+                    <p>{message.content}</p>
+                  )}
                 </div>
               </article>
             ))}
