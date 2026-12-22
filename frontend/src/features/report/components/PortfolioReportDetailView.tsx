@@ -51,9 +51,20 @@ interface PortfolioReportDetailViewProps {
   hasPortfolio: boolean;
 }
 
-function formatKrw(amount: number): string {
-  const abs = Math.abs(Math.round(amount)).toLocaleString("ko-KR");
-  return `${amount >= 0 ? "+" : "-"}₩${abs}`;
+function formatValuationCurrency(amount: number, currency?: string | null): string {
+  const code = (currency ?? "KRW").trim().toUpperCase() || "KRW";
+  const sign = amount >= 0 ? "+" : "-";
+  const abs = Math.abs(amount);
+  try {
+    const formatted = new Intl.NumberFormat("ko-KR", {
+      style: "currency",
+      currency: code,
+      maximumFractionDigits: code === "KRW" || code === "JPY" ? 0 : 2,
+    }).format(abs);
+    return `${sign}${formatted}`;
+  } catch {
+    return `${sign}${code} ${abs.toLocaleString("ko-KR", { maximumFractionDigits: 2 })}`;
+  }
 }
 
 function renderMetricTitle(title: string) {
@@ -102,7 +113,7 @@ export function PortfolioReportDetailView({
                 : "bg-danger-tint text-danger"
             }`}
           >
-            일간 평가손익 {formatKrw(report.dailyProfitLoss)}
+            일간 평가손익 {formatValuationCurrency(report.dailyProfitLoss, report.valuationCurrency)}
           </span>
         </header>
 
@@ -116,7 +127,7 @@ export function PortfolioReportDetailView({
                 isPositive ? "text-success" : "text-danger"
               }`}
             >
-              {formatKrw(report.dailyProfitLoss)} ({isPositive ? "+" : ""}
+              {formatValuationCurrency(report.dailyProfitLoss, report.valuationCurrency)} ({isPositive ? "+" : ""}
               {report.dailyReturnRate.toFixed(2)}%)
             </span>
             <span className="text-xs text-ink-secondary">
@@ -195,7 +206,7 @@ export function PortfolioReportDetailView({
                         itemPos ? "text-success" : "text-danger"
                       }`}
                     >
-                      {formatKrw(item.changeAmount)} (
+                      {formatValuationCurrency(item.changeAmount, report.valuationCurrency)} (
                       {item.changePercent >= 0 ? "+" : ""}
                       {item.changePercent.toFixed(2)}%)
                     </span>
