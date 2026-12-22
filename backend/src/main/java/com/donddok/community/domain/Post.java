@@ -12,20 +12,36 @@ public class Post {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "post_id")
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "author_id", nullable = false)
+    @JoinColumn(name = "user_id", nullable = false)
     private User author;
 
-    @Column(nullable = false, length = 120)
+    @Column(name = "category", nullable = false, length = 20)
+    private String category;
+
+    @Column(name = "title", nullable = false, length = 200)
     private String title;
 
-    @Column(nullable = false, columnDefinition = "TEXT")
+    @Column(name = "content", nullable = false, columnDefinition = "TEXT")
     private String content;
 
-    @Column(nullable = false)
-    private long viewCount = 0L;
+    @Column(name = "view_count", nullable = false)
+    private int viewCount = 0;
+
+    @Column(name = "like_count", nullable = false)
+    private int likeCount = 0;
+
+    @Column(name = "is_recommended", nullable = false)
+    private boolean recommended = false;
+
+    @Column(name = "is_deleted", nullable = false)
+    private boolean deleted = false;
+
+    @Column(name = "deleted_at")
+    private LocalDateTime deletedAt;
 
     @OneToMany(mappedBy = "post", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Comment> comments = new ArrayList<>();
@@ -33,17 +49,18 @@ public class Post {
     @OneToMany(mappedBy = "post", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<PostLike> likes = new ArrayList<>();
 
-    @Column(nullable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    @Column(nullable = false)
+    @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
     protected Post() {
     }
 
-    public Post(User author, String title, String content) {
+    public Post(User author, String category, String title, String content) {
         this.author = author;
+        this.category = category;
         this.title = title;
         this.content = content;
     }
@@ -60,13 +77,31 @@ public class Post {
         this.updatedAt = LocalDateTime.now();
     }
 
-    public void update(String title, String content) {
+    public void update(String category, String title, String content) {
+        if (category != null && !category.isBlank()) {
+            this.category = category;
+        }
         this.title = title;
         this.content = content;
     }
 
     public void increaseViewCount() {
-        this.viewCount += 1L;
+        this.viewCount += 1;
+    }
+
+    public void increaseLikeCount() {
+        this.likeCount += 1;
+    }
+
+    public void decreaseLikeCount() {
+        if (this.likeCount > 0) {
+            this.likeCount -= 1;
+        }
+    }
+
+    public void softDelete() {
+        this.deleted = true;
+        this.deletedAt = LocalDateTime.now();
     }
 
     public Long getId() {
@@ -77,6 +112,10 @@ public class Post {
         return author;
     }
 
+    public String getCategory() {
+        return category;
+    }
+
     public String getTitle() {
         return title;
     }
@@ -85,8 +124,24 @@ public class Post {
         return content;
     }
 
-    public long getViewCount() {
+    public int getViewCount() {
         return viewCount;
+    }
+
+    public int getLikeCount() {
+        return likeCount;
+    }
+
+    public boolean isRecommended() {
+        return recommended;
+    }
+
+    public boolean isDeleted() {
+        return deleted;
+    }
+
+    public LocalDateTime getDeletedAt() {
+        return deletedAt;
     }
 
     public List<Comment> getComments() {

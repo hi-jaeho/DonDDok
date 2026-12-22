@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { clearAccessToken, getAccessToken } from "@/shared/lib/auth-token";
+import { apiFetch, logoutAndRedirect } from "@/shared/api/client";
+import { clearAccessToken } from "@/shared/lib/auth-token";
 
 type SettingsState = {
   nickname: string;
@@ -25,23 +26,13 @@ const DEFAULT_SETTINGS: SettingsState = {
   playbackSpeed: 1.2,
 };
 
-function authFetch(input: string, init?: RequestInit) {
-  const token = getAccessToken();
-  const headers = new Headers(init?.headers);
-
-  if (token && !headers.has("Authorization")) {
-    headers.set("Authorization", `Bearer ${token}`);
-  }
-
-  return fetch(input, {
-    ...init,
-    headers,
-  });
-}
+const STORAGE_KEY = "donddok_settings_v1";
 
 export default function SettingsPage() {
   const [form, setForm] = useState<SettingsState>(DEFAULT_SETTINGS);
   const [notice, setNotice] = useState<string | null>(null);
+  const [savingSettings, setSavingSettings] = useState(false);
+
   const [currentPw, setCurrentPw] = useState("");
   const [newPw, setNewPw] = useState("");
   const [confirmPw, setConfirmPw] = useState("");
@@ -51,17 +42,38 @@ export default function SettingsPage() {
     confirm: false,
   });
 
+  const [withdrawOpen, setWithdrawOpen] = useState(false);
+  const [withdrawPw, setWithdrawPw] = useState("");
+  const [withdrawLoading, setWithdrawLoading] = useState(false);
+
   useEffect(() => {
     let active = true;
 
     async function load() {
       try {
         const [meRes, settingsRes] = await Promise.allSettled([
-          authFetch("/api/v1/users/me"),
-          authFetch("/api/v1/settings"),
+          apiFetch("/api/v1/users/me"),
+          apiFetch("/api/v1/settings"),
         ]);
 
         const nextState: SettingsState = { ...DEFAULT_SETTINGS };
+
+        if (typeof window !== "undefined") {
+          try {
+            const raw = window.localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+              const cached = JSON.parse(raw);
+              nextState.allAlerts = cached.allAlerts ?? nextState.allAlerts;
+              nextState.reportAlerts = cached.reportAlerts ?? nextState.reportAlerts;
+              nextState.disclosureAlerts = cached.disclosureAlerts ?? nextState.disclosureAlerts;
+              nextState.autoPlayNextAudio =
+                cached.autoPlayNextAudio ?? nextState.autoPlayNextAudio;
+              nextState.playbackSpeed = cached.playbackSpeed ?? nextState.playbackSpeed;
+            }
+          } catch {
+            // 캐시 파싱 실패 무시
+          }
+        }
 
         if (meRes.status === "fulfilled" && meRes.value.ok) {
           const me = await meRes.value.json();
@@ -77,8 +89,14 @@ export default function SettingsPage() {
           nextState.disclosureAlerts = s.disclosureAlerts ?? true;
           nextState.autoPlayNextAudio = s.autoPlayNextAudio ?? true;
           nextState.playbackSpeed = s.playbackSpeed ?? 1.2;
-        } else {
-          setNotice("설정 서버 응답이 불안정해 기본값으로 표시 중입니다.");
+          if (active) setNotice(null);
+        } else if (active) {
+          const status = settingsRes.status === "fulfilled" ? settingsRes.value.status : 0;
+          setNotice(
+            status === 401
+              ? "설정 API 인증이 아직 연결되지 않아 기본값/로컬 값으로 표시 중입니다."
+              : "설정 서버 응답이 불안정해 기본값/로컬 값으로 표시 중입니다.",
+          );
         }
 
         if (active) setForm(nextState);
@@ -93,22 +111,60 @@ export default function SettingsPage() {
     };
   }, []);
 
+  const persistSettings = async (next: SettingsState) => {
+    setForm(next);
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          allAlerts: next.allAlerts,
+          reportAlerts: next.reportAlerts,
+          disclosureAlerts: next.disclosureAlerts,
+          autoPlayNextAudio: next.autoPlayNextAudio,
+          playbackSpeed: next.playbackSpeed,
+        }),
+      );
+    }
+
+    setSavingSettings(true);
+    try {
+      const res = await apiFetch("/api/v1/settings", {
+        method: "PATCH",
+        body: JSON.stringify({
+          allAlerts: next.allAlerts,
+          reportAlerts: next.reportAlerts,
+          disclosureAlerts: next.disclosureAlerts,
+          autoPlayNextAudio: next.autoPlayNextAudio,
+          playbackSpeed: next.playbackSpeed,
+        }),
+      });
+      if (res.ok) {
+        setNotice("설정이 저장되었습니다.");
+      } else {
+        setNotice("서버 저장에 실패해 로컬에만 임시 저장되었습니다.");
+      }
+    } finally {
+      setSavingSettings(false);
+    }
+  };
+
   const toggleAlert = (key: "allAlerts" | "reportAlerts" | "disclosureAlerts") => {
-    setForm((prev) => {
+    const nextState = (() => {
       if (key === "allAlerts") {
-        const next = !prev.allAlerts;
+        const next = !form.allAlerts;
         return {
-          ...prev,
+          ...form,
           allAlerts: next,
           reportAlerts: next,
           disclosureAlerts: next,
         };
       }
-      const nextVal = !prev[key];
-      const updated = { ...prev, [key]: nextVal };
+      const nextVal = !form[key];
+      const updated = { ...form, [key]: nextVal };
       updated.allAlerts = updated.reportAlerts || updated.disclosureAlerts;
       return updated;
-    });
+    })();
+    void persistSettings(nextState);
   };
 
   const handlePasswordSubmit = async (e: React.FormEvent) => {
@@ -117,12 +173,44 @@ export default function SettingsPage() {
       setNotice("비밀번호 규칙(8자 이상)과 확인 일치 여부를 확인해 주세요.");
       return;
     }
-    const res = await authFetch("/api/v1/settings/password", {
+    const res = await apiFetch("/api/v1/settings/password", {
       method: "PATCH",
-      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ currentPassword: currentPw, newPassword: newPw }),
     });
-    setNotice(res.ok ? "비밀번호가 변경되었습니다." : "비밀번호 변경에 실패했습니다.");
+    if (res.ok) {
+      setCurrentPw("");
+      setNewPw("");
+      setConfirmPw("");
+      setNotice("비밀번호가 변경되었습니다.");
+      return;
+    }
+    const err = await res.json().catch(() => null);
+    setNotice(err?.message ?? "비밀번호 변경에 실패했습니다.");
+  };
+
+  const handleWithdraw = async () => {
+    if (!withdrawPw.trim()) {
+      setNotice("비밀번호를 입력해야 회원 탈퇴가 진행됩니다.");
+      return;
+    }
+    setWithdrawLoading(true);
+    try {
+      const res = await apiFetch("/api/v1/settings/withdraw", {
+        method: "POST",
+        body: JSON.stringify({ password: withdrawPw }),
+      });
+      if (res.ok) {
+        clearAccessToken();
+        window.location.href = "/login";
+        return;
+      }
+      const err = await res.json().catch(() => null);
+      setNotice(err?.message ?? "회원 탈퇴 처리에 실패했습니다.");
+    } finally {
+      setWithdrawLoading(false);
+      setWithdrawOpen(false);
+      setWithdrawPw("");
+    }
   };
 
   return (
@@ -143,7 +231,6 @@ export default function SettingsPage() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="space-y-6">
-          {/* 기본 회원 정보 */}
           <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
             <div className="mb-5 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
@@ -184,7 +271,6 @@ export default function SettingsPage() {
             </div>
           </section>
 
-          {/* 비밀번호 변경 */}
           <form
             onSubmit={handlePasswordSubmit}
             className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
@@ -268,7 +354,6 @@ export default function SettingsPage() {
             </div>
           </form>
 
-          {/* 알림 설정 */}
           <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
@@ -278,7 +363,7 @@ export default function SettingsPage() {
                 </p>
               </div>
               <span className="rounded-md bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">
-                이메일 알림 활성화됨
+                {savingSettings ? "저장 중..." : "이메일 알림 활성화됨"}
               </span>
             </div>
 
@@ -311,6 +396,7 @@ export default function SettingsPage() {
                   <button
                     type="button"
                     role="switch"
+                    disabled={savingSettings}
                     aria-checked={item.checked}
                     onClick={() => toggleAlert(item.key)}
                     className={`h-6 w-11 rounded-full transition ${
@@ -318,7 +404,7 @@ export default function SettingsPage() {
                     }`}
                   >
                     <span
-                      className={`block h-5 w-5 translate-x-0.5 rounded-full bg-white transition ${
+                      className={`block h-5 w-5 rounded-full bg-white transition ${
                         item.checked ? "translate-x-5" : "translate-x-0.5"
                       }`}
                     />
@@ -328,7 +414,6 @@ export default function SettingsPage() {
             </div>
           </section>
 
-          {/* 리포트·오디오 재생 설정 */}
           <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
             <div>
               <h2 className="text-base font-semibold">리포트·오디오 재생 설정</h2>
@@ -348,7 +433,7 @@ export default function SettingsPage() {
                 type="checkbox"
                 checked={form.autoPlayNextAudio}
                 onChange={(e) =>
-                  setForm((prev) => ({ ...prev, autoPlayNextAudio: e.target.checked }))
+                  void persistSettings({ ...form, autoPlayNextAudio: e.target.checked })
                 }
                 className="mt-1 h-4 w-4 rounded border-slate-300 text-indigo-600"
               />
@@ -366,7 +451,7 @@ export default function SettingsPage() {
                   <button
                     key={speed}
                     type="button"
-                    onClick={() => setForm((prev) => ({ ...prev, playbackSpeed: speed }))}
+                    onClick={() => void persistSettings({ ...form, playbackSpeed: speed })}
                     className={`rounded-md px-3 py-1 text-xs font-medium ${
                       form.playbackSpeed === speed
                         ? "bg-indigo-600 text-white"
@@ -381,7 +466,6 @@ export default function SettingsPage() {
           </section>
         </div>
 
-        {/* 우측 계정 관리 */}
         <aside className="h-fit space-y-4 rounded-xl border border-rose-200 bg-rose-50/40 p-5">
           <div className="flex items-center gap-2 text-rose-700">
             <span className="font-semibold">계정 관리</span>
@@ -392,19 +476,14 @@ export default function SettingsPage() {
           <div className="space-y-2.5 pt-1">
             <button
               type="button"
-              onClick={() => {
-                authFetch("/api/v1/auth/logout", { method: "POST" }).finally(() => {
-                  clearAccessToken();
-                  window.location.href = "/login";
-                });
-              }}
+              onClick={() => void logoutAndRedirect()}
               className="w-full rounded-lg border border-slate-300 bg-white py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-50"
             >
               현재 기기에서 로그아웃
             </button>
             <button
               type="button"
-              onClick={() => setNotice("회원 탈퇴 확인 모달을 연결해 주세요.")}
+              onClick={() => setWithdrawOpen(true)}
               className="w-full rounded-lg border border-rose-200 bg-rose-100/70 py-2.5 text-sm font-medium text-rose-700 hover:bg-rose-100"
             >
               회원 탈퇴
@@ -412,6 +491,45 @@ export default function SettingsPage() {
           </div>
         </aside>
       </div>
+
+      {withdrawOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
+          <div className="w-full max-w-md space-y-4 rounded-xl bg-white p-6 shadow-xl">
+            <h3 className="text-base font-bold text-slate-900">회원 탈퇴 확인</h3>
+            <p className="text-xs leading-relaxed text-slate-600">
+              탈퇴하면 계정이 비활성화되며 복구할 수 없습니다. 확인을 위해 현재 비밀번호를 입력해
+              주세요.
+            </p>
+            <input
+              type="password"
+              value={withdrawPw}
+              onChange={(e) => setWithdrawPw(e.target.value)}
+              placeholder="현재 비밀번호"
+              className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm"
+            />
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setWithdrawOpen(false);
+                  setWithdrawPw("");
+                }}
+                className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-medium text-slate-700"
+              >
+                취소
+              </button>
+              <button
+                type="button"
+                disabled={withdrawLoading}
+                onClick={() => void handleWithdraw()}
+                className="rounded-lg bg-rose-600 px-4 py-2 text-xs font-medium text-white hover:bg-rose-700 disabled:opacity-50"
+              >
+                {withdrawLoading ? "처리 중..." : "탈퇴 확정"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

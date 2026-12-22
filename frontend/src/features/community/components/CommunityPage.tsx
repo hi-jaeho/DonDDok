@@ -38,6 +38,8 @@ const CATEGORIES: CommunityCategory[] = [
   "질문 · 토론",
 ];
 
+const PAGE_SIZE = 10;
+
 function parseTagToItem(tag: string): StockTagItem {
   const trimmed = tag.trim();
   const match = trimmed.match(/^(.*?)\s+(\d{6})$/);
@@ -60,6 +62,9 @@ export default function CommunityPage() {
 
   const [tab, setTab] = useState<"all" | "hot">("all");
   const [selectedCategory, setSelectedCategory] = useState<"전체" | CommunityCategory>("전체");
+  const [searchInput, setSearchInput] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
   const [composerOpen, setComposerOpen] = useState(false);
 
   const [category, setCategory] = useState<CommunityCategory>("포트폴리오 공유");
@@ -238,14 +243,42 @@ export default function CommunityPage() {
   };
 
   const filteredPosts = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
     return posts.filter((post) => {
       if (tab === "hot" && (post.likeCount ?? 0) < 20) return false;
       if (selectedCategory !== "전체" && post.category && post.category !== selectedCategory) {
         return false;
       }
-      return true;
+      if (!q) return true;
+
+      const haystack = [
+        post.title,
+        post.content,
+        post.authorName ?? "",
+        ...(post.tags ?? []),
+      ]
+        .join(" ")
+        .toLowerCase();
+      return haystack.includes(q);
     });
-  }, [posts, tab, selectedCategory]);
+  }, [posts, tab, selectedCategory, searchQuery]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredPosts.length / PAGE_SIZE));
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [tab, selectedCategory, searchQuery]);
+
+  useEffect(() => {
+    if (currentPage > totalPages) {
+      setCurrentPage(totalPages);
+    }
+  }, [currentPage, totalPages]);
+
+  const pagedPosts = useMemo(() => {
+    const start = (currentPage - 1) * PAGE_SIZE;
+    return filteredPosts.slice(start, start + PAGE_SIZE);
+  }, [filteredPosts, currentPage]);
 
   return (
     <div className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-6">
@@ -451,9 +484,51 @@ export default function CommunityPage() {
               );
             })}
           </div>
-          <span className="text-xs text-slate-500">
-            {selectedCategory === "전체" ? "전체글" : selectedCategory} {filteredPosts.length}개
-          </span>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                setSearchQuery(searchInput.trim());
+              }}
+              className="flex items-center gap-1.5"
+            >
+              <input
+                type="text"
+                value={searchInput}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  setSearchInput(next);
+                  if (next.trim() === "" && searchQuery !== "") {
+                    setSearchQuery("");
+                  }
+                }}
+                placeholder="제목, 내용, 종목 태그 검색"
+                className="w-52 rounded-lg border border-slate-300 px-3 py-1.5 text-xs outline-none focus:border-blue-600"
+              />
+              <button
+                type="submit"
+                className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
+              >
+                검색
+              </button>
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchInput("");
+                    setSearchQuery("");
+                  }}
+                  className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50"
+                >
+                  초기화
+                </button>
+              )}
+            </form>
+            <span className="text-xs text-slate-500">
+              {selectedCategory === "전체" ? "전체글" : selectedCategory} {filteredPosts.length}개
+            </span>
+          </div>
         </div>
       </div>
 
@@ -462,11 +537,13 @@ export default function CommunityPage() {
           <p className="p-6 text-sm text-slate-500">불러오는 중...</p>
         ) : filteredPosts.length === 0 ? (
           <p className="p-8 text-center text-sm text-slate-500">
-            등록된 게시글이 없습니다.
+            {searchQuery
+              ? `"${searchQuery}"에 대한 검색 결과가 없습니다.`
+              : "등록된 게시글이 없습니다."}
           </p>
         ) : (
           <div className="divide-y divide-slate-100">
-            {filteredPosts.map((post) => {
+            {pagedPosts.map((post) => {
               const isOwner = canModifyPost(post);
               const isHot = (post.likeCount ?? 0) >= 20;
 
@@ -589,6 +666,43 @@ export default function CommunityPage() {
           </div>
         )}
       </section>
+
+      {filteredPosts.length > PAGE_SIZE && (
+        <div className="flex items-center justify-center gap-1.5 pt-1">
+          <button
+            type="button"
+            disabled={currentPage <= 1}
+            onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+          >
+            이전
+          </button>
+
+          {Array.from({ length: totalPages }, (_, idx) => idx + 1).map((pageNum) => (
+            <button
+              key={pageNum}
+              type="button"
+              onClick={() => setCurrentPage(pageNum)}
+              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                currentPage === pageNum
+                  ? "bg-blue-600 text-white"
+                  : "border border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+              }`}
+            >
+              {pageNum}
+            </button>
+          ))}
+
+          <button
+            type="button"
+            disabled={currentPage >= totalPages}
+            onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+          >
+            다음
+          </button>
+        </div>
+      )}
     </div>
   );
 }

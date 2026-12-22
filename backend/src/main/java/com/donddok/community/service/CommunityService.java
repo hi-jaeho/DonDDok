@@ -40,10 +40,10 @@ public class CommunityService {
     }
 
     public List<PostSummaryResponse> getPosts() {
-        return postRepository.findAllByOrderByCreatedAtDesc().stream()
+        return postRepository.findAllActiveWithAuthor().stream()
                 .map(post -> PostSummaryResponse.from(
                         post,
-                        postLikeRepository.countByPostId(post.getId())
+                        postLikeRepository.countByIdPostId(post.getId())
                 ))
                 .toList();
     }
@@ -53,9 +53,9 @@ public class CommunityService {
         Post post = findPost(postId);
         post.increaseViewCount();
 
-        long likeCount = postLikeRepository.countByPostId(postId);
+        long likeCount = postLikeRepository.countByIdPostId(postId);
         boolean likedByMe = currentUserId != null
-                && postLikeRepository.findByPostIdAndUserId(postId, currentUserId).isPresent();
+                && postLikeRepository.findByIdPostIdAndIdUserId(postId, currentUserId).isPresent();
 
         List<CommentResponse> comments = toCommentResponses(postId, currentUserId);
 
@@ -65,20 +65,23 @@ public class CommunityService {
     @Transactional
     public PostDetailResponse createPost(Long userId, PostCreateRequest request) {
         User author = findUser(userId);
+        String category = (request.category() == null || request.category().isBlank())
+                ? "GENERAL"
+                : request.category().trim();
         String title = request.title() == null ? "" : request.title().trim();
         String content = request.content() == null ? "" : request.content().trim();
 
         if (title.isBlank()) {
             throw new IllegalArgumentException("제목을 입력해 주세요.");
         }
-        if (title.length() > 120) {
-            throw new IllegalArgumentException("제목은 120자 이내로 입력해 주세요.");
+        if (title.length() > 200) {
+            throw new IllegalArgumentException("제목은 200자 이내로 입력해 주세요.");
         }
         if (content.isBlank()) {
             throw new IllegalArgumentException("내용을 입력해 주세요.");
         }
 
-        Post saved = postRepository.save(new Post(author, title, content));
+        Post saved = postRepository.save(new Post(author, category, title, content));
         return PostDetailResponse.from(saved, 0L, false, userId, List.of());
     }
 
@@ -93,17 +96,17 @@ public class CommunityService {
         if (title.isBlank()) {
             throw new IllegalArgumentException("제목을 입력해 주세요.");
         }
-        if (title.length() > 120) {
-            throw new IllegalArgumentException("제목은 120자 이내로 입력해 주세요.");
+        if (title.length() > 200) {
+            throw new IllegalArgumentException("제목은 200자 이내로 입력해 주세요.");
         }
         if (content.isBlank()) {
             throw new IllegalArgumentException("내용을 입력해 주세요.");
         }
 
-        post.update(title, content);
+        post.update(post.getCategory(), title, content);
 
-        long likeCount = postLikeRepository.countByPostId(postId);
-        boolean likedByMe = postLikeRepository.findByPostIdAndUserId(postId, userId).isPresent();
+        long likeCount = postLikeRepository.countByIdPostId(postId);
+        boolean likedByMe = postLikeRepository.findByIdPostIdAndIdUserId(postId, userId).isPresent();
         List<CommentResponse> comments = toCommentResponses(postId, userId);
 
         return PostDetailResponse.from(post, likeCount, likedByMe, userId, comments);
@@ -113,7 +116,7 @@ public class CommunityService {
     public void deletePost(Long userId, Long postId) {
         Post post = findPost(postId);
         validateAuthor(post.getAuthor().getId(), userId, "본인이 작성한 게시글만 삭제할 수 있습니다.");
-        postRepository.delete(post);
+        post.softDelete();
     }
 
     @Transactional
@@ -122,16 +125,18 @@ public class CommunityService {
         User user = findUser(userId);
 
         boolean liked;
-        var existing = postLikeRepository.findByPostIdAndUserId(postId, userId);
+        var existing = postLikeRepository.findByIdPostIdAndIdUserId(postId, userId);
         if (existing.isPresent()) {
             postLikeRepository.delete(existing.get());
+            post.decreaseLikeCount();
             liked = false;
         } else {
             postLikeRepository.save(new PostLike(post, user));
+            post.increaseLikeCount();
             liked = true;
         }
 
-        long likeCount = postLikeRepository.countByPostId(postId);
+        long likeCount = postLikeRepository.countByIdPostId(postId);
         return new LikeToggleResponse(liked, likeCount);
     }
 
@@ -165,7 +170,7 @@ public class CommunityService {
         User user = findUser(userId);
 
         boolean liked;
-        var existing = commentLikeRepository.findByCommentIdAndUserId(commentId, userId);
+        var existing = commentLikeRepository.findByIdCommentIdAndIdUserId(commentId, userId);
         if (existing.isPresent()) {
             commentLikeRepository.delete(existing.get());
             liked = false;
@@ -174,7 +179,7 @@ public class CommunityService {
             liked = true;
         }
 
-        long likeCount = commentLikeRepository.countByCommentId(commentId);
+        long likeCount = commentLikeRepository.countByIdCommentId(commentId);
         return new LikeToggleResponse(liked, likeCount);
     }
 
@@ -199,7 +204,7 @@ public class CommunityService {
     }
 
     private Post findPost(Long postId) {
-        return postRepository.findById(postId)
+        return postRepository.findActiveById(postId)
                 .orElseThrow(() -> new IllegalArgumentException("게시글을 찾을 수 없습니다."));
     }
 

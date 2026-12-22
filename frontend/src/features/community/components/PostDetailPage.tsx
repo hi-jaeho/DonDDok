@@ -49,7 +49,11 @@ export default function PostDetailPage({ postId }: Props) {
   const [editingCommentText, setEditingCommentText] = useState("");
 
   const [loading, setLoading] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
+  const [liking, setLiking] = useState(false);
+  const [savingPost, setSavingPost] = useState(false);
+  const [deletingPost, setDeletingPost] = useState(false);
+  const [submittingComment, setSubmittingComment] = useState(false);
+  const [busyCommentId, setBusyCommentId] = useState<number | string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -127,7 +131,8 @@ export default function PostDetailPage({ postId }: Props) {
     currentUserId === post.authorId;
 
   const handleToggleLike = async () => {
-    if (!post) return;
+    if (!post || liking) return;
+    setLiking(true);
     setError(null);
     try {
       const res = await apiFetch(`/api/v1/community/posts/${post.id}/like`, {
@@ -139,13 +144,19 @@ export default function PostDetailPage({ postId }: Props) {
       await loadDetail();
     } catch (err) {
       setError(err instanceof Error ? err.message : "추천 처리 중 오류가 발생했습니다.");
+    } finally {
+      setLiking(false);
     }
   };
 
   const handleUpdatePost = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!post || !editTitle.trim() || !editContent.trim()) return;
-    setSubmitting(true);
+    if (!post || savingPost) return;
+    if (!editTitle.trim() || !editContent.trim()) {
+      setError("제목과 내용을 모두 입력해 주세요.");
+      return;
+    }
+    setSavingPost(true);
     setError(null);
     setMessage(null);
     try {
@@ -162,12 +173,13 @@ export default function PostDetailPage({ postId }: Props) {
     } catch (err) {
       setError(err instanceof Error ? err.message : "수정 중 오류가 발생했습니다.");
     } finally {
-      setSubmitting(false);
+      setSavingPost(false);
     }
   };
 
   const handleDeletePost = async () => {
-    if (!post) return;
+    if (!post || deletingPost) return;
+    setDeletingPost(true);
     setError(null);
     try {
       const res = await apiFetch(`/api/v1/community/posts/${post.id}`, {
@@ -179,13 +191,18 @@ export default function PostDetailPage({ postId }: Props) {
       router.push("/community");
     } catch (err) {
       setError(err instanceof Error ? err.message : "삭제 중 오류가 발생했습니다.");
+      setDeletingPost(false);
     }
   };
 
   const handleAddComment = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!post || !commentInput.trim()) return;
-    setSubmitting(true);
+    if (!post || submittingComment) return;
+    if (!commentInput.trim()) {
+      setError("댓글 내용을 입력해 주세요.");
+      return;
+    }
+    setSubmittingComment(true);
     setError(null);
     try {
       const res = await apiFetch(`/api/v1/community/posts/${post.id}/comments`, {
@@ -200,12 +217,17 @@ export default function PostDetailPage({ postId }: Props) {
     } catch (err) {
       setError(err instanceof Error ? err.message : "댓글 등록 중 오류가 발생했습니다.");
     } finally {
-      setSubmitting(false);
+      setSubmittingComment(false);
     }
   };
 
   const handleSaveCommentEdit = async (commentId: number | string) => {
-    if (!post || !editingCommentText.trim()) return;
+    if (!post || busyCommentId !== null) return;
+    if (!editingCommentText.trim()) {
+      setError("수정할 댓글 내용을 입력해 주세요.");
+      return;
+    }
+    setBusyCommentId(commentId);
     setError(null);
     try {
       const res = await apiFetch(
@@ -223,11 +245,14 @@ export default function PostDetailPage({ postId }: Props) {
       await loadDetail();
     } catch (err) {
       setError(err instanceof Error ? err.message : "댓글 수정 중 오류가 발생했습니다.");
+    } finally {
+      setBusyCommentId(null);
     }
   };
 
   const handleDeleteComment = async (commentId: number | string) => {
-    if (!post) return;
+    if (!post || busyCommentId !== null) return;
+    setBusyCommentId(commentId);
     setError(null);
     try {
       const res = await apiFetch(
@@ -242,6 +267,8 @@ export default function PostDetailPage({ postId }: Props) {
       await loadDetail();
     } catch (err) {
       setError(err instanceof Error ? err.message : "댓글 삭제 중 오류가 발생했습니다.");
+    } finally {
+      setBusyCommentId(null);
     }
   };
 
@@ -286,17 +313,23 @@ export default function PostDetailPage({ postId }: Props) {
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => setEditingPost((prev) => !prev)}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              disabled={savingPost || deletingPost}
+              onClick={() => {
+                setEditTitle(post.title ?? "");
+                setEditContent(post.content ?? "");
+                setEditingPost((prev) => !prev);
+              }}
+              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
             >
               수정
             </button>
             <button
               type="button"
+              disabled={savingPost || deletingPost}
               onClick={handleDeletePost}
-              className="rounded-lg border border-rose-200 bg-white px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50"
+              className="rounded-lg border border-rose-200 bg-white px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-50"
             >
-              삭제
+              {deletingPost ? "삭제 중..." : "삭제"}
             </button>
           </div>
         )}
@@ -331,17 +364,18 @@ export default function PostDetailPage({ postId }: Props) {
             <div className="flex justify-end gap-2">
               <button
                 type="button"
+                disabled={savingPost}
                 onClick={() => setEditingPost(false)}
-                className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-medium"
+                className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-medium disabled:opacity-50"
               >
                 취소
               </button>
               <button
                 type="submit"
-                disabled={submitting}
-                className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white"
+                disabled={savingPost}
+                className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white disabled:opacity-50"
               >
-                저장
+                {savingPost ? "저장 중..." : "저장"}
               </button>
             </div>
           </form>
@@ -377,8 +411,9 @@ export default function PostDetailPage({ postId }: Props) {
               </div>
               <button
                 type="button"
+                disabled={liking}
                 onClick={handleToggleLike}
-                className={`inline-flex items-center gap-1.5 rounded-lg border px-4 py-2 text-sm font-semibold transition ${
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-4 py-2 text-sm font-semibold transition disabled:opacity-50 ${
                   post.liked
                     ? "border-blue-600 bg-blue-600 text-white"
                     : "border-blue-200 bg-blue-50/60 text-blue-600 hover:bg-blue-100"
@@ -411,6 +446,7 @@ export default function PostDetailPage({ postId }: Props) {
                 currentUserId !== null &&
                 typeof comment.authorId === "number" &&
                 currentUserId === comment.authorId;
+              const isRowBusy = busyCommentId === comment.id;
 
               return (
                 <div key={comment.id} className="space-y-1.5 py-3.5">
@@ -424,20 +460,22 @@ export default function PostDetailPage({ postId }: Props) {
                         <>
                           <button
                             type="button"
+                            disabled={busyCommentId !== null}
                             onClick={() => {
                               setEditingCommentId(comment.id);
                               setEditingCommentText(comment.content);
                             }}
-                            className="text-slate-600 hover:underline"
+                            className="text-slate-600 hover:underline disabled:opacity-50"
                           >
                             수정
                           </button>
                           <button
                             type="button"
+                            disabled={busyCommentId !== null}
                             onClick={() => handleDeleteComment(comment.id)}
-                            className="text-rose-500 hover:underline"
+                            className="text-rose-500 hover:underline disabled:opacity-50"
                           >
-                            삭제
+                            {isRowBusy ? "처리 중..." : "삭제"}
                           </button>
                         </>
                       )}
@@ -454,10 +492,22 @@ export default function PostDetailPage({ postId }: Props) {
                       />
                       <button
                         type="button"
+                        disabled={isRowBusy}
                         onClick={() => handleSaveCommentEdit(comment.id)}
-                        className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white"
+                        className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50"
                       >
-                        저장
+                        {isRowBusy ? "저장 중..." : "저장"}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isRowBusy}
+                        onClick={() => {
+                          setEditingCommentId(null);
+                          setEditingCommentText("");
+                        }}
+                        className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs disabled:opacity-50"
+                      >
+                        취소
                       </button>
                     </div>
                   ) : (
@@ -479,10 +529,10 @@ export default function PostDetailPage({ postId }: Props) {
           />
           <button
             type="submit"
-            disabled={submitting}
+            disabled={submittingComment}
             className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
           >
-            댓글 등록
+            {submittingComment ? "등록 중..." : "댓글 등록"}
           </button>
         </form>
       </section>
