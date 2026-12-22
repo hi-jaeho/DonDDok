@@ -3,13 +3,16 @@ package com.donddok.community.domain;
 import com.donddok.users.domain.User;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
+import org.hibernate.annotations.SQLRestriction;
 
 @Entity
-@Table(name = "comments")
+@Table(name = "post_comments")
+@SQLRestriction("is_deleted = 0")
 public class Comment {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "comment_id")
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -25,6 +28,11 @@ public class Comment {
 
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
+
+    @Column(name = "is_deleted", nullable = false)
+    private boolean deleted;
+
+    private LocalDateTime deletedAt;
 
     protected Comment() {
     }
@@ -54,5 +62,10 @@ public class Comment {
 
     public LocalDateTime getCreatedAt() {
         return createdAt;
+    }
+
+    public void markDeleted() {
+        deleted = true;
+        deletedAt = LocalDateTime.now();
     }
 }

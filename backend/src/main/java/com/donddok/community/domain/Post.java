@@ -3,19 +3,20 @@ package com.donddok.community.domain;
 import com.donddok.users.domain.User;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
+import org.hibernate.annotations.SQLRestriction;
 
 @Entity
 @Table(name = "community_posts")
+@SQLRestriction("is_deleted = 0")
 public class Post {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "post_id")
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "author_id", nullable = false)
+    @JoinColumn(name = "user_id", nullable = false)
     private User author;
 
     @Column(nullable = false, length = 120)
@@ -27,11 +28,13 @@ public class Post {
     @Column(nullable = false)
     private long viewCount = 0L;
 
-    @OneToMany(mappedBy = "post", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<Comment> comments = new ArrayList<>();
+    @Column(nullable = false, length = 20)
+    private String category = PostCategory.GENERAL.name();
 
-    @OneToMany(mappedBy = "post", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<PostLike> likes = new ArrayList<>();
+    @Column(name = "is_deleted", nullable = false)
+    private boolean deleted;
+
+    private LocalDateTime deletedAt;
 
     @Column(nullable = false)
     private LocalDateTime createdAt;
@@ -42,8 +45,9 @@ public class Post {
     protected Post() {
     }
 
-    public Post(User author, String title, String content) {
+    public Post(User author, String title, String content, PostCategory category) {
         this.author = author;
+        this.category = category.name();
         this.title = title;
         this.content = content;
     }
@@ -60,7 +64,8 @@ public class Post {
         this.updatedAt = LocalDateTime.now();
     }
 
-    public void update(String title, String content) {
+    public void update(String title, String content, PostCategory category) {
+        if (category != null) this.category = category.name();
         this.title = title;
         this.content = content;
     }
@@ -77,6 +82,10 @@ public class Post {
         return author;
     }
 
+    public String getCategory() {
+        return category;
+    }
+
     public String getTitle() {
         return title;
     }
@@ -89,12 +98,9 @@ public class Post {
         return viewCount;
     }
 
-    public List<Comment> getComments() {
-        return comments;
-    }
-
-    public List<PostLike> getLikes() {
-        return likes;
+    public void markDeleted() {
+        deleted = true;
+        deletedAt = LocalDateTime.now();
     }
 
     public LocalDateTime getCreatedAt() {

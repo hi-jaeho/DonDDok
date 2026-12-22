@@ -9,9 +9,11 @@ public record CommentResponse(
         String authorNickname,
         String content,
         boolean mine,
+        long likeCount,
+        boolean liked,
         LocalDateTime createdAt
 ) {
-    public static CommentResponse from(Comment comment, Long currentUserId) {
+    public static CommentResponse from(Comment comment, Long currentUserId, long likeCount, boolean liked) {
         boolean isMine = currentUserId != null
                 && comment.getAuthor().getId() != null
                 && comment.getAuthor().getId().equals(currentUserId);
@@ -21,6 +23,8 @@ public record CommentResponse(
                 comment.getAuthor().getNickname(),
                 comment.getContent(),
                 isMine,
+                likeCount,
+                liked,
                 comment.getCreatedAt()
         );
     }

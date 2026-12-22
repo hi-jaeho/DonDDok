@@ -8,6 +8,9 @@ public record PostDetailResponse(
         Long id,
         String title,
         String content,
+        String category,
+        PortfolioSnapshot portfolioSnapshot,
+        List<StockTagResponse> stockTags,
         Long authorId,
         String authorNickname,
         long viewCount,
@@ -23,7 +26,9 @@ public record PostDetailResponse(
             long likeCount,
             boolean likedByMe,
             Long currentUserId,
-            List<CommentResponse> comments
+            List<CommentResponse> comments,
+            PortfolioSnapshot portfolioSnapshot,
+            List<StockTagResponse> stockTags
     ) {
         boolean isMine = currentUserId != null
                 && post.getAuthor().getId() != null
@@ -32,6 +37,9 @@ public record PostDetailResponse(
                 post.getId(),
                 post.getTitle(),
                 post.getContent(),
+                post.getCategory(),
+                portfolioSnapshot,
+                stockTags,
                 post.getAuthor().getId(),
                 post.getAuthor().getNickname(),
                 post.getViewCount(),

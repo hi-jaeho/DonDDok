@@ -139,7 +139,6 @@ public class ChatController {
                     "userMessageId", userMessageId,
                     "title", sessionTitle
                 )));
-                ChatMarketData.Context market = marketData.lookup(message);
                 Consumer<String> sendText = delta -> {
                     try {
                         emitter.send(SseEmitter.event().name("token").data(Map.of("delta", delta)));
@@ -148,18 +147,25 @@ public class ChatController {
                         throw new RuntimeException(exception);
                     }
                 };
-                if (market.text().isBlank() || market.hasData()) {
-                    gemini.stream(history, market.text(), sendText);
-                }
-                if (!market.text().isBlank()) {
-                    sendText.accept(answer.isEmpty() ? market.text() : "\n\n" + market.text());
+                List<String> sources = List.of();
+                if (ChatQuestionScope.allows(message, history)) {
+                    ChatMarketData.Context market = marketData.lookup(message);
+                    if (market.text().isBlank() || market.hasData()) {
+                        gemini.stream(history, market.text(), sendText);
+                    }
+                    if (!market.text().isBlank()) {
+                        sendText.accept(answer.isEmpty() ? market.text() : "\n\n" + market.text());
+                    }
+                    sources = market.sources();
+                } else {
+                    sendText.accept(ChatQuestionScope.REFUSAL);
                 }
                 long assistantMessageId = guestKey != null
                     ? guestChats.addMessage(guestKey, sessionId, "ASSISTANT", answer.toString())
                     : chats.addMessage(sessionId, "ASSISTANT", answer.toString());
                 emitter.send(SseEmitter.event().name("done").data(Map.of(
                     "assistantMessageId", assistantMessageId,
-                    "sources", market.sources(),
+                    "sources", sources,
                     "disclaimer", "투자 판단의 참고 정보이며 투자 권유가 아닙니다."
                 )));
                 emitter.complete();
