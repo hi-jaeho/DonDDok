@@ -7,6 +7,64 @@ import { useRouter } from "next/navigation";
 import { checkEmailDuplicateRequest, signupRequest } from "../api";
 
 const PASSWORD_PATTERN = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[^A-Za-z\d]).{8,}$/;
+const EMAIL_STRUCTURE_PATTERN =
+  /^[a-z0-9._%+-]+@([a-z0-9-]+(?:\.[a-z0-9-]+)*)\.([a-z]{2,}(?:\.[a-z]{2,})?)$/;
+
+const ALLOWED_EMAIL_TLDS = [
+  "com",
+  "net",
+  "org",
+  "io",
+  "dev",
+  "me",
+  "kr",
+  "jp",
+  "co.kr",
+  "ne.kr",
+  "or.kr",
+  "ac.kr",
+  "go.kr",
+  "co.jp",
+  "ne.jp",
+  "or.jp",
+] as const;
+
+function normalizeEmail(raw: string): string {
+  return raw.trim().toLowerCase();
+}
+
+function validateEmail(raw: string): string | null {
+  const email = normalizeEmail(raw);
+  if (!email) {
+    return "이메일을 입력해 주세요.";
+  }
+  if (
+    email.includes("..") ||
+    email.startsWith(".") ||
+    email.endsWith(".") ||
+    email.includes("@.") ||
+    email.includes(".@")
+  ) {
+    return "올바른 이메일 형식을 입력해 주세요.";
+  }
+
+  const match = email.match(EMAIL_STRUCTURE_PATTERN);
+  if (!match) {
+    return "올바른 이메일 형식을 입력해 주세요.";
+  }
+
+  const host = match[1];
+  const tld = match[2];
+  const isAllowedTld = ALLOWED_EMAIL_TLDS.some(
+    (allowed) => tld === allowed || host.endsWith(`.${allowed}`),
+  );
+
+  if (!isAllowedTld) {
+    return "지원하지 않는 이메일 도메인 형식입니다. (.com, .co.kr, .net, .org, .jp 등)";
+  }
+
+  return null;
+}
 
 export default function SignupPage() {
   const router = useRouter();
@@ -30,20 +88,21 @@ export default function SignupPage() {
   }
 
   async function handleCheckEmail() {
-    const trimmedEmail = email.trim();
+    const normalizedEmail = normalizeEmail(email);
     setErrorMessage(null);
     setEmailCheckMessage(null);
     setIsEmailAvailable(null);
 
-    if (!trimmedEmail || !trimmedEmail.includes("@")) {
+    const emailError = validateEmail(normalizedEmail);
+    if (emailError) {
       setIsEmailAvailable(false);
-      setEmailCheckMessage("올바른 이메일 형식을 입력해 주세요.");
+      setEmailCheckMessage(emailError);
       return;
     }
 
     setIsCheckingEmail(true);
     try {
-      const isDuplicate = await checkEmailDuplicateRequest(trimmedEmail);
+      const isDuplicate = await checkEmailDuplicateRequest(normalizedEmail);
       if (isDuplicate) {
         setIsEmailAvailable(false);
         setEmailCheckMessage("이미 사용 중인 이메일입니다.");
@@ -62,11 +121,12 @@ export default function SignupPage() {
   }
 
   function validateForm(): string | null {
-    const trimmedEmail = email.trim();
+    const normalizedEmail = normalizeEmail(email);
     const trimmedNickname = nickname.trim();
 
-    if (!trimmedEmail || !trimmedEmail.includes("@")) {
-      return "올바른 이메일 형식을 입력해 주세요.";
+    const emailError = validateEmail(normalizedEmail);
+    if (emailError) {
+      return emailError;
     }
     if (isEmailAvailable !== true) {
       return "이메일 중복 확인을 완료해 주세요.";
@@ -93,7 +153,7 @@ export default function SignupPage() {
     setIsSubmitting(true);
     try {
       await signupRequest({
-        email: email.trim(),
+        email: normalizeEmail(email),
         password,
         nickname: nickname.trim(),
       });

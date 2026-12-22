@@ -20,6 +20,16 @@ export interface SignupRequest {
   nickname: string;
 }
 
+export class ApiError extends Error {
+  status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
 export async function loginRequest(email: string, password: string): Promise<LoginResponse> {
   const response = await apiFetch("/api/v1/auth/login", {
     method: "POST",
@@ -29,7 +39,7 @@ export async function loginRequest(email: string, password: string): Promise<Log
   const data = await response.json().catch(() => null);
 
   if (!response.ok) {
-    throw new Error(data?.message ?? "로그인에 실패했습니다.");
+    throw new ApiError(data?.message ?? "로그인에 실패했습니다.", response.status);
   }
 
   if (
@@ -37,7 +47,7 @@ export async function loginRequest(email: string, password: string): Promise<Log
     !data.token.trim() ||
     data.tokenType !== "Bearer"
   ) {
-    throw new Error("서버에서 유효한 로그인 토큰을 받지 못했습니다.");
+    throw new ApiError("서버에서 유효한 로그인 토큰을 받지 못했습니다.", response.status);
   }
 
   const loginData = data as LoginResponse;
@@ -54,7 +64,7 @@ export async function signupRequest(payload: SignupRequest): Promise<AuthUser> {
   const data = await response.json().catch(() => null);
 
   if (!response.ok) {
-    throw new Error(data?.message ?? "회원가입에 실패했습니다.");
+    throw new ApiError(data?.message ?? "회원가입에 실패했습니다.", response.status);
   }
 
   return data as AuthUser;
@@ -69,11 +79,11 @@ export async function checkEmailDuplicateRequest(email: string): Promise<boolean
   const data = await response.json().catch(() => null);
 
   if (!response.ok) {
-    throw new Error(data?.message ?? "이메일 중복 확인 중 오류가 발생했습니다.");
+    throw new ApiError(data?.message ?? "이메일 중복 확인 중 오류가 발생했습니다.", response.status);
   }
 
   if (typeof data?.exists !== "boolean") {
-    throw new Error("이메일 중복 확인 응답을 읽을 수 없습니다.");
+    throw new ApiError("이메일 중복 확인 응답을 읽을 수 없습니다.", response.status);
   }
 
   return data.exists;

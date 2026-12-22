@@ -199,19 +199,37 @@ public class AccountSettingsController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("message", "비밀번호가 일치하지 않습니다."));
         }
 
-        jdbc.update("UPDATE users SET is_deleted = 1, deleted_at = NOW() WHERE user_id = ?", userId);
-        return ResponseEntity.ok(Map.of("withdrawn", true));
+        try {
+            int updated = jdbc.update(
+                "UPDATE users SET is_deleted = 1, deleted_at = NOW() WHERE user_id = ?",
+                userId
+            );
+            if (updated == 0) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("message", "대상 계정을 찾을 수 없습니다."));
+            }
+            return ResponseEntity.ok(Map.of("withdrawn", true));
+        } catch (Exception e) {
+            log.error("Withdraw update failed for userId={}", userId, e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(Map.of("message", "회원탈퇴 처리 중 오류가 발생했습니다."));
+        }
     }
 
     private boolean matchesPassword(String rawPassword, String storedHash) {
         String normalized = storedHash.trim();
-        if (normalized.startsWith("{bcrypt}")) {
-            normalized = normalized.substring("{bcrypt}".length());
+        try {
+            if (normalized.startsWith("{")) {
+                return passwordEncoder.matches(rawPassword, normalized);
+            }
+            if (normalized.startsWith("$2a$") || normalized.startsWith("$2b$") || normalized.startsWith("$2y$")) {
+                return passwordEncoder.matches(rawPassword, "{bcrypt}" + normalized);
+            }
+            return passwordEncoder.matches(rawPassword, normalized) || rawPassword.equals(normalized);
+        } catch (Exception e) {
+            log.warn("Password match fallback failed: {}", e.getMessage());
+            return false;
         }
-        if (normalized.startsWith("$2a$") || normalized.startsWith("$2b$") || normalized.startsWith("$2y$")) {
-            return passwordEncoder.matches(rawPassword, normalized);
-        }
-        return passwordEncoder.matches(rawPassword, normalized) || rawPassword.equals(normalized);
     }
 
     private String extractPasswordHash(Map<String, Object> row) {

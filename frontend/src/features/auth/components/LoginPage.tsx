@@ -6,12 +6,42 @@ import { LayoutIcon } from "@/shared/components/layout/LayoutIcon";
 import { useRouter } from "next/navigation";
 import { loginRequest } from "../api";
 
-const isDevelopment = process.env.NODE_ENV === "development";
+function toKoreanLoginError(err: unknown): string {
+  const status =
+    typeof err === "object" && err !== null && "status" in err
+      ? Number((err as { status?: unknown }).status)
+      : undefined;
+  const msg = (err instanceof Error ? err.message : String(err ?? "")).toLowerCase();
+
+  if (
+    msg.includes("delegatingpasswordencoder") ||
+    msg.includes("password encoding prefix")
+  ) {
+    return "계정 비밀번호 처리 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.";
+  }
+
+  if (
+    msg.includes("bad credentials") ||
+    msg.includes("invalid password")
+  ) {
+    return "비밀번호가 일치하지 않습니다.";
+  }
+
+  if (status === 404 || msg.includes("user not found") || msg.includes("not found")) {
+    return "가입되지 않은 이메일입니다.";
+  }
+
+  if (status === 401 || status === 400) {
+    return "이메일 또는 비밀번호가 일치하지 않습니다.";
+  }
+
+  return "로그인 중 오류가 발생했습니다.";
+}
 
 export default function LoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState(isDevelopment ? "review-dev@example.test" : "");
-  const [password, setPassword] = useState(isDevelopment ? "DonddokDev123!" : "");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -46,9 +76,7 @@ export default function LoginPage() {
       router.push("/dashboard");
       router.refresh();
     } catch (err) {
-      setErrorMessage(
-        err instanceof Error ? err.message : "로그인 중 오류가 발생했습니다."
-      );
+      setErrorMessage(toKoreanLoginError(err));
     } finally {
       setIsSubmitting(false);
     }
@@ -73,7 +101,7 @@ export default function LoginPage() {
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            autoComplete="email"
+            autoComplete="username"
             placeholder="name@example.com"
           />
         </div>
