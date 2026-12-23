@@ -156,12 +156,13 @@ public class RelationAiRunner implements ApplicationRunner {
             try {
                 ai.stream(
                         List.of(
-                                Map.of(
+                                Map.<String, Object>of(
                                         "role", "USER",
                                         "content", prompt
                                 )
                         ),
                         "",
+                        null,
                         answer::append
                 );
 

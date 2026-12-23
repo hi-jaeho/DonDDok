@@ -30,7 +30,7 @@ public class GeminiClient {
         this.mapper = mapper;
     }
 
-    void stream(List<Map<String, Object>> history, String marketContext,
+    public void stream(List<Map<String, Object>> history, String marketContext,
                 ChatUserContext.Snapshot userContext, Consumer<String> onText) throws Exception {
         if (apiKey.isBlank()) throw new IllegalStateException("GEMINI_API_KEY가 설정되지 않았습니다.");
 
