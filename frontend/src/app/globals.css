@@ -175,6 +175,31 @@ a {
   padding: var(--workspace-gutter);
 }
 
+.loading-progress {
+  display: block;
+  width: 100%;
+  height: 8px;
+  appearance: none;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  background: var(--surface-subtle);
+}
+
+.loading-progress::-webkit-progress-bar {
+  background: var(--surface-subtle);
+}
+
+.loading-progress::-webkit-progress-value {
+  border-radius: 9999px;
+  background: var(--primary);
+}
+
+.loading-progress::-moz-progress-bar {
+  border-radius: 9999px;
+  background: var(--primary);
+}
+
 .auth-workspace {
   display: grid;
   min-height: 100svh;
