@@ -38,15 +38,29 @@ public class GeminiClient {
             String role = "ASSISTANT".equals(message.get("role")) ? "model" : "user";
             contents.add(Map.of("role", role, "parts", List.of(Map.of("text", message.get("content")))));
         }
-        Map<String, Object> payload = marketContext.isBlank()
-            ? Map.of("contents", contents)
-            : Map.of("contents", contents, "systemInstruction", Map.of("parts", List.of(Map.of("text", """
+        String instruction = """
+            Answer only questions about stocks, investing, finance, or economics.
+            If a question mixes related and unrelated topics, answer only the related parts.
+            Respond in Korean unless the user asks for another language.
+            Format the answer in GitHub-flavored Markdown. The app renders Markdown,
+            so use **bold**, headings, lists, and Markdown tables when they help.
+            Never output raw HTML tags such as <p>, <strong>, or <table>, and do not
+            wrap the whole answer in a code fence. Do not put spaces just inside
+            emphasis markers: write **삼성전자**는, not ** 삼성전자 **는.
+            """;
+        if (!marketContext.isBlank()) {
+            instruction += """
                 For this turn, use only the market data below for prices, PER and PBR.
                 If a requested value is missing, say it is unavailable. Never estimate it or reuse
                 a value from earlier messages. Keep each value tied to its stock and currency.
                 The app will append the data with its source and retrieval time after your answer.
                 Market data:
-                """ + marketContext))));
+                """ + marketContext;
+        }
+        Map<String, Object> payload = Map.of(
+            "contents", contents,
+            "systemInstruction", Map.of("parts", List.of(Map.of("text", instruction)))
+        );
         byte[] body = mapper.writeValueAsBytes(payload);
         HttpRequest request = HttpRequest.newBuilder()
             .uri(URI.create("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":streamGenerateContent?alt=sse"))

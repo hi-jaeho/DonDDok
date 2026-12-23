@@ -25,8 +25,8 @@ public class GeminiReportAiGenerator implements ReportAiGenerator {
 
     public GeminiReportAiGenerator(
             ObjectMapper objectMapper,
-            @Value("${donddok.ai.gemini.api-key:}") String apiKey,
-            @Value("${donddok.ai.gemini.model:gemini-3.1-flash-lite}") String model
+            @Value("${donddok.ai.gemini-api-key:}") String apiKey,
+            @Value("${donddok.ai.gemini-model:gemini-3.5-flash-lite}") String model
     ) {
         this.restClient = RestClient.create();
         this.objectMapper = objectMapper;

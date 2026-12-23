@@ -37,6 +37,11 @@ public class ChatMarketData {
     private static final Pattern VALUATION = Pattern.compile(
         "주가수익비율|주가순자산비율|(?<![a-z])(?:per|pbr|p/e|p/b)(?![a-z])"
     );
+    private static final Pattern METRIC_EXPLANATION = Pattern.compile(
+        "어떻게\\s*(?:달라|다르|계산|구해|해석)|뭐야|무엇|뜻|의미|정의|차이|계산법|공식"
+            + "|\\b(?:what is|what are|difference between|how to calculate|define|meaning of)\\b"
+    );
+    private static final Pattern VALUE_REQUEST = Pattern.compile("현재|최신|오늘|얼마|몇\\s*배|수치|\\b(?:current|latest|today)\\b");
     private static final int MAX_STOCKS = 8;
     private static final String SOURCE = "Yahoo Finance";
 
@@ -57,15 +62,19 @@ public class ChatMarketData {
         boolean quote = PRICE.matcher(lower).find();
         boolean valuation = VALUATION.matcher(lower).find();
         if (!quote && !valuation) return new Context("", false);
+        boolean metricExplanation = valuation && METRIC_EXPLANATION.matcher(lower).find()
+            && !VALUE_REQUEST.matcher(lower).find();
 
         List<StockSummary> matches;
         try {
             matches = resolveStocks(question);
         } catch (DataAccessException exception) {
             log.warn("챗봇 종목 조회 실패: {}", exception.getClass().getSimpleName());
+            if (metricExplanation) return new Context("", false);
             return new Context("지금은 종목 정보를 조회할 수 없습니다.", false);
         }
         if (matches.isEmpty()) {
+            if (metricExplanation) return new Context("", false);
             return new Context("종목을 확인할 수 없습니다. 종목명이나 티커를 포함해 질문해 주세요.", false);
         }
         if (matches.size() > MAX_STOCKS) {
@@ -85,14 +94,14 @@ public class ChatMarketData {
                 JsonNode entry = quotes.path(symbol);
                 JsonNode price = entry.path("price");
                 hasData |= price.isNumber();
-                lines.add(label + " 현재가: " + metric(price, " " + stock.currency()) + attribution(entry));
+                lines.add("- **" + label + "** 현재가: " + metric(price, " " + stock.currency()) + attribution(entry));
             }
             if (valuation) {
                 JsonNode entry = valuations.path(symbol);
                 JsonNode per = entry.path("trailingPe");
                 JsonNode pbr = entry.path("priceToBook");
                 hasData |= per.isNumber() || pbr.isNumber();
-                lines.add(label + " PER: " + metric(per, "배") + ", PBR: " + metric(pbr, "배") + attribution(entry));
+                lines.add("- **" + label + "** PER: " + metric(per, "배") + ", PBR: " + metric(pbr, "배") + attribution(entry));
             }
         }
         return new Context(String.join("\n", lines), hasData);

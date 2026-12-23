@@ -14,6 +14,7 @@ export default {
         success: { DEFAULT: "#159A70", tint: "#EAF7F1" },
         danger: { DEFAULT: "#D94B55", tint: "#FCEEEF" },
         warning: "#C58A25",
+        info: "#3977C9",
       },
     },
   },

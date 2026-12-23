@@ -1,4 +1,4 @@
--- Donddok MySQL 8.0 | 신규 설치용 | 총 23개 테이블
+-- Donddok MySQL 8.0 | 신규 설치용 | 총 24개 테이블
 CREATE DATABASE IF NOT EXISTS donddok
   DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE donddok;
@@ -23,6 +23,24 @@ CREATE TABLE users (
   PRIMARY KEY (user_id),
   UNIQUE KEY uk_users_active_email (active_email),
   KEY idx_users_deleted (is_deleted)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE user_settings (
+  setting_id BIGINT NOT NULL AUTO_INCREMENT,
+  user_id BIGINT NOT NULL,
+  push_enabled TINYINT(1) NOT NULL DEFAULT 1
+    COMMENT '전체 알림 수신 여부',
+  community_alert_enabled TINYINT(1) NOT NULL DEFAULT 1
+    COMMENT '커뮤니티 알림 수신 여부',
+  portfolio_alert_enabled TINYINT(1) NOT NULL DEFAULT 1
+    COMMENT '포트폴리오·종목 알림 수신 여부',
+  sound_enabled TINYINT(1) NOT NULL DEFAULT 1
+    COMMENT '알림·효과음 오디오 사용 여부',
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (setting_id),
+  UNIQUE KEY uk_user_settings_user (user_id),
+  CONSTRAINT fk_user_settings_user FOREIGN KEY (user_id)
+    REFERENCES users (user_id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE companies (
@@ -223,6 +241,9 @@ CREATE TABLE daily_portfolio_reports (
   personalized_summary TEXT NOT NULL,
   impact_analysis TEXT NOT NULL,
   action_items TEXT NULL,
+  audio_title VARCHAR(150) NULL,
+  audio_url VARCHAR(500) NULL,
+  audio_duration_sec INT NULL,
   generated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (portfolio_report_id),
   UNIQUE KEY uk_daily_portfolio_report (market_report_id, portfolio_id),
@@ -369,6 +390,17 @@ CREATE TABLE post_comments (
   KEY idx_post_comments_user_deleted (user_id, is_deleted),
   CONSTRAINT fk_post_comments_post_id FOREIGN KEY (post_id) REFERENCES community_posts (post_id) ON DELETE RESTRICT ON UPDATE RESTRICT,
   CONSTRAINT fk_post_comments_user_id FOREIGN KEY (user_id) REFERENCES users (user_id) ON DELETE RESTRICT ON UPDATE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE comment_likes (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  comment_id BIGINT NOT NULL,
+  user_id BIGINT NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_comment_likes_comment_user (comment_id, user_id),
+  CONSTRAINT fk_comment_likes_comment FOREIGN KEY (comment_id) REFERENCES post_comments (comment_id),
+  CONSTRAINT fk_comment_likes_user FOREIGN KEY (user_id) REFERENCES users (user_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE notification_logs (

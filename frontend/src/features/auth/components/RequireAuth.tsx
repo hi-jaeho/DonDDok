@@ -3,12 +3,12 @@
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { apiFetch } from "@/shared/api/client";
-import { getAccessToken, subscribeToAccessToken } from "@/shared/lib/auth-token";
+import { clearAccessToken, getAccessToken, subscribeToAccessToken } from "@/shared/lib/auth-token";
 
 type AccessCheck = {
   pathname: string;
   token: string | null;
-  status: "allowed" | "unavailable";
+  status: "allowed";
 };
 
 export default function RequireAuth({ children }: { children: ReactNode }) {
@@ -33,15 +33,17 @@ export default function RequireAuth({ children }: { children: ReactNode }) {
         const response = await apiFetch("/api/v1/users/me", { cache: "no-store", signal });
         if (controller.signal.aborted || getAccessToken() !== token) return;
 
-        if (response.status === 401 || response.status === 403) {
+        if (!response.ok) {
+          clearAccessToken();
           router.replace("/login");
           return;
         }
 
-        setCheck({ pathname, token, status: response.ok ? "allowed" : "unavailable" });
+        setCheck({ pathname, token, status: "allowed" });
       } catch {
-        if (!controller.signal.aborted) {
-          setCheck({ pathname, token, status: "unavailable" });
+        if (!controller.signal.aborted && getAccessToken() === token) {
+          clearAccessToken();
+          router.replace("/login");
         }
       }
     }
@@ -51,8 +53,7 @@ export default function RequireAuth({ children }: { children: ReactNode }) {
   }, [pathname, router, token]);
 
   if (token && check?.pathname === pathname && check.token === token) {
-    if (check.status === "allowed") return children;
-    return <p role="alert">인증 상태를 확인할 수 없습니다. 페이지를 새로고침해 주세요.</p>;
+    return children;
   }
 
   return <p role="status">로그인 상태를 확인하고 있습니다.</p>;

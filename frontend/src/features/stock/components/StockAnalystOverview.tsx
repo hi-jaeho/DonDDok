@@ -72,8 +72,8 @@ export function StockAnalystOverview({ stock }: { stock: StockSummary }) {
         </p>
       ) : (
         <div className="mt-5 space-y-6">
-          <div className="grid gap-5 sm:grid-cols-2">
-            <div>
+          <div className="grid gap-5 sm:grid-cols-[3fr_2fr]">
+            <div className="min-w-0">
               <h3 className="text-sm font-semibold">목표주가</h3>
               {targets ? (
                 <>
@@ -81,9 +81,9 @@ export function StockAnalystOverview({ stock }: { stock: StockSummary }) {
                     {(Object.keys(targetLabels) as (keyof typeof targetLabels)[]).map((key) => {
                       const value = targets.data[key];
                       return (
-                        <div key={key} className="rounded-lg bg-surface-subtle px-3 py-2">
+                        <div key={key} className="min-w-0 rounded-lg bg-surface-subtle px-2.5 py-2">
                           <dt className="text-xs text-ink-secondary">{targetLabels[key]}</dt>
-                          <dd className="mt-1 break-words text-sm font-semibold tabular-nums">
+                          <dd className="mt-1 whitespace-nowrap text-sm font-semibold tabular-nums">
                             {value == null ? "—" : price.format(value)}
                           </dd>
                         </div>

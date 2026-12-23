@@ -9,25 +9,26 @@ public class UserSetting {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "setting_id")
     private Long id;
 
     @OneToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false, unique = true)
     private User user;
 
-    @Column(nullable = false)
+    @Column(name = "push_enabled", nullable = false)
     private boolean pushEnabled = true;
 
-    @Column(nullable = false)
+    @Column(name = "community_alert_enabled", nullable = false)
     private boolean communityAlertEnabled = true;
 
-    @Column(nullable = false)
+    @Column(name = "portfolio_alert_enabled", nullable = false)
     private boolean portfolioAlertEnabled = true;
 
-    @Column(nullable = false)
+    @Column(name = "sound_enabled", nullable = false)
     private boolean soundEnabled = true;
 
-    @Column(nullable = false)
+    @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
     protected UserSetting() {

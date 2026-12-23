@@ -102,12 +102,23 @@ public class DailyReportBatchService {
 
         // 3. 활성 포트폴리오별 개인 리포트 생성 (공통 리포트·뉴스 재사용으로 AI 비용 절감)
         List<ActivePortfolioRow> portfolios = findActivePortfolios();
-Map<Long, StockQuote> quoteCache = new HashMap<>();   // 이 줄 추가
+/* 기준통화가 KRW가 아닌 포트폴리오의 환율(기준통화→KRW)을 미리 수집한다. */
+        Set<String> nonKrwBaseCurrencies = new HashSet<>();
+        for (ActivePortfolioRow activePortfolio : portfolios) {
+            String baseCurrency = normalizeCurrency(activePortfolio.baseCurrency());
+            if (!"KRW".equals(baseCurrency)) {
+                nonKrwBaseCurrencies.add(baseCurrency);
+            }
+        }
+        Map<String, FxRateToKrw> baseFxRatesToKrw = nonKrwBaseCurrencies.isEmpty()
+                ? Map.of()
+                : marketDataCollector.get().collectFxRatesToKrw(reportDate, nonKrwBaseCurrencies);
+        Map<Long, StockQuote> quoteCache = new HashMap<>();   // 이 줄 추가
         Set<Long> notifiedUserIds = new HashSet<>();
 for (ActivePortfolioRow portfolio : portfolios) {
             try {
                 List<PortfolioHoldingSnapshotInput> holdingInputs =
-                        buildHoldingSnapshots(portfolio.portfolioId(), reportDate, quoteCache);   // 인자 추가
+                        buildHoldingSnapshots(portfolio.portfolioId(), portfolio.baseCurrency(), reportDate, quoteCache, baseFxRatesToKrw);   // 인자 추가
                 if (holdingInputs.isEmpty()) {
                     continue;
                 }
@@ -337,7 +348,7 @@ for (ActivePortfolioRow portfolio : portfolios) {
             ps.setLong(1, marketReportId);
             ps.setLong(2, portfolio.portfolioId());
             ps.setString(3, portfolioTitle);
-            ps.setString(4, "KRW");   // 평가액을 원화로 계산하므로 고정
+            ps.setString(4, normalizeCurrency(portfolio.baseCurrency()));   // 평가액을 기준통화로 환산해 저장
             ps.setString(5, generated.keyContributingStocks());
             ps.setString(6, generated.keyContributingSectors());
             ps.setString(7, generated.positiveFactors());
@@ -408,6 +419,11 @@ for (ActivePortfolioRow portfolio : portfolios) {
         return portfolioReportId;
     }
 
+    /* 통화 코드를 정규화한다. 비어 있으면 KRW로 간주한다. */
+    private String normalizeCurrency(String currency) {
+        return currency == null || currency.isBlank() ? "KRW" : currency.trim().toUpperCase(Locale.ROOT);
+    }
+
     private List<ActivePortfolioRow> findActivePortfolios() {
         String sql = """
         SELECT p.portfolio_id, p.user_id, p.base_currency
@@ -420,7 +436,9 @@ for (ActivePortfolioRow portfolio : portfolios) {
     }
 
     private List<PortfolioHoldingSnapshotInput> buildHoldingSnapshots(
-        Long portfolioId, LocalDate reportDate, Map<Long, StockQuote> quoteCache) {
+        Long portfolioId, String baseCurrency, LocalDate reportDate,
+            Map<Long, StockQuote> quoteCache, Map<String, FxRateToKrw> baseFxRatesToKrw) {
+        String targetCurrency = normalizeCurrency(baseCurrency);
     String sql = """
             SELECT ph.stock_id, s.ticker, s.name, COALESCE(NULLIF(s.sector, ''), '기타') AS sector,
                    s.market, s.currency, ph.quantity, ph.avg_buy_price
@@ -463,7 +481,7 @@ for (ActivePortfolioRow portfolio : portfolios) {
 
     record PricedHolding(
             RawHolding raw,
-            BigDecimal referencePriceKrw,
+            BigDecimal referencePrice,
             BigDecimal marketValue,
             BigDecimal changeAmount,
             BigDecimal changePercent
@@ -473,28 +491,52 @@ for (ActivePortfolioRow portfolio : portfolios) {
     BigDecimal totalValue = BigDecimal.ZERO;
     for (RawHolding r : rows) {
         StockQuote quote = quoteCache.get(r.stockId());
-        if (quote == null || quote.latestClose() == null || quote.fxRateToKrw() == null) {
+        if (quote == null || quote.latestClose() == null) {
             // 시세가 없으면 매수 단가로 대체하지 않고 리포트에서 제외
             log.warn("시세 없음으로 리포트에서 제외: portfolioId={}, ticker={}", portfolioId, r.ticker());
             continue;
         }
-        BigDecimal fx = quote.fxRateToKrw();
-        BigDecimal prevFx = (quote.previousFxRateToKrw() != null && quote.previousFxRateToKrw().compareTo(BigDecimal.ZERO) > 0)
-                ? quote.previousFxRateToKrw()
-                : fx;
-        BigDecimal refPriceKrw = quote.latestClose().multiply(fx).setScale(4, RoundingMode.HALF_UP);
-        BigDecimal marketValue = r.qty().multiply(refPriceKrw).setScale(4, RoundingMode.HALF_UP);
+        /* 종목 통화를 기준통화로 환산하는 환율을 구한다. */
+            String sourceCurrency = normalizeCurrency(r.currency());
+            BigDecimal fxToBase;
+            BigDecimal prevFxToBase;
+            if (sourceCurrency.equals(targetCurrency)) {
+                fxToBase = BigDecimal.ONE;
+                prevFxToBase = BigDecimal.ONE;
+            } else if (quote.fxRateToKrw() == null) {
+                log.warn("환율 없음으로 리포트에서 제외: portfolioId={}, ticker={}, currency={}", portfolioId, r.ticker(), sourceCurrency);
+                continue;
+            } else if ("KRW".equals(targetCurrency)) {
+                fxToBase = quote.fxRateToKrw();
+                prevFxToBase = (quote.previousFxRateToKrw() != null && quote.previousFxRateToKrw().compareTo(BigDecimal.ZERO) > 0)
+                        ? quote.previousFxRateToKrw() : fxToBase;
+            } else {
+                FxRateToKrw targetFx = baseFxRatesToKrw.get(targetCurrency);
+                if (targetFx == null || targetFx.latest() == null || targetFx.latest().compareTo(BigDecimal.ZERO) <= 0) {
+                    log.warn("기준통화 환율 없음으로 리포트에서 제외: portfolioId={}, ticker={}, baseCurrency={}", portfolioId, r.ticker(), targetCurrency);
+                    continue;
+                }
+                fxToBase = quote.fxRateToKrw().divide(targetFx.latest(), 10, RoundingMode.HALF_UP);
+                BigDecimal prevSourceFx = (quote.previousFxRateToKrw() != null && quote.previousFxRateToKrw().compareTo(BigDecimal.ZERO) > 0)
+                        ? quote.previousFxRateToKrw() : quote.fxRateToKrw();
+                BigDecimal prevTargetFx = (targetFx.previous() != null && targetFx.previous().compareTo(BigDecimal.ZERO) > 0)
+                        ? targetFx.previous() : targetFx.latest();
+                prevFxToBase = prevSourceFx.divide(prevTargetFx, 10, RoundingMode.HALF_UP);
+            }
+        /* 전일 가격도 전일 환율로 기준통화에 환산한다. */
+        BigDecimal refPrice = quote.latestClose().multiply(fxToBase).setScale(4, RoundingMode.HALF_UP);
+        BigDecimal marketValue = r.qty().multiply(refPrice).setScale(4, RoundingMode.HALF_UP);
         BigDecimal changeAmount = BigDecimal.ZERO;
         BigDecimal changePercent = BigDecimal.ZERO;
         if (quote.previousClose() != null && quote.previousClose().compareTo(BigDecimal.ZERO) > 0) {
-            BigDecimal prevPriceKrw = quote.previousClose().multiply(prevFx).setScale(4, RoundingMode.HALF_UP);
-            changeAmount = r.qty().multiply(refPriceKrw.subtract(prevPriceKrw)).setScale(4, RoundingMode.HALF_UP);
+            BigDecimal prevPrice = quote.previousClose().multiply(prevFxToBase).setScale(4, RoundingMode.HALF_UP);
+            changeAmount = r.qty().multiply(refPrice.subtract(prevPrice)).setScale(4, RoundingMode.HALF_UP);
             changePercent = quote.latestClose().subtract(quote.previousClose())
                     .multiply(BigDecimal.valueOf(100))
                     .divide(quote.previousClose(), 4, RoundingMode.HALF_UP);
         }
         totalValue = totalValue.add(marketValue);
-        priced.add(new PricedHolding(r, refPriceKrw, marketValue, changeAmount, changePercent));
+        priced.add(new PricedHolding(r, refPrice, marketValue, changeAmount, changePercent));
     }
 
     final BigDecimal totalValFinal = totalValue;
@@ -505,7 +547,7 @@ for (ActivePortfolioRow portfolio : portfolios) {
         RawHolding r = p.raw();
         return new PortfolioHoldingSnapshotInput(
                 r.stockId(), r.ticker(), r.name(), r.sector(),
-                r.qty(), r.avgPrice(), p.referencePriceKrw(), p.marketValue(), weight,
+                r.qty(), r.avgPrice(), p.referencePrice(), p.marketValue(), weight,
                 p.changeAmount(), p.changePercent()
         );
     }).toList();

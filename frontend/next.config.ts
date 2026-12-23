@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
 
 const backendUrl = (
   process.env.BACKEND_URL ??
@@ -17,6 +18,7 @@ const config: NextConfig = {
   async rewrites() {
     return [
       { source: "/api/market-data/history/:symbol", destination: `${marketDataUrl}/prices/:symbol` },
+      { source: "/api/market-data/income-statement/:symbol", destination: `${marketDataUrl}/prices/income-statement/:symbol` },
       { source: "/api/market-data/:kind(quotes|valuations|analysis)", destination: `${marketDataUrl}/prices/:kind` },
       { source: "/ai/v1/:path*", destination: `${backendUrl}/ai/v1/:path*` },
       // The browser follows the documented prefix while these controllers use /api.
@@ -29,4 +31,9 @@ const config: NextConfig = {
   },
 };
 
-export default config;
+export default function nextConfig(phase: string): NextConfig {
+  return {
+    ...config,
+    distDir: phase === PHASE_DEVELOPMENT_SERVER ? ".next-dev" : ".next",
+  };
+}

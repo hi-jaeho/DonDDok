@@ -2,6 +2,8 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import LogoutButton from "@/features/auth/components/LogoutButton";
+import { LayoutIcon } from "@/shared/components/layout/LayoutIcon";
 import { getAccessToken } from "@/shared/lib/auth-token";
 import {
   changePasswordRequest,
@@ -34,6 +36,76 @@ function formatJoinedDate(dateValue?: string): string {
     month: "long",
     day: "numeric",
   });
+}
+
+const card = "flex min-w-0 flex-col gap-4 rounded-[14px] border border-border bg-surface p-4 sm:p-6";
+const cardHeader = "flex flex-col gap-1 border-b border-border pb-3";
+const description = "text-[13px] leading-[18px] text-ink-secondary";
+const field = "h-11 w-full min-w-0 rounded-[9px] border border-border px-4 text-sm";
+const button = "min-h-10 rounded-[9px] border border-border bg-surface-subtle px-5 text-sm font-semibold text-ink transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-50 enabled:hover:bg-primary-tint enabled:hover:text-primary";
+
+function PasswordField({ id, label, value, visible, onChange, onToggle, autoComplete, placeholder }: {
+  id: string;
+  label: string;
+  value: string;
+  visible: boolean;
+  onChange: (value: string) => void;
+  onToggle: () => void;
+  autoComplete: "current-password" | "new-password";
+  placeholder: string;
+}) {
+  return (
+    <div className="flex min-w-0 flex-col gap-1">
+      <label className="text-[13px] font-semibold" htmlFor={id}>{label}</label>
+      <div className="relative">
+        <input
+          id={id}
+          className={`${field} bg-surface pr-12 placeholder:text-ink-muted focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary`}
+          type={visible ? "text" : "password"}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          autoComplete={autoComplete}
+          placeholder={placeholder}
+        />
+        <button
+          type="button"
+          aria-label={`${label} ${visible ? "숨기기" : "표시"}`}
+          onClick={onToggle}
+          className="absolute inset-y-0 right-1 flex w-10 items-center justify-center rounded-md text-ink-secondary hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+        >
+          <LayoutIcon name={visible ? "visibility_off" : "visibility"} />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function SettingSwitch({ label, detail, checked, disabled, onChange }: {
+  label: string;
+  detail: string;
+  checked: boolean;
+  disabled: boolean;
+  onChange: () => void;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-4 py-3">
+      <div className="flex flex-col gap-1">
+        <p className="text-sm font-semibold">{label}</p>
+        <p className={description}>{detail}</p>
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-label={label}
+        aria-checked={checked}
+        disabled={disabled}
+        onClick={onChange}
+        className={`inline-flex h-6 w-11 shrink-0 items-center rounded-full px-1 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50 ${checked ? "bg-primary" : "bg-ink-muted"}`}
+      >
+        <span aria-hidden="true" className={`h-4 w-4 rounded-full bg-white transition-transform ${checked ? "translate-x-5" : "translate-x-0"}`} />
+      </button>
+    </div>
+  );
 }
 
 export default function SettingsPage() {
@@ -76,23 +148,31 @@ export default function SettingsPage() {
       setSettingError(null);
 
       try {
-        const [info, loadedSettings] = await Promise.all([
+        const [infoResult, settingsResult] = await Promise.allSettled([
           getMyBasicInfoRequest(),
           getUserSettingsRequest(),
         ]);
-        if (isMounted) {
-          setUserInfo(info);
-          setSettings(loadedSettings);
-        }
-      } catch (err) {
         if (!isMounted) {
           return;
         }
-        const message =
-          err instanceof Error ? err.message : "설정 정보를 불러오지 못했습니다.";
-        setErrorMessage(message);
-        setSettingError(message);
-
+        if (infoResult.status === "fulfilled") {
+          setUserInfo(infoResult.value);
+        } else {
+          setErrorMessage(
+            infoResult.reason instanceof Error
+              ? infoResult.reason.message
+              : "기본 회원 정보를 불러오지 못했습니다."
+          );
+        }
+        if (settingsResult.status === "fulfilled") {
+          setSettings(settingsResult.value);
+        } else {
+          setSettingError(
+            settingsResult.reason instanceof Error
+              ? settingsResult.reason.message
+              : "알림 및 오디오 설정을 불러오지 못했습니다."
+          );
+        }
         if (!getAccessToken()) {
           router.replace("/login");
         }
@@ -186,159 +266,128 @@ export default function SettingsPage() {
   }
 
   return (
-    <main>
-      <h1>계정 설정</h1>
+    <div className="flex flex-col gap-6 text-ink">
+      <header className="flex flex-col gap-1">
+        <h1 className="text-[28px] font-bold leading-9 tracking-tight">계정 설정</h1>
+        <p className="text-sm leading-5 text-ink-secondary">
+          프로필 정보, 비밀번호, 알림 및 오디오 설정을 관리합니다.
+        </p>
+      </header>
 
-      <section aria-label="기본 회원 정보">
-        <h2>기본 회원 정보</h2>
-
-        {isLoading && <p>회원 정보를 불러오는 중...</p>}
-
-        {!isLoading && errorMessage && <p role="alert">{errorMessage}</p>}
-
-        {!isLoading && !errorMessage && userInfo && (
-          <dl>
-            <div>
-              <dt>닉네임</dt>
-              <dd>{userInfo.nickname || "-"}</dd>
-            </div>
-            <div>
-              <dt>이메일</dt>
-              <dd>{userInfo.email || "-"}</dd>
-            </div>
-            <div>
-              <dt>가입일</dt>
-              <dd>{formatJoinedDate(userInfo.createdAt)}</dd>
-            </div>
-          </dl>
-        )}
-      </section>
-
-      <section aria-label="비밀번호 변경">
-        <h2>비밀번호 변경</h2>
-
-        <form onSubmit={handlePasswordSubmit}>
-          <div>
-            <label htmlFor="current-password">현재 비밀번호</label>
-            <input
-              id="current-password"
-              type={showCurrentPassword ? "text" : "password"}
-              value={currentPassword}
-              onChange={(e) => setCurrentPassword(e.target.value)}
-              autoComplete="current-password"
-            />
-            <button
-              type="button"
-              onClick={() => setShowCurrentPassword((prev) => !prev)}
-            >
-              {showCurrentPassword ? "숨기기" : "표시"}
-            </button>
-          </div>
-
-          <div>
-            <label htmlFor="new-password">새 비밀번호</label>
-            <input
-              id="new-password"
-              type={showNewPassword ? "text" : "password"}
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              autoComplete="new-password"
-              placeholder="영문, 숫자, 특수문자 포함 8자 이상"
-            />
-            <button
-              type="button"
-              onClick={() => setShowNewPassword((prev) => !prev)}
-            >
-              {showNewPassword ? "숨기기" : "표시"}
-            </button>
-          </div>
-
-          <div>
-            <label htmlFor="new-password-confirm">새 비밀번호 확인</label>
-            <input
-              id="new-password-confirm"
-              type={showNewPasswordConfirm ? "text" : "password"}
-              value={newPasswordConfirm}
-              onChange={(e) => setNewPasswordConfirm(e.target.value)}
-              autoComplete="new-password"
-            />
-            <button
-              type="button"
-              onClick={() => setShowNewPasswordConfirm((prev) => !prev)}
-            >
-              {showNewPasswordConfirm ? "숨기기" : "표시"}
-            </button>
-          </div>
-
-          {passwordError && <p role="alert">{passwordError}</p>}
-          {passwordSuccess && <p>{passwordSuccess}</p>}
-
-          <button type="submit" disabled={isSubmittingPassword}>
-            {isSubmittingPassword ? "변경 중..." : "비밀번호 변경"}
-          </button>
-        </form>
-      </section>
-
-      <section aria-label="알림 및 오디오 설정">
-        <h2>알림 및 오디오 설정</h2>
-
-        {isLoadingSettings ? (
-          <p>설정을 불러오는 중...</p>
-        ) : (
-          <div>
-            <div>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={settings.pushEnabled}
-                  disabled={isSavingSetting}
-                  onChange={() => handleToggleSetting("pushEnabled")}
-                />
-                전체 알림 수신
-              </label>
+      <div className="grid items-start gap-6 lg:grid-cols-12">
+        <div className="flex min-w-0 flex-col gap-6 lg:col-span-8">
+          <section className={card} aria-labelledby="settings-profile">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
+              <div className="flex min-w-0 items-center gap-4">
+                <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary-tint text-xl font-bold text-primary">
+                  {userInfo?.nickname.trim().slice(0, 1) || <LayoutIcon name="manage_accounts" />}
+                </span>
+                <div>
+                  <h2 id="settings-profile" className="font-semibold">기본 회원 정보</h2>
+                  <p className={description}>커뮤니티 활동에 표시되는 기본 회원 정보입니다.</p>
+                </div>
+              </div>
+              {userInfo?.createdAt && (
+                <span className="rounded-full border border-border bg-surface-subtle px-3 py-1 text-xs text-ink-secondary">
+                  가입일 {formatJoinedDate(userInfo.createdAt)}
+                </span>
+              )}
             </div>
 
-            <div>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={settings.communityAlertEnabled}
-                  disabled={isSavingSetting || !settings.pushEnabled}
-                  onChange={() => handleToggleSetting("communityAlertEnabled")}
-                />
-                커뮤니티 알림
-              </label>
-            </div>
+            {isLoading && <p className={description} role="status">회원 정보를 불러오는 중...</p>}
+            {!isLoading && errorMessage && <p className="text-sm text-danger" role="alert">{errorMessage}</p>}
+            {userInfo && (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="flex min-w-0 flex-col gap-1 text-[13px] font-semibold">
+                  닉네임
+                  <input readOnly value={userInfo.nickname || "—"} className={`${field} bg-surface-subtle font-normal text-ink-secondary`} />
+                </label>
+                <label className="flex min-w-0 flex-col gap-1 text-[13px] font-semibold">
+                  이메일
+                  <input readOnly type="email" value={userInfo.email} className={`${field} bg-surface-subtle font-normal text-ink-secondary`} />
+                </label>
+              </div>
+            )}
+          </section>
 
-            <div>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={settings.portfolioAlertEnabled}
-                  disabled={isSavingSetting || !settings.pushEnabled}
-                  onChange={() => handleToggleSetting("portfolioAlertEnabled")}
-                />
-                포트폴리오·종목 알림
-              </label>
+          <form className={card} aria-labelledby="settings-password" onSubmit={handlePasswordSubmit}>
+            <div className={cardHeader}>
+              <h2 id="settings-password" className="font-semibold">비밀번호 변경</h2>
+              <p className={description}>8자 이상으로 영문, 숫자, 특수문자를 조합해 주세요.</p>
             </div>
-
-            <div>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={settings.soundEnabled}
-                  disabled={isSavingSetting}
-                  onChange={() => handleToggleSetting("soundEnabled")}
-                />
-                알림·효과음 오디오
-              </label>
+            <PasswordField id="current-password" label="현재 비밀번호" value={currentPassword}
+              visible={showCurrentPassword} onChange={setCurrentPassword}
+              onToggle={() => setShowCurrentPassword((prev) => !prev)}
+              autoComplete="current-password" placeholder="현재 비밀번호를 입력하세요" />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <PasswordField id="new-password" label="새 비밀번호" value={newPassword}
+                visible={showNewPassword} onChange={setNewPassword}
+                onToggle={() => setShowNewPassword((prev) => !prev)}
+                autoComplete="new-password" placeholder="새 비밀번호 입력" />
+              <PasswordField id="new-password-confirm" label="새 비밀번호 확인" value={newPasswordConfirm}
+                visible={showNewPasswordConfirm} onChange={setNewPasswordConfirm}
+                onToggle={() => setShowNewPasswordConfirm((prev) => !prev)}
+                autoComplete="new-password" placeholder="새 비밀번호 다시 입력" />
             </div>
+            {passwordError && <p className="text-sm text-danger" role="alert">{passwordError}</p>}
+            {passwordSuccess && <p className="text-sm text-success" role="status">{passwordSuccess}</p>}
+            <div className="flex justify-end">
+              <button className={button} type="submit" disabled={isSubmittingPassword}>
+                {isSubmittingPassword ? "변경 중..." : "비밀번호 변경"}
+              </button>
+            </div>
+          </form>
 
-            {settingStatus && <p>{settingStatus}</p>}
-            {settingError && <p role="alert">{settingError}</p>}
-          </div>
-        )}
-      </section>
-    </main>
+          <section className={card} aria-labelledby="settings-notifications">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
+              <div>
+                <h2 id="settings-notifications" className="font-semibold">알림 설정</h2>
+                <p className={description}>커뮤니티와 포트폴리오 알림을 관리합니다.</p>
+              </div>
+              {!isLoadingSettings && !settingError && (
+                <span className={`rounded-full px-3 py-1 text-xs ${settings.pushEnabled ? "bg-success-tint text-[#0F7A58]" : "bg-surface-subtle text-ink-secondary"}`}>
+                  알림 {settings.pushEnabled ? "활성화됨" : "비활성화됨"}
+                </span>
+              )}
+            </div>
+            {isLoadingSettings ? <p className={description} role="status">설정을 불러오는 중...</p> : (
+              <div className="divide-y divide-border">
+                <SettingSwitch label="전체 알림 수신" detail="커뮤니티와 포트폴리오 알림을 받습니다."
+                  checked={settings.pushEnabled} disabled={isSavingSetting || Boolean(settingError)}
+                  onChange={() => handleToggleSetting("pushEnabled")} />
+                <SettingSwitch label="커뮤니티 알림" detail="커뮤니티 활동에 대한 알림을 받습니다."
+                  checked={settings.communityAlertEnabled} disabled={isSavingSetting || !settings.pushEnabled || Boolean(settingError)}
+                  onChange={() => handleToggleSetting("communityAlertEnabled")} />
+                <SettingSwitch label="포트폴리오·종목 알림" detail="포트폴리오 및 종목 관련 알림을 받습니다."
+                  checked={settings.portfolioAlertEnabled} disabled={isSavingSetting || !settings.pushEnabled || Boolean(settingError)}
+                  onChange={() => handleToggleSetting("portfolioAlertEnabled")} />
+              </div>
+            )}
+          </section>
+
+          <section className={card} aria-labelledby="settings-audio">
+            <div className={cardHeader}>
+              <h2 id="settings-audio" className="font-semibold">오디오 설정</h2>
+              <p className={description}>알림에 사용할 소리를 설정합니다.</p>
+            </div>
+            {isLoadingSettings ? <p className={description} role="status">설정을 불러오는 중...</p> : (
+              <SettingSwitch label="알림·효과음 오디오" detail="알림 및 효과음 소리를 켜거나 끕니다."
+                checked={settings.soundEnabled} disabled={isSavingSetting || Boolean(settingError)}
+                onChange={() => handleToggleSetting("soundEnabled")} />
+            )}
+          </section>
+          {settingStatus && <p className={description} role="status">{settingStatus}</p>}
+          {settingError && <p className="text-sm text-danger" role="alert">{settingError}</p>}
+        </div>
+
+        <aside className={`${card} lg:col-span-4`} aria-labelledby="settings-account">
+          <h2 id="settings-account" className="flex items-center gap-2 font-semibold">
+            <span className="text-danger"><LayoutIcon name="warning" /></span>
+            계정 관리
+          </h2>
+          <LogoutButton className={button} label="현재 기기에서 로그아웃" />
+        </aside>
+      </div>
+    </div>
   );
 }
