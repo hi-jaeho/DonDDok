@@ -33,16 +33,19 @@ public class ChatController {
     private final ChatRepository chats;
     private final GeminiClient gemini;
     private final ChatMarketData marketData;
+    private final ChatUserContext userContext;
     private final GuestChatStore guestChats;
     private final JwtTokenProvider jwtTokenProvider;
     private final boolean guestMode;
 
-    public ChatController(ChatRepository chats, GeminiClient gemini, ChatMarketData marketData, GuestChatStore guestChats,
+    public ChatController(ChatRepository chats, GeminiClient gemini, ChatMarketData marketData,
+                          ChatUserContext userContext, GuestChatStore guestChats,
                           JwtTokenProvider jwtTokenProvider,
                           @Value("${donddok.chat.guest-mode:false}") boolean guestMode) {
         this.chats = chats;
         this.gemini = gemini;
         this.marketData = marketData;
+        this.userContext = userContext;
         this.guestChats = guestChats;
         this.jwtTokenProvider = jwtTokenProvider;
         this.guestMode = guestMode;
@@ -127,6 +130,7 @@ public class ChatController {
         List<Map<String, Object>> history = guestKey != null
             ? guestChats.recentMessages(guestKey, sessionId, 20)
             : chats.findRecentMessages(sessionId, 20);
+        boolean includeUserContext = userId != null && Boolean.TRUE.equals(body.includePortfolioContext());
         String sessionTitle = guestKey != null ? guestChats.title(guestKey, sessionId)
             : chats.findOwnedSession(userId, sessionId).map(s -> s.get("title").toString()).orElse("");
         SseEmitter emitter = new SseEmitter(120_000L);
@@ -148,10 +152,12 @@ public class ChatController {
                     }
                 };
                 List<String> sources = List.of();
-                if (ChatQuestionScope.allows(message, history)) {
-                    ChatMarketData.Context market = marketData.lookup(message);
-                    if (market.text().isBlank() || market.hasData()) {
-                        gemini.stream(history, market.text(), sendText);
+                var marketQuestion = ChatQuestionScope.marketQuestion(message, history);
+                if (marketQuestion.isPresent()) {
+                    ChatUserContext.Snapshot context = includeUserContext ? userContext.load(userId) : null;
+                    ChatMarketData.Context market = marketData.lookup(marketQuestion.get());
+                    if (market.text().isBlank() || market.hasData() || context != null) {
+                        gemini.stream(history, market.text(), context, sendText);
                     }
                     if (!market.text().isBlank()) {
                         sendText.accept(answer.isEmpty() ? market.text() : "\n\n" + market.text());
