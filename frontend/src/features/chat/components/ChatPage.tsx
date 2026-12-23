@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { LayoutIcon } from "@/shared/components/layout/LayoutIcon";
+import { getAccessToken, subscribeToAccessToken } from "@/shared/lib/auth-token";
 import { chatApi } from "../api";
 import MarkdownMessage from "./MarkdownMessage";
 import type { ChatMessage, ChatSession } from "../types";
@@ -20,6 +21,9 @@ export default function ChatPage() {
   const [loading, setLoading] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(true);
   const [error, setError] = useState("");
+  const accessToken = useSyncExternalStore(subscribeToAccessToken, getAccessToken, () => null);
+  const [contextToken, setContextToken] = useState<string | null>(null);
+  const includePortfolioContext = accessToken !== null && contextToken === accessToken;
   const bottomRef = useRef<HTMLDivElement>(null);
 
   const refreshSessions = useCallback(async () => {
@@ -43,6 +47,7 @@ export default function ChatPage() {
     setMessages([]);
     setInput("");
     setError("");
+    setContextToken(null);
   };
 
   const openSession = async (item: ChatSession) => {
@@ -77,6 +82,7 @@ export default function ChatPage() {
       await chatApi.stream(
         question,
         activeId,
+        includePortfolioContext && contextToken === getAccessToken(),
         (newSessionId, title) => {
           setSessionId(newSessionId);
           setSessions((current) => {
@@ -180,6 +186,19 @@ export default function ChatPage() {
           </div>
 
           <form className="chat-composer" onSubmit={(event) => submit(event)}>
+            {accessToken && (
+              <label className="chat-context-option">
+                <input
+                  type="checkbox"
+                  checked={includePortfolioContext}
+                  onChange={(event) => setContextToken(event.target.checked ? accessToken : null)}
+                  disabled={loading}
+                />
+                <span>내 정보와 포트폴리오 참고<br />
+                  <small>켜면 Gemini에 닉네임과 포트폴리오를 보내요. 답변에 나온 정보는 대화 기록에 남아요.</small>
+                </span>
+              </label>
+            )}
             <textarea
               aria-label="AI 챗봇 질문 입력"
               value={input}
