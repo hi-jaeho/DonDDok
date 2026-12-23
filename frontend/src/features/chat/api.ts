@@ -35,6 +35,7 @@ export const chatApi = {
   stream: async (
     message: string,
     sessionId: number | null,
+    includePortfolioContext: boolean,
     onMeta: (sessionId: number, title: string) => void,
     onToken: (delta: string) => void,
   ) => {
@@ -42,7 +43,7 @@ export const chatApi = {
       method: "POST",
       credentials: "include",
       headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
-      body: JSON.stringify({ ...(sessionId === null ? {} : { sessionId }), message }),
+      body: JSON.stringify({ ...(sessionId === null ? {} : { sessionId }), message, includePortfolioContext }),
     });
     if (!response.ok) {
       const body = (await response.json().catch(() => null)) as ApiEnvelope<unknown> | null;

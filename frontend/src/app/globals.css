@@ -555,6 +555,9 @@ a {
 .chat-composer textarea { width: 100%; resize: vertical; min-height: 58px; max-height: 180px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); color: var(--text); font: inherit; font-size: 14px; }
 .chat-composer textarea:focus { outline: 2px solid #3157d555; border-color: var(--primary); }
 .chat-composer-footer { display: flex; align-items: center; justify-content: space-between; color: var(--text-secondary); font-size: 12px; }
+.chat-context-option { display: flex; align-items: flex-start; gap: 8px; width: fit-content; font-size: 13px; }
+.chat-context-option input { margin-top: 3px; }
+.chat-context-option small { color: var(--text-secondary); }
 .chat-disclaimer { margin: 10px 0 0; color: var(--text-secondary); text-align: center; font-size: 11px; }
 .chat-history { flex: 0 0 270px; padding: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
 .chat-history h2 { margin: 2px 0 14px; font-size: 14px; }
