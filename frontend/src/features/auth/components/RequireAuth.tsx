@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { LoadingState } from "@/shared/components/layout/LoadingState";
 import { apiFetch } from "@/shared/api/client";
 import { clearAccessToken, getAccessToken, subscribeToAccessToken } from "@/shared/lib/auth-token";
 
@@ -56,5 +57,5 @@ export default function RequireAuth({ children }: { children: ReactNode }) {
     return children;
   }
 
-  return <p role="status">로그인 상태를 확인하고 있습니다.</p>;
+  return <LoadingState title="화면을 준비하고 있습니다" description="로그인 상태를 확인하고 있습니다." />;
 }

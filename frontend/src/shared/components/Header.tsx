@@ -1,26 +1,21 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { clearAccessToken, getAccessToken } from "@/shared/lib/auth-token";
+import { clearAccessToken, getAccessToken, subscribeToAccessToken } from "@/shared/lib/auth-token";
 
 export function HeaderAuthButton() {
   const router = useRouter();
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-
-  useEffect(() => {
-    setIsLoggedIn(Boolean(getAccessToken()));
-  }, []);
+  const token = useSyncExternalStore(subscribeToAccessToken, getAccessToken, () => null);
 
   function handleLogout() {
     clearAccessToken();
-    setIsLoggedIn(false);
     router.push("/login");
     router.refresh();
   }
 
-  if (isLoggedIn) {
+  if (token) {
     return (
       <button type="button" onClick={handleLogout}>
         로그아웃
