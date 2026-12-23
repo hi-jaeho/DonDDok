@@ -20,6 +20,11 @@ export default function ChatPage() {
   const [loading, setLoading] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(true);
   const [error, setError] = useState("");
+  const [pendingAction, setPendingAction] = useState<{
+    type: "rename" | "delete";
+    session: ChatSession;
+  } | null>(null);
+  const [renameTitle, setRenameTitle] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
 
   const refreshSessions = useCallback(async () => {
@@ -105,9 +110,15 @@ export default function ChatPage() {
     }
   };
 
-  const renameSession = async (item: ChatSession) => {
-    const title = window.prompt("새 대화 제목", item.title)?.trim();
+  const renameSession = (item: ChatSession) => {
+    setRenameTitle(item.title);
+    setPendingAction({ type: "rename", session: item });
+  };
+
+  const confirmRenameSession = async (item: ChatSession) => {
+    const title = renameTitle.trim();
     if (!title || title === item.title) return;
+    setPendingAction(null);
     try {
       const updated = await chatApi.renameSession(item.sessionId, title);
       setSessions((current) => current.map((session) => session.sessionId === item.sessionId ? { ...session, title: updated.title } : session));
@@ -116,8 +127,12 @@ export default function ChatPage() {
     }
   };
 
-  const deleteSession = async (item: ChatSession) => {
-    if (!window.confirm(`“${item.title}” 대화를 삭제할까요?`)) return;
+  const deleteSession = (item: ChatSession) => {
+    setPendingAction({ type: "delete", session: item });
+  };
+
+  const confirmDeleteSession = async (item: ChatSession) => {
+    setPendingAction(null);
     try {
       await chatApi.deleteSession(item.sessionId);
       setSessions((current) => current.filter((session) => session.sessionId !== item.sessionId));
@@ -229,6 +244,125 @@ export default function ChatPage() {
           </aside>
         )}
       </section>
+      {pendingAction ? (
+        <div
+          role="presentation"
+          onClick={() => setPendingAction(null)}
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 1000,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: 20,
+            background: "rgba(15, 23, 42, 0.55)",
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="chat-action-title"
+            onClick={(event) => event.stopPropagation()}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") setPendingAction(null);
+            }}
+            style={{
+              width: "min(420px, 100%)",
+              borderRadius: 16,
+              background: "#fff",
+              padding: 24,
+              boxShadow: "0 24px 60px rgba(15, 23, 42, 0.28)",
+            }}
+          >
+            <h2 id="chat-action-title" style={{ margin: "0 0 12px", fontSize: 20 }}>
+              {pendingAction.type === "rename" ? "대화 제목 수정" : "대화 삭제"}
+            </h2>
+            {pendingAction.type === "rename" ? (
+              <>
+                <label
+                  htmlFor="chat-rename-title"
+                  style={{ display: "block", marginBottom: 8, fontWeight: 600 }}
+                >
+                  대화 제목
+                </label>
+                <input
+                  id="chat-rename-title"
+                  autoFocus
+                  value={renameTitle}
+                  onChange={(event) => setRenameTitle(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") {
+                      void confirmRenameSession(pendingAction.session);
+                    }
+                  }}
+                  style={{
+                    width: "100%",
+                    boxSizing: "border-box",
+                    padding: "10px 12px",
+                    border: "1px solid #cbd5e1",
+                    borderRadius: 10,
+                  }}
+                />
+              </>
+            ) : (
+              <p style={{ margin: 0, lineHeight: 1.6 }}>
+                “{pendingAction.session.title || "새 대화"}” 대화를 삭제할까요?
+                삭제한 대화는 복구할 수 없습니다.
+              </p>
+            )}
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "flex-end",
+                gap: 8,
+                marginTop: 20,
+              }}
+            >
+              <button
+                type="button"
+                onClick={() => setPendingAction(null)}
+                style={{
+                  padding: "9px 16px",
+                  border: "1px solid #cbd5e1",
+                  borderRadius: 10,
+                  background: "#fff",
+                  cursor: "pointer",
+                }}
+              >
+                취소
+              </button>
+              <button
+                type="button"
+                autoFocus={pendingAction.type === "delete"}
+                disabled={
+                  pendingAction.type === "rename" &&
+                  (!renameTitle.trim() ||
+                    renameTitle.trim() === pendingAction.session.title)
+                }
+                onClick={() => {
+                  if (pendingAction.type === "rename") {
+                    void confirmRenameSession(pendingAction.session);
+                  } else {
+                    void confirmDeleteSession(pendingAction.session);
+                  }
+                }}
+                style={{
+                  padding: "9px 16px",
+                  border: 0,
+                  borderRadius: 10,
+                  background:
+                    pendingAction.type === "delete" ? "#dc2626" : "#2563eb",
+                  color: "#fff",
+                  cursor: "pointer",
+                }}
+              >
+                {pendingAction.type === "rename" ? "수정" : "삭제"}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </main>
   );
 }
