@@ -117,8 +117,8 @@ public class RelationImpactService {
     private String analyze(Map<String, Object> row, boolean eligible) {
         try {
             StringBuilder answer = new StringBuilder();
-            ai.stream(List.of(Map.of("role", "USER", "content",
-                    PROMPT + json.writeValueAsString(row))), "", answer::append);
+            ai.stream(List.of(Map.<String, Object>of("role", "USER", "content",
+                    PROMPT + json.writeValueAsString(row))), "", null, answer::append);
                 return format(answer.toString(), eligible);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
