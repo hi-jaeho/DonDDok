@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { HoldingResponse } from "../types";
 
 // 1. 보유 종목 조회 및 자산 분석 정보
@@ -145,9 +146,12 @@ export default function PortfolioHoldingTable({
                 >
                   {/* 종목명, 티커 및 거래소 */}
                   <td className="px-4 py-5">
-                    <p className="font-semibold text-gray-900">
+                    <Link
+                      href={`/stocks/${holding.stockId}`}
+                      className="rounded font-semibold text-primary hover:underline focus-visible:outline-primary"
+                    >
                       {holding.stockName}
-                    </p>
+                    </Link>
 
                     <p className="mt-1 text-xs text-gray-400">
                       {holding.ticker} · {holding.market}

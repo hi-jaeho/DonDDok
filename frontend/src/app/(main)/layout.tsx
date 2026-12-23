@@ -4,14 +4,17 @@ import { Sidebar } from "@/shared/components/layout/Sidebar";
 import { TopBar } from "@/shared/components/layout/TopBar";
 
 export default function MainLayout({ children }: { children: ReactNode }) {
-  const content = (
+  const authRequired = (process.env.AUTH_REQUIRED ?? "true") === "true";
+
+  return (
     <div className="app-shell min-h-screen">
       <Sidebar />
       <div className="app-content">
         <TopBar />
-        <main className="app-workspace">{children}</main>
+        <main className="app-workspace">
+          {authRequired ? <RequireAuth>{children}</RequireAuth> : children}
+        </main>
       </div>
     </div>
   );
-  return (process.env.AUTH_REQUIRED ?? "true") === "true" ? <RequireAuth>{content}</RequireAuth> : content;
 }

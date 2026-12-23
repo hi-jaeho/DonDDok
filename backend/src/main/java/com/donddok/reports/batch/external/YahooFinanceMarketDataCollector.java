@@ -3,6 +3,7 @@ package com.donddok.reports.batch.external;
 import com.donddok.reports.batch.ReportBatchContracts.CollectedIndex;
 import com.donddok.reports.batch.ReportBatchContracts.CollectedSector;
 import com.donddok.reports.batch.ReportBatchContracts.MarketDataCollector;
+import com.donddok.reports.batch.ReportBatchContracts.FxRateToKrw;
 import com.donddok.reports.batch.ReportBatchContracts.StockQuote;
 import com.donddok.reports.batch.ReportBatchContracts.StockQuoteRequest;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -16,6 +17,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -90,6 +92,31 @@ public class YahooFinanceMarketDataCollector implements MarketDataCollector {
             }
         }
         return list;
+    }
+
+    /* 기준통화 환산에 필요한 통화별 KRW 환율(전일/당일)을 수집한다. */
+    @Override
+    public Map<String, FxRateToKrw> collectFxRatesToKrw(LocalDate reportDate, Collection<String> currencies) {
+        if (currencies == null || currencies.isEmpty()) {
+            return Map.of();
+        }
+        Map<String, FxRateToKrw> result = new HashMap<>();
+        for (String currencyInput : currencies) {
+            String currency = currencyInput == null || currencyInput.isBlank()
+                    ? "KRW" : currencyInput.trim().toUpperCase(Locale.ROOT);
+            if (result.containsKey(currency)) {
+                continue;
+            }
+            if ("KRW".equals(currency)) {
+                result.put(currency, new FxRateToKrw(BigDecimal.ONE, BigDecimal.ONE));
+                continue;
+            }
+            QuotePair fxPair = fetchFxRatePairToKrw(currency);
+            if (fxPair != null && fxPair.latest() != null) {
+                result.put(currency, new FxRateToKrw(fxPair.previous(), fxPair.latest()));
+            }
+        }
+        return result;
     }
 
     @Override

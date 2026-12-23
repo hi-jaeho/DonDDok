@@ -9,6 +9,7 @@ import { fetchDailyReport } from "@/features/report/api";
 import type { DailyReportBundle } from "@/features/report/types";
 import { useStockMarketData, yahooSymbol } from "@/features/stock/hooks/useStockMarketData";
 import type { StockSummary } from "@/features/stock/types";
+import { LoadingState } from "@/shared/components/layout/LoadingState";
 import { LayoutIcon } from "@/shared/components/layout/LayoutIcon";
 
 type IndexQuote = {
@@ -170,7 +171,7 @@ export default function DashboardPage() {
   const [portfolioError, setPortfolioError] = useState<string | null>(null);
   const [report, setReport] = useState<DailyReportBundle | null>(null);
   const [reportLoaded, setReportLoaded] = useState(false);
-  const [indices, setIndices] = useState<Record<string, IndexQuote | null>>({});
+  const [indices, setIndices] = useState<Record<string, IndexQuote | null> | null>(null);
 
   useEffect(() => {
     let mounted = true;
@@ -223,6 +224,20 @@ export default function DashboardPage() {
     currency: baseCurrency,
     maximumFractionDigits: 0,
   }), [baseCurrency]);
+
+  const portfolioLoaded = portfolio !== null || portfolioError !== null;
+  if (indices === null || !portfolioLoaded || !reportLoaded) {
+    return (
+      <LoadingState
+        description="시장 지수, 포트폴리오, AI 브리핑을 조회하고 있습니다."
+        steps={[
+          { label: "시장 지수 조회", done: indices !== null },
+          { label: "포트폴리오 조회", done: portfolioLoaded },
+          { label: "AI 데일리 브리핑 조회", done: reportLoaded },
+        ]}
+      />
+    );
+  }
 
   const rows = holdings.map((holding) => {
     const stock = stocks.find((item) => item.stockId === holding.stockId)!;
@@ -292,7 +307,7 @@ export default function DashboardPage() {
               value={quote ? number.format(quote.price) : "—"}
               detail={quote
                 ? `${signed(quote.changeAmount, index.unit)} 전일 대비`
-                : "지수 조회 중…"}
+                : "지수 정보를 불러오지 못했습니다."}
               changePercent={quote?.changePercent ?? null}
             />
           );

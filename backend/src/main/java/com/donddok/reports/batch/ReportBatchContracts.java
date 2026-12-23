@@ -119,6 +119,12 @@ public final class ReportBatchContracts {
             BigDecimal previousFxRateToKrw
     ) {}
 
+    /* 통화→KRW 환율. previous는 전일, latest는 당일 환율이다. */
+    public record FxRateToKrw(
+            BigDecimal previous,
+            BigDecimal latest
+    ) {}
+
     public interface MarketDataCollector {
         List<CollectedIndex> collectIndices(LocalDate reportDate);
         List<CollectedSector> collectSectors(LocalDate reportDate);
@@ -126,6 +132,14 @@ public final class ReportBatchContracts {
         default java.util.Map<Long, StockQuote> collectStockQuotes(
                 LocalDate reportDate,
                 List<StockQuoteRequest> stocks
+        ) {
+            return java.util.Map.of();
+        }
+
+        /* 기준통화 환산에 필요한 통화별 KRW 환율을 수집한다. */
+        default java.util.Map<String, FxRateToKrw> collectFxRatesToKrw(
+                LocalDate reportDate,
+                java.util.Collection<String> currencies
         ) {
             return java.util.Map.of();
         }
@@ -163,12 +177,29 @@ public final class ReportBatchContracts {
                 GeneratedMarketReport marketReport
         );
 
+        default AudioSynthesisResult synthesizeMarketBriefing(
+                LocalDate reportDate,
+                Long marketReportId,
+                GeneratedMarketReport marketReport
+        ) {
+            return synthesizeMarketBriefing(reportDate, marketReport);
+        }
+
         default AudioSynthesisResult synthesizePortfolioBriefing(
                 LocalDate reportDate,
                 Long portfolioId,
                 GeneratedPortfolioReport portfolioReport
         ) {
             return null;
+        }
+
+        default AudioSynthesisResult synthesizePortfolioBriefing(
+                LocalDate reportDate,
+                Long portfolioReportId,
+                Long portfolioId,
+                GeneratedPortfolioReport portfolioReport
+        ) {
+            return synthesizePortfolioBriefing(reportDate, portfolioId, portfolioReport);
         }
     }
 }
