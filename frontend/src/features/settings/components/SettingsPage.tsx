@@ -355,9 +355,6 @@ export default function SettingsPage() {
                 <SettingSwitch label="전체 알림 수신" detail="커뮤니티와 포트폴리오 알림을 받습니다."
                   checked={settings.pushEnabled} disabled={isSavingSetting || Boolean(settingError)}
                   onChange={() => handleToggleSetting("pushEnabled")} />
-                <SettingSwitch label="커뮤니티 알림" detail="커뮤니티 활동에 대한 알림을 받습니다."
-                  checked={settings.communityAlertEnabled} disabled={isSavingSetting || !settings.pushEnabled || Boolean(settingError)}
-                  onChange={() => handleToggleSetting("communityAlertEnabled")} />
                 <SettingSwitch label="포트폴리오·종목 알림" detail="포트폴리오 및 종목 관련 알림을 받습니다."
                   checked={settings.portfolioAlertEnabled} disabled={isSavingSetting || !settings.pushEnabled || Boolean(settingError)}
                   onChange={() => handleToggleSetting("portfolioAlertEnabled")} />
