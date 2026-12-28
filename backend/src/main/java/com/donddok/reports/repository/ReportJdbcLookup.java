@@ -61,7 +61,8 @@ public class ReportJdbcLookup {
     }
 
     public Optional<StockBasicInfo> findStockBasicInfo(Long stockId) {
-        String sql = "SELECT ticker, name, COALESCE(sector, '기타') AS sector FROM stocks WHERE stock_id = ? LIMIT 1";
+        String sql = "SELECT ticker, COALESCE(NULLIF(name_ko, ''), name) AS name, "
+                + "COALESCE(sector, '기타') AS sector FROM stocks WHERE stock_id = ? LIMIT 1";
         var rows = jdbcTemplate.query(sql, (rs, rowNum) -> new StockBasicInfo(
                 rs.getString("ticker"),
                 rs.getString("name"),
@@ -162,7 +163,8 @@ public class ReportJdbcLookup {
     public List<PortfolioContributionItem> findPortfolioContributions(Long portfolioReportId) {
         String sql = """
                 SELECT c.stock_id, COALESCE(s.ticker, CAST(c.stock_id AS CHAR)) AS ticker,
-                       c.company_name, c.weight_percent, c.change_amount, c.change_percent, c.summary
+                       COALESCE(NULLIF(s.name_ko, ''), c.company_name) AS company_name,
+                       c.weight_percent, c.change_amount, c.change_percent, c.summary
                 FROM daily_portfolio_report_contributions c
                 LEFT JOIN stocks s ON s.stock_id = c.stock_id
                 WHERE c.portfolio_report_id = ?
