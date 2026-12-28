@@ -342,9 +342,7 @@ function ReportsWorkspace({
                         {marketReport.news[0].title}
                       </span>
                       <span className="text-xs text-ink-secondary">
-                        {marketReport.news[0].publisher} ·{" "}
-                        {marketReport.macroHighlights ??
-                          marketReport.sourceLabel}
+                        {marketReport.news[0].publisher}
                       </span>
                     </div>
                   </div>
