@@ -440,7 +440,9 @@ for (ActivePortfolioRow portfolio : portfolios) {
             Map<Long, StockQuote> quoteCache, Map<String, FxRateToKrw> baseFxRatesToKrw) {
         String targetCurrency = normalizeCurrency(baseCurrency);
     String sql = """
-            SELECT ph.stock_id, s.ticker, s.name, COALESCE(NULLIF(s.sector, ''), '기타') AS sector,
+            SELECT ph.stock_id, s.ticker,
+                   COALESCE(NULLIF(s.name_ko, ''), s.name) AS name,
+                   COALESCE(NULLIF(s.sector, ''), '기타') AS sector,
                    s.market, s.currency, ph.quantity, ph.avg_buy_price
             FROM portfolio_holdings ph
             JOIN stocks s ON s.stock_id = ph.stock_id

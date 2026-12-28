@@ -171,20 +171,27 @@ public class YahooFinanceMarketDataCollector implements MarketDataCollector {
         return null;
     }
 
-    private String toYahooSymbol(String ticker, String market, String currency) {
+    static String toYahooSymbol(String ticker, String market, String currency) {
         if (ticker == null || ticker.isBlank()) {
             return null;
         }
         String t = ticker.trim();
-        if (t.contains(".")) {
-            return t;
-        }
         String m = market != null ? market.trim().toUpperCase(Locale.ROOT) : "";
+        String c = currency != null ? currency.trim().toUpperCase(Locale.ROOT) : "";
+        if (t.contains(".")) {
+            // 미국 클래스주(BRK.B, BF.B 등)는 Yahoo에서 하이픈 표기(BRK-B)로 조회해야 한다.
+            // 한국(.KS/.KQ)·일본(.T) 등 거래소 접미사의 점은 그대로 둔다.
+            boolean usClassShare = t.matches("[A-Za-z]+\\.[A-Za-z]")
+                    && ("USD".equals(c)
+                        || m.contains("NYSE") || m.contains("NASDAQ")
+                        || m.contains("AMEX") || "US".equals(m) || "USA".equals(m));
+            return usClassShare ? t.replace('.', '-') : t;
+        }
         return switch (m) {
             case "KOSPI", "KRX" -> t + ".KS";
             case "KOSDAQ", "KONEX" -> t + ".KQ";
             case "TSE", "JPX" -> t + ".T";
-            default -> "JPY".equals(currency) ? t + ".T" : t;
+            default -> "JPY".equals(c) ? t + ".T" : t;
         };
     }
 
