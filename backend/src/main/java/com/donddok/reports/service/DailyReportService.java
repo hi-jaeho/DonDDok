@@ -363,6 +363,22 @@ public class DailyReportService {
         );
     }
 
+    // 금액 값은 기준통화(valuation_currency) 금액이다. 프론트 formatValuationCurrency와 같은 표기 규칙을 쓴다.
+    private String formatMoney(double amount, String currency) {
+        String code = (currency == null || currency.isBlank())
+                ? "KRW" : currency.trim().toUpperCase(Locale.ROOT);
+        return switch (code) {
+            case "USD" -> String.format(Locale.US, "US$%,.2f", amount);
+            case "JPY" -> String.format(Locale.US, "%,.0f엔", amount);
+            case "KRW" -> String.format(Locale.US, "%,.0f원", amount);
+            default -> String.format(Locale.US, "%s %,.2f", code, amount);
+        };
+    }
+
+    private String formatSignedMoney(double amount, String currency) {
+        return (amount >= 0 ? "+" : "-") + formatMoney(Math.abs(amount), currency);
+    }
+
     private LocalDate resolveTargetDate(String dateParam) {
         if (dateParam != null && !dateParam.isBlank()) {
             return parseLocalDate(dateParam);
