@@ -23,8 +23,10 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
@@ -215,6 +217,9 @@ public class DailyReportService {
 
         Map<Long, BigDecimal> prevValues = jdbcLookup.findPreviousHoldingValues(entity.getPortfolioId(), date);
         Map<String, Double> sectorWeights = new HashMap<>();
+        String currency = (entity.getValuationCurrency() != null && !entity.getValuationCurrency().isBlank())
+                ? entity.getValuationCurrency()
+                : pInfo.baseCurrency();
 
         double totalCurrentValue = 0.0;
         double totalPrevValue = 0.0;
@@ -240,8 +245,8 @@ public class DailyReportService {
             }
             totalCurrentValue += marketVal;
 
-            String itemSummary = String.format("보유 비중 %.1f%% · 평가금액 %,.0f원 (%s)",
-                    weight, marketVal, stockInfo.sector());
+            String itemSummary = String.format("보유 비중 %.1f%% · 평가금액 %s (%s)",
+                    weight, formatMoney(marketVal, currency), stockInfo.sector());
 
             computedContributions.add(new PortfolioContributionItem(
                     h.getStockId(),
@@ -282,9 +287,17 @@ public class DailyReportService {
             hasPrevBaseline = totalPrevValue > 0.0;
         }
 
-        String topStock = (entity.getKeyContributingStocks() != null && !entity.getKeyContributingStocks().isBlank())
-                ? entity.getKeyContributingStocks()
-                : (contributions.isEmpty() ? null : contributions.get(0).companyName());
+        // 저장된 key_contributing_stocks 라벨은 생성 시점 종목명(영문/원어명일 수 있음)이 박혀 있어
+        // 조회 시점 기여도 목록(name_ko 우선)의 한글명으로 다시 만든다. 과거 리포트도 한글로 표시된다.
+        String topStock = contributions.stream()
+                .max(Comparator.comparingDouble(c -> Math.abs(c.changeAmount())))
+                .map(c -> String.format(Locale.US, "%s (%s%.2f%%)",
+                        c.companyName(),
+                        c.changePercent() >= 0 ? "+" : "",
+                        c.changePercent()))
+                .orElseGet(() -> (entity.getKeyContributingStocks() != null
+                        && !entity.getKeyContributingStocks().isBlank())
+                        ? entity.getKeyContributingStocks() : null);
 
         String topSector = (entity.getKeyContributingSectors() != null && !entity.getKeyContributingSectors().isBlank())
                 ? entity.getKeyContributingSectors()
@@ -294,17 +307,15 @@ public class DailyReportService {
                         .orElse("주요 보유 업종");
 
         String benchmarkText = hasPrevBaseline
-                ? String.format("전일 대비 평가액 %s%,.0f원 (총 %,.0f원)",
-                        dailyReturnAmount >= 0 ? "+" : "", dailyReturnAmount, totalCurrentValue)
-                : String.format("기준 평가액 총 %,.0f원", totalCurrentValue);
+                ? String.format("전일 대비 평가액 %s (총 %s)",
+                        formatSignedMoney(dailyReturnAmount, currency),
+                        formatMoney(totalCurrentValue, currency))
+                : String.format("기준 평가액 총 %s", formatMoney(totalCurrentValue, currency));
 
         List<String> checklist = parseChecklist(entity.getChecklist(), entity.getActionItems());
         String reportTitle = (entity.getTitle() != null && !entity.getTitle().isBlank())
                 ? entity.getTitle()
                 : pInfo.userName() + "님의 포트폴리오 맞춤 리포트";
-        String currency = (entity.getValuationCurrency() != null && !entity.getValuationCurrency().isBlank())
-                ? entity.getValuationCurrency()
-                : pInfo.baseCurrency();
         String positiveFactors = (entity.getPositiveFactors() != null && !entity.getPositiveFactors().isBlank())
                 ? entity.getPositiveFactors()
                 : entity.getPersonalizedSummary();
@@ -350,6 +361,22 @@ public class DailyReportService {
                 contributions,
                 portfolioAudio
         );
+    }
+
+    // 금액 값은 기준통화(valuation_currency) 금액이다. 프론트 formatValuationCurrency와 같은 표기 규칙을 쓴다.
+    private String formatMoney(double amount, String currency) {
+        String code = (currency == null || currency.isBlank())
+                ? "KRW" : currency.trim().toUpperCase(Locale.ROOT);
+        return switch (code) {
+            case "USD" -> String.format(Locale.US, "US$%,.2f", amount);
+            case "JPY" -> String.format(Locale.US, "%,.0f엔", amount);
+            case "KRW" -> String.format(Locale.US, "%,.0f원", amount);
+            default -> String.format(Locale.US, "%s %,.2f", code, amount);
+        };
+    }
+
+    private String formatSignedMoney(double amount, String currency) {
+        return (amount >= 0 ? "+" : "-") + formatMoney(Math.abs(amount), currency);
     }
 
     private LocalDate resolveTargetDate(String dateParam) {
